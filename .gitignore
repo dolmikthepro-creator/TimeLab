@@ -43,6 +43,12 @@
 build/
 Build/
 build-*/
+x64/
+Win32/
+Debug/
+Release/
+TimePatern/
+.vs/
 
 # CMake generated files
 CMakeFiles/
@@ -67,3 +73,9 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
+data/
+__pycache__/
+*.pyc
+
+# Visual Studio user files
+*.user
