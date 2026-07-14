@@ -65,6 +65,76 @@ class StatisticsTests(unittest.TestCase):
             metadata = bridge.read_processed_signal_metadata(path)
             self.assertIn(bridge.candidate_comment(candidate), metadata)
             self.assertEqual(int(metadata[bridge.candidate_comment(candidate)]["holding_minutes"]), 60)
+            self.assertEqual(int(metadata[bridge.candidate_comment(candidate)]["exit_time_ms"]), 123456 + 3600000)
+
+    def test_portfolio_backtest_enforces_one_position_per_symbol(self):
+        settings = {
+            "backtest_starting_equity_usd": 10000.0,
+            "risk_per_trade_pct": 1.0,
+            "max_total_risk_pct": 2.0,
+            "max_daily_loss_pct": 2.0,
+            "max_open_positions": 5,
+            "max_positions_per_symbol": 1,
+        }
+        events = [
+            {
+                "entry_time_ms": 1000,
+                "exit_time_ms": 5000,
+                "symbol": "GBPUSD",
+                "timeframe": "H1",
+                "candidate": "best",
+                "direction": "LONG",
+                "r_multiple": 1.0,
+                "validation_avg_r": 0.5,
+            },
+            {
+                "entry_time_ms": 1000,
+                "exit_time_ms": 4000,
+                "symbol": "GBPUSD",
+                "timeframe": "M15",
+                "candidate": "weaker",
+                "direction": "LONG",
+                "r_multiple": 10.0,
+                "validation_avg_r": 0.1,
+            },
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "basket.csv"
+            _, _, summary = bridge.write_portfolio_backtest(output, events, settings)
+        self.assertEqual(summary["trades"], 1)
+        self.assertEqual(summary["net_profit_usd"], 100.0)
+        self.assertEqual(summary["rejected_symbol_or_position_limit"], 1)
+
+    def test_r_confidence_interval_exposes_unconfirmed_edge(self):
+        low, high = bridge.mean_confidence_interval([1.0, -1.0, 1.0, -1.0])
+        self.assertLess(low, 0.0)
+        self.assertGreater(high, 0.0)
+
+    def test_portfolio_uses_common_oos_calendar(self):
+        settings = {
+            "backtest_starting_equity_usd": 10000.0,
+            "risk_per_trade_pct": 1.0,
+            "max_total_risk_pct": 2.0,
+            "max_daily_loss_pct": 2.0,
+            "max_open_positions": 5,
+            "max_positions_per_symbol": 1,
+        }
+        base = {
+            "symbol": "BTCUSD",
+            "timeframe": "H1",
+            "candidate": "test",
+            "direction": "LONG",
+            "r_multiple": 1.0,
+            "validation_avg_r": 1.0,
+            "test_period_end_ms": 10000,
+        }
+        events = [
+            {**base, "entry_time_ms": 2000, "exit_time_ms": 3000, "test_period_start_ms": 1000},
+            {**base, "entry_time_ms": 6000, "exit_time_ms": 7000, "test_period_start_ms": 5000},
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            _, _, summary = bridge.write_portfolio_backtest(Path(directory) / "basket.csv", events, settings)
+        self.assertEqual(summary["trades"], 1)
 
     def test_candidate_backtest_uses_original_split_boundaries(self):
         bars = []

@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import heapq
 import json
 import math
 import os
@@ -41,7 +42,7 @@ TF_MINUTES = {
 
 GLOBAL_TIMEFRAMES = ["TICK", "M1", "M2", "M5", "M15", "M30", "H1", "H4", "D1"]
 SUPPRESS_PROGRESS = False
-STRATEGY_SCHEMA_VERSION = 2
+STRATEGY_SCHEMA_VERSION = 3
 
 LIQUID_START_MINUTE = 2 * 60
 LIQUID_END_MINUTE = 23 * 60
@@ -234,6 +235,7 @@ def read_settings(path: Path) -> dict:
     settings.setdefault("max_open_positions", 5)
     settings.setdefault("max_positions_per_symbol", 1)
     settings.setdefault("max_entry_spread_bps", 10.0)
+    settings.setdefault("backtest_starting_equity_usd", 10000.0)
     if "split_in_sample_pct" in settings or "split_out_sample_pct" in settings:
         in_pct = max(0.0, float(settings.get("split_in_sample_pct", 60.0)))
         out_pct = max(0.0, float(settings.get("split_out_sample_pct", 40.0)))
@@ -292,6 +294,7 @@ def read_settings(path: Path) -> dict:
     settings["max_open_positions"] = max(1, min(100, int(float(settings.get("max_open_positions", 5)))))
     settings["max_positions_per_symbol"] = max(1, min(20, int(float(settings.get("max_positions_per_symbol", 1)))))
     settings["max_entry_spread_bps"] = min(1000.0, max(0.0, float(settings.get("max_entry_spread_bps", 10.0))))
+    settings["backtest_starting_equity_usd"] = max(100.0, float(settings.get("backtest_starting_equity_usd", 10000.0)))
     settings["time_shift_hours"] = 0.0
     settings["history_from"] = ""
     settings["history_to"] = ""
@@ -2983,7 +2986,7 @@ def read_processed_signal_metadata(path: Path) -> dict[str, dict]:
 def append_processed_signal(path: Path, signal_key: str, candidate: dict, signal_time_ms: int, ticket: int) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     exists = path.is_file() and path.stat().st_size > 0
-    fields = ["signal_key", "recorded_at", "signal_time_ms", "symbol", "timeframe", "candidate", "ticket", "comment", "holding_minutes"]
+    fields = ["signal_key", "recorded_at", "signal_time_ms", "exit_time_ms", "symbol", "timeframe", "candidate", "ticket", "comment", "holding_minutes"]
     if exists:
         with path.open("r", encoding="utf-8-sig", newline="") as source:
             reader = csv.DictReader(source, delimiter=";")
@@ -3000,16 +3003,18 @@ def append_processed_signal(path: Path, signal_key: str, candidate: dict, signal
         writer = csv.DictWriter(f, fieldnames=fields, delimiter=";")
         if not exists:
             writer.writeheader()
+        holding_minutes = candidate_holding_minutes(candidate)
         writer.writerow({
             "signal_key": signal_key,
             "recorded_at": datetime.now(timezone.utc).isoformat(),
             "signal_time_ms": int(signal_time_ms),
+            "exit_time_ms": int(signal_time_ms) + holding_minutes * 60 * 1000,
             "symbol": candidate.get("symbol", ""),
             "timeframe": candidate.get("timeframe", ""),
             "candidate": candidate.get("window", ""),
             "ticket": int(ticket),
             "comment": candidate_comment(candidate),
-            "holding_minutes": candidate_holding_minutes(candidate),
+            "holding_minutes": holding_minutes,
         })
 
 
@@ -3187,9 +3192,34 @@ def simulate_sl_tp_trade(
     notional: float,
     commission_per_trade: float,
 ) -> tuple[float | None, bool]:
+    pnl, ambiguous, _, _ = simulate_sl_tp_trade_outcome(
+        bars,
+        entry_idx,
+        exit_idx,
+        direction,
+        sl_mult,
+        tp_mult,
+        atr_price,
+        notional,
+        commission_per_trade,
+    )
+    return pnl, ambiguous
+
+
+def simulate_sl_tp_trade_outcome(
+    bars: list[dict],
+    entry_idx: int,
+    exit_idx: int,
+    direction: str,
+    sl_mult: float,
+    tp_mult: float,
+    atr_price: float,
+    notional: float,
+    commission_per_trade: float,
+) -> tuple[float | None, bool, float | None, int]:
     entry = float(bars[entry_idx]["open"])
     if entry <= 0.0 or atr_price <= 0.0:
-        return None, False
+        return None, False, None, exit_idx
     if direction == "LONG":
         sl_price = entry - atr_price * sl_mult
         tp_price = entry + atr_price * tp_mult
@@ -3198,45 +3228,55 @@ def simulate_sl_tp_trade(
         tp_price = entry - atr_price * tp_mult
 
     exit_price = float(bars[exit_idx]["close"])
+    actual_exit_idx = exit_idx
     ambiguous = False
-    for bar in bars[entry_idx : exit_idx + 1]:
+    for current_idx in range(entry_idx, exit_idx + 1):
+        bar = bars[current_idx]
         bar_open = float(bar["open"])
         high = float(bar["high"])
         low = float(bar["low"])
         if direction == "LONG":
             if bar_open <= sl_price:
                 exit_price = bar_open
+                actual_exit_idx = current_idx
                 break
             if bar_open >= tp_price:
                 exit_price = bar_open
+                actual_exit_idx = current_idx
                 break
             if low <= sl_price and high >= tp_price:
                 ambiguous = True
             if low <= sl_price:
                 exit_price = sl_price
+                actual_exit_idx = current_idx
                 break
             if high >= tp_price:
                 exit_price = tp_price
+                actual_exit_idx = current_idx
                 break
         else:
             if bar_open >= sl_price:
                 exit_price = bar_open
+                actual_exit_idx = current_idx
                 break
             if bar_open <= tp_price:
                 exit_price = bar_open
+                actual_exit_idx = current_idx
                 break
             if high >= sl_price and low <= tp_price:
                 ambiguous = True
             if high >= sl_price:
                 exit_price = sl_price
+                actual_exit_idx = current_idx
                 break
             if low <= tp_price:
                 exit_price = tp_price
+                actual_exit_idx = current_idx
                 break
 
     raw_return = (exit_price - entry) / entry
     _, pnl = trade_pnl_usd(raw_return, direction, notional, commission_per_trade)
-    return pnl, ambiguous
+    return pnl, ambiguous, raw_return, actual_exit_idx
 
 
 def load_bars_for_candidate(candidate: dict, settings: dict, data_dir: Path) -> list[dict]:
@@ -3267,6 +3307,13 @@ BACKTEST_RESULT_FIELDS = (
     "backtest_test_win_rate",
     "backtest_test_trades",
     "backtest_ambiguous_trades",
+    "backtest_validation_avg_r",
+    "backtest_test_avg_r",
+    "backtest_test_profit_factor",
+    "backtest_test_max_drawdown_r",
+    "backtest_test_avg_r_ci_low",
+    "backtest_test_avg_r_ci_high",
+    "backtest_strength",
     "backtest_signature",
 )
 
@@ -3316,7 +3363,35 @@ def simulate_candidate_period(
     notional: float,
     cost: float,
 ) -> tuple[list[float], int]:
+    pnls, _, ambiguous_count, _ = simulate_candidate_period_details(
+        trades,
+        bars,
+        atr_values,
+        days,
+        direction,
+        sl_mult,
+        tp_mult,
+        notional,
+        cost,
+    )
+    return pnls, ambiguous_count
+
+
+def simulate_candidate_period_details(
+    trades: list[tuple[int, int]],
+    bars: list[dict],
+    atr_values: list[float | None],
+    days: set[str],
+    direction: str,
+    sl_mult: float,
+    tp_mult: float,
+    notional: float,
+    cost: float,
+    include_outcomes: bool = False,
+) -> tuple[list[float], list[float], int, list[dict]]:
     pnls: list[float] = []
+    r_multiples: list[float] = []
+    outcomes: list[dict] = []
     ambiguous_count = 0
     for entry_idx, exit_idx in trades:
         if entry_idx >= len(atr_values) or exit_idx >= len(bars):
@@ -3326,13 +3401,177 @@ def simulate_candidate_period(
         atr_price = atr_before_entry(atr_values, entry_idx)
         if atr_price is None or atr_price <= 0.0:
             continue
-        pnl, ambiguous = simulate_sl_tp_trade(
+        pnl, ambiguous, raw_return, actual_exit_idx = simulate_sl_tp_trade_outcome(
             bars, entry_idx, exit_idx, direction, sl_mult, tp_mult, atr_price, notional, cost
         )
-        if pnl is not None:
+        entry_price = float(bars[entry_idx]["open"])
+        risk_return = atr_price * sl_mult / entry_price if entry_price > 0.0 else 0.0
+        if pnl is not None and raw_return is not None and risk_return > 0.0:
+            r_multiple = (pnl / notional) / risk_return
             pnls.append(pnl)
+            r_multiples.append(r_multiple)
             ambiguous_count += int(ambiguous)
-    return pnls, ambiguous_count
+            if include_outcomes:
+                outcomes.append(
+                    {
+                        "entry_idx": entry_idx,
+                        "exit_idx": actual_exit_idx,
+                        "r_multiple": r_multiple,
+                        "pnl_usd_fixed": pnl,
+                        "ambiguous": int(ambiguous),
+                    }
+                )
+    return pnls, r_multiples, ambiguous_count, outcomes
+
+
+def risk_statistics(r_multiples: list[float]) -> tuple[float, float, float]:
+    if not r_multiples:
+        return 0.0, 0.0, 0.0
+    gross_profit = sum(value for value in r_multiples if value > 0.0)
+    gross_loss = abs(sum(value for value in r_multiples if value < 0.0))
+    profit_factor = gross_profit / gross_loss if gross_loss > 0.0 else (math.inf if gross_profit > 0.0 else 0.0)
+    equity = 0.0
+    peak = 0.0
+    max_drawdown = 0.0
+    for value in r_multiples:
+        equity += value
+        peak = max(peak, equity)
+        max_drawdown = max(max_drawdown, peak - equity)
+    return sum(r_multiples) / len(r_multiples), profit_factor, max_drawdown
+
+
+def mean_confidence_interval(values: list[float]) -> tuple[float, float]:
+    if not values:
+        return 0.0, 0.0
+    mean = sum(values) / len(values)
+    if len(values) < 2:
+        return mean, mean
+    variance = sum((value - mean) ** 2 for value in values) / (len(values) - 1)
+    margin = 1.96 * math.sqrt(variance / len(values))
+    return mean - margin, mean + margin
+
+
+def write_portfolio_backtest(output_path: Path, events: list[dict], settings: dict) -> tuple[Path, Path, dict]:
+    summary_path = output_path.with_name(f"{output_path.stem}_portfolio.csv")
+    trades_path = output_path.with_name(f"{output_path.stem}_portfolio_trades.csv")
+    starting_equity = float(settings["backtest_starting_equity_usd"])
+    equity = starting_equity
+    peak_equity = equity
+    max_drawdown_pct = 0.0
+    active: list[tuple[int, int, dict]] = []
+    active_by_symbol: dict[str, int] = defaultdict(int)
+    active_risk_usd = 0.0
+    realized_by_day: dict[str, float] = defaultdict(float)
+    accepted_rows: list[dict] = []
+    rejected_conflict = 0
+    rejected_risk = 0
+    rejected_daily_loss = 0
+    sequence = 0
+
+    def settle(event: dict) -> None:
+        nonlocal equity, peak_equity, max_drawdown_pct, active_risk_usd
+        pnl_usd = float(event["pnl_usd"])
+        equity += pnl_usd
+        peak_equity = max(peak_equity, equity)
+        if peak_equity > 0.0:
+            max_drawdown_pct = max(max_drawdown_pct, (peak_equity - equity) * 100.0 / peak_equity)
+        active_risk_usd = max(0.0, active_risk_usd - float(event["risk_usd"]))
+        active_by_symbol[event["symbol"]] = max(0, active_by_symbol[event["symbol"]] - 1)
+        exit_day = datetime.fromtimestamp(int(event["exit_time_ms"]) / 1000.0, tz=timezone.utc).date().isoformat()
+        realized_by_day[exit_day] += pnl_usd
+        event["equity_after_usd"] = round(equity, 2)
+        accepted_rows.append(event)
+
+    period_events = [item for item in events if "test_period_start_ms" in item and "test_period_end_ms" in item]
+    if period_events:
+        common_start_ms = max(int(item["test_period_start_ms"]) for item in period_events)
+        common_end_ms = min(int(item["test_period_end_ms"]) for item in period_events)
+    else:
+        common_start_ms = min((int(item["entry_time_ms"]) for item in events), default=0)
+        common_end_ms = max((int(item["exit_time_ms"]) for item in events), default=0)
+    common_events = [
+        item
+        for item in events
+        if common_start_ms <= int(item["entry_time_ms"])
+        and int(item["exit_time_ms"]) <= common_end_ms
+    ]
+    ordered_events = sorted(
+        common_events,
+        key=lambda item: (
+            int(item["entry_time_ms"]),
+            -float(item.get("validation_avg_r", 0.0)),
+            str(item.get("candidate", "")),
+        ),
+    )
+    for source_event in ordered_events:
+        entry_time_ms = int(source_event["entry_time_ms"])
+        while active and active[0][0] <= entry_time_ms:
+            _, _, finished = heapq.heappop(active)
+            settle(finished)
+
+        symbol = str(source_event["symbol"])
+        entry_day = datetime.fromtimestamp(entry_time_ms / 1000.0, tz=timezone.utc).date().isoformat()
+        max_daily_loss = equity * float(settings["max_daily_loss_pct"]) / 100.0
+        if realized_by_day[entry_day] <= -max_daily_loss:
+            rejected_daily_loss += 1
+            continue
+        if len(active) >= int(settings["max_open_positions"]) or active_by_symbol[symbol] >= int(settings["max_positions_per_symbol"]):
+            rejected_conflict += 1
+            continue
+
+        risk_usd = equity * float(settings["risk_per_trade_pct"]) / 100.0
+        max_total_risk = equity * float(settings["max_total_risk_pct"]) / 100.0
+        if risk_usd <= 0.0 or active_risk_usd + risk_usd > max_total_risk + 1e-9:
+            rejected_risk += 1
+            continue
+
+        event = dict(source_event)
+        event["risk_usd"] = round(risk_usd, 6)
+        event["pnl_usd"] = round(float(event["r_multiple"]) * risk_usd, 6)
+        event["equity_before_usd"] = round(equity, 2)
+        event["equity_after_usd"] = ""
+        sequence += 1
+        active_risk_usd += risk_usd
+        active_by_symbol[symbol] += 1
+        heapq.heappush(active, (int(event["exit_time_ms"]), sequence, event))
+
+    while active:
+        _, _, finished = heapq.heappop(active)
+        settle(finished)
+
+    accepted_rows.sort(key=lambda item: (int(item["exit_time_ms"]), int(item["entry_time_ms"])))
+    wins = sum(float(item["pnl_usd"]) > 0.0 for item in accepted_rows)
+    gross_profit = sum(max(0.0, float(item["pnl_usd"])) for item in accepted_rows)
+    gross_loss = abs(sum(min(0.0, float(item["pnl_usd"])) for item in accepted_rows))
+    summary = {
+        "common_oos_start_utc": datetime.fromtimestamp(common_start_ms / 1000.0, tz=timezone.utc).date().isoformat() if common_start_ms else "",
+        "common_oos_end_utc": datetime.fromtimestamp(common_end_ms / 1000.0, tz=timezone.utc).date().isoformat() if common_end_ms else "",
+        "starting_equity_usd": round(starting_equity, 2),
+        "ending_equity_usd": round(equity, 2),
+        "net_profit_usd": round(equity - starting_equity, 2),
+        "return_pct": round((equity - starting_equity) * 100.0 / starting_equity, 2),
+        "max_drawdown_pct": round(max_drawdown_pct, 2),
+        "trades": len(accepted_rows),
+        "win_rate_pct": round(wins * 100.0 / len(accepted_rows), 2) if accepted_rows else 0.0,
+        "average_r": round(sum(float(item["r_multiple"]) for item in accepted_rows) / len(accepted_rows), 4) if accepted_rows else 0.0,
+        "profit_factor": round(gross_profit / gross_loss, 4) if gross_loss > 0.0 else ("inf" if gross_profit > 0.0 else 0.0),
+        "rejected_symbol_or_position_limit": rejected_conflict,
+        "rejected_total_risk": rejected_risk,
+        "rejected_daily_loss": rejected_daily_loss,
+    }
+    with summary_path.open("w", encoding="utf-8-sig", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=list(summary), delimiter=";")
+        writer.writeheader()
+        writer.writerow(summary)
+    trade_fields = [
+        "entry_time_ms", "exit_time_ms", "symbol", "timeframe", "candidate", "direction",
+        "r_multiple", "risk_usd", "pnl_usd", "equity_before_usd", "equity_after_usd",
+    ]
+    with trades_path.open("w", encoding="utf-8-sig", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=trade_fields, delimiter=";", extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(accepted_rows)
+    return summary_path, trades_path, summary
 
 
 def backtest_basket(settings_path: Path, basket_path: Path, output_path: Path) -> int:
@@ -3353,6 +3592,7 @@ def backtest_basket(settings_path: Path, basket_path: Path, output_path: Path) -
     stressed_cost = commission_per_trade + notional * (spread_bps + slippage_bps) * 0.0001
     grid = [0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0]
     rows = []
+    portfolio_events: list[dict] = []
 
     for index, candidate in enumerate(candidates, start=1):
         clear_candidate_backtest(candidate)
@@ -3374,15 +3614,16 @@ def backtest_basket(settings_path: Path, basket_path: Path, output_path: Path) -
         best = None
         for sl_mult in grid:
             for tp_mult in grid:
-                pnls, ambiguous_count = simulate_candidate_period(
+                pnls, r_multiples, ambiguous_count, _ = simulate_candidate_period_details(
                     trades, bars, atr_values, train_days, direction, sl_mult, tp_mult, notional, stressed_cost
                 )
-                if not pnls:
+                if not pnls or not r_multiples:
                     continue
                 ev = sum(pnls) / len(pnls)
+                avg_r, _, _ = risk_statistics(r_multiples)
                 win_rate = sum(1 for value in pnls if value > 0.0) * 100.0 / len(pnls)
                 total_pnl = sum(pnls)
-                score = ev
+                score = avg_r
                 if best is None or (score, win_rate) > (best["score"], best["win_rate"]):
                     best = {
                         "sl": sl_mult,
@@ -3392,23 +3633,36 @@ def backtest_basket(settings_path: Path, basket_path: Path, output_path: Path) -
                         "total_pnl": total_pnl,
                         "trades": len(pnls),
                         "score": score,
+                        "avg_r": avg_r,
                         "ambiguous": ambiguous_count,
                     }
 
         if best is not None and best["ev"] > 0.0:
-            validation_pnls, _ = simulate_candidate_period(
+            validation_pnls, validation_rs, _, _ = simulate_candidate_period_details(
                 trades, bars, atr_values, validation_days, direction, best["sl"], best["tp"], notional, stressed_cost
             )
             validation_ev, validation_win_rate, _ = pnl_summary(validation_pnls)
-            if not validation_pnls or validation_ev <= 0.0:
+            validation_avg_r, _, _ = risk_statistics(validation_rs)
+            if not validation_pnls or validation_ev <= 0.0 or validation_avg_r <= 0.0:
                 candidate["backtest_status"] = "validation_failed"
                 continue
 
-            test_pnls, test_ambiguous = simulate_candidate_period(
-                trades, bars, atr_values, test_days, direction, best["sl"], best["tp"], notional, stressed_cost
+            test_pnls, test_rs, test_ambiguous, test_outcomes = simulate_candidate_period_details(
+                trades,
+                bars,
+                atr_values,
+                test_days,
+                direction,
+                best["sl"],
+                best["tp"],
+                notional,
+                stressed_cost,
+                include_outcomes=True,
             )
             test_ev, test_win_rate, _ = pnl_summary(test_pnls)
-            if not test_pnls or test_ev <= 0.0:
+            test_avg_r, test_profit_factor, test_max_drawdown_r = risk_statistics(test_rs)
+            test_avg_r_ci_low, test_avg_r_ci_high = mean_confidence_interval(test_rs)
+            if not test_pnls or test_ev <= 0.0 or test_avg_r <= 0.0:
                 candidate["backtest_status"] = "test_failed"
                 candidate["backtest_test_ev_usd"] = round(test_ev, 2)
                 candidate["backtest_test_win_rate"] = round(test_win_rate, 2)
@@ -3424,10 +3678,17 @@ def backtest_basket(settings_path: Path, basket_path: Path, output_path: Path) -
             candidate["backtest_validation_ev_usd"] = round(validation_ev, 2)
             candidate["backtest_validation_win_rate"] = round(validation_win_rate, 2)
             candidate["backtest_validation_trades"] = len(validation_pnls)
+            candidate["backtest_validation_avg_r"] = round(validation_avg_r, 4)
             candidate["backtest_test_ev_usd"] = round(test_ev, 2)
             candidate["backtest_test_win_rate"] = round(test_win_rate, 2)
             candidate["backtest_test_trades"] = len(test_pnls)
             candidate["backtest_ambiguous_trades"] = test_ambiguous
+            candidate["backtest_test_avg_r"] = round(test_avg_r, 4)
+            candidate["backtest_test_profit_factor"] = round(test_profit_factor, 4) if math.isfinite(test_profit_factor) else "inf"
+            candidate["backtest_test_max_drawdown_r"] = round(test_max_drawdown_r, 4)
+            candidate["backtest_test_avg_r_ci_low"] = round(test_avg_r_ci_low, 4)
+            candidate["backtest_test_avg_r_ci_high"] = round(test_avg_r_ci_high, 4)
+            candidate["backtest_strength"] = "confirmed" if test_avg_r_ci_low > 0.0 else "unconfirmed"
             candidate["backtest_signature"] = signature
             candidate["backtest_status"] = "valid"
             rows.append(
@@ -3445,27 +3706,66 @@ def backtest_basket(settings_path: Path, basket_path: Path, output_path: Path) -
                     "validation_trades": len(validation_pnls),
                     "validation_ev_usd": round(validation_ev, 2),
                     "validation_win_rate": round(validation_win_rate, 2),
+                    "validation_avg_r": round(validation_avg_r, 4),
                     "test_trades": len(test_pnls),
                     "test_ev_usd": round(test_ev, 2),
                     "test_win_rate": round(test_win_rate, 2),
+                    "test_avg_r": round(test_avg_r, 4),
+                    "test_profit_factor": round(test_profit_factor, 4) if math.isfinite(test_profit_factor) else "inf",
+                    "test_max_drawdown_r": round(test_max_drawdown_r, 4),
+                    "test_avg_r_ci_low": round(test_avg_r_ci_low, 4),
+                    "test_avg_r_ci_high": round(test_avg_r_ci_high, 4),
+                    "strength": candidate["backtest_strength"],
                     "ambiguous_test_trades": test_ambiguous,
                 }
             )
+            test_bar_times = [
+                int(bar["time"])
+                for bar in bars
+                if bar_day_minute(bar)[0] in test_days
+            ]
+            test_period_start_ms = min(test_bar_times)
+            test_period_end_ms = max(test_bar_times) + tf_minutes * 60 * 1000
+            for outcome in test_outcomes:
+                portfolio_events.append(
+                    {
+                        "entry_time_ms": int(bars[outcome["entry_idx"]]["time"]),
+                        "exit_time_ms": int(bars[outcome["exit_idx"]]["time"]) + tf_minutes * 60 * 1000,
+                        "symbol": symbol,
+                        "timeframe": timeframe,
+                        "candidate": candidate.get("window", ""),
+                        "direction": direction,
+                        "r_multiple": round(float(outcome["r_multiple"]), 8),
+                        "validation_avg_r": validation_avg_r,
+                        "test_period_start_ms": test_period_start_ms,
+                        "test_period_end_ms": test_period_end_ms,
+                    }
+                )
         elif best is None:
             candidate["backtest_status"] = "no_trades"
         else:
             candidate["backtest_status"] = "train_failed"
 
     with output_path.open("w", encoding="utf-8-sig", newline="") as f:
-        fieldnames = ["symbol", "timeframe", "window", "direction", "trades", "sl_atr", "tp_atr", "ev_usd", "win_rate", "total_pnl_usd", "validation_trades", "validation_ev_usd", "validation_win_rate", "test_trades", "test_ev_usd", "test_win_rate", "ambiguous_test_trades"]
+        fieldnames = ["symbol", "timeframe", "window", "direction", "trades", "sl_atr", "tp_atr", "ev_usd", "win_rate", "total_pnl_usd", "validation_trades", "validation_ev_usd", "validation_win_rate", "validation_avg_r", "test_trades", "test_ev_usd", "test_win_rate", "test_avg_r", "test_profit_factor", "test_max_drawdown_r", "test_avg_r_ci_low", "test_avg_r_ci_high", "strength", "ambiguous_test_trades"]
         writer = csv.DictWriter(f, fieldnames=fieldnames, delimiter=";")
         writer.writeheader()
         writer.writerows(rows)
 
     write_basket(basket_path, candidates)
+    portfolio_summary_path, portfolio_trades_path, portfolio_summary = write_portfolio_backtest(
+        output_path, portfolio_events, settings
+    )
     progress(100, "Бэктест корзины готов")
     log(f"Бэктест готов. Кандидатов: {len(candidates)}, рассчитано: {len(rows)}.")
     log(f"CSV: {output_path}")
+    log(f"Портфель OOS: {portfolio_summary_path}")
+    log(f"Сделки портфеля OOS: {portfolio_trades_path}")
+    log(
+        f"Портфель OOS: {portfolio_summary['trades']} сделок, "
+        f"доходность {portfolio_summary['return_pct']}%, "
+        f"макс. просадка {portfolio_summary['max_drawdown_pct']}%."
+    )
     return 0 if rows else 2
 
 
@@ -3921,6 +4221,10 @@ def autotrade_basket(settings_path: Path, basket_path: Path, status_path: Path |
         for position in strategy_positions:
             candidate = comments.get(str(getattr(position, "comment", "")))
             metadata = signal_metadata.get(str(getattr(position, "comment", "")), {})
+            try:
+                close_at = int(float(metadata.get("exit_time_ms", 0) or 0)) // 1000
+            except (TypeError, ValueError):
+                close_at = 0
             if candidate is not None:
                 holding_minutes = candidate_holding_minutes(candidate)
             else:
@@ -3931,7 +4235,8 @@ def autotrade_basket(settings_path: Path, basket_path: Path, status_path: Path |
             if holding_minutes <= 0:
                 log(f"Автотрейд: позиция {position.ticket} имеет magic TimeLab, но для нее нет горизонта; действует защитный SL/TP.")
                 continue
-            close_at = int(getattr(position, "time", 0) or 0) + holding_minutes * 60
+            if close_at <= 0:
+                close_at = int(getattr(position, "time", 0) or 0) + holding_minutes * 60
             if int(now_utc.timestamp()) < close_at:
                 continue
             info = mt5.symbol_info(str(position.symbol))
