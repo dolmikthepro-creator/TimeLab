@@ -110,6 +110,47 @@ class StatisticsTests(unittest.TestCase):
         self.assertLess(low, 0.0)
         self.assertGreater(high, 0.0)
 
+    def test_period_simulation_purges_trade_crossing_split_boundary(self):
+        bars = [
+            {"time": int(datetime(2026, 1, 1, 23, tzinfo=timezone.utc).timestamp() * 1000), "open": 100.0, "high": 101.0, "low": 99.0, "close": 100.0},
+            {"time": int(datetime(2026, 1, 2, tzinfo=timezone.utc).timestamp() * 1000), "open": 100.0, "high": 101.0, "low": 99.0, "close": 101.0},
+        ]
+        pnls, rs, _, _ = bridge.simulate_candidate_period_details(
+            [(0, 1)], bars, [1.0, 1.0], {"2026-01-01"}, "LONG", 1.0, 1.0, 1000.0, 0.0
+        )
+        self.assertEqual(pnls, [])
+        self.assertEqual(rs, [])
+
+    def test_effective_count_removes_overlapping_planned_trades(self):
+        outcomes = [
+            {"entry_idx": 1, "exit_idx": 2, "planned_exit_idx": 4},
+            {"entry_idx": 2, "exit_idx": 3, "planned_exit_idx": 5},
+            {"entry_idx": 5, "exit_idx": 6, "planned_exit_idx": 7},
+        ]
+        self.assertEqual(bridge.effective_nonoverlapping_count(outcomes), 2)
+
+    def test_block_bootstrap_is_deterministic(self):
+        first = bridge.block_bootstrap_mean_ci([1.0, -1.0, 1.0, -1.0], 2, 500, 42)
+        second = bridge.block_bootstrap_mean_ci([1.0, -1.0, 1.0, -1.0], 2, 500, 42)
+        self.assertEqual(first, second)
+        self.assertLessEqual(first[0], 0.0)
+        self.assertGreaterEqual(first[1], 0.0)
+
+    def test_robust_grid_ignores_isolated_peak(self):
+        grid = [1.0, 2.0, 3.0]
+        results = {}
+        for sl in grid:
+            for tp in grid:
+                avg_r = 0.2
+                if (sl, tp) == (1.0, 1.0):
+                    avg_r = 10.0
+                elif (sl, tp) in {(1.0, 2.0), (2.0, 1.0)}:
+                    avg_r = -1.0
+                results[(sl, tp)] = {"sl": sl, "tp": tp, "avg_r": avg_r, "win_rate": 50.0}
+        best = bridge.select_robust_grid_result(results, grid)
+        self.assertEqual((best["sl"], best["tp"]), (3.0, 3.0))
+        self.assertAlmostEqual(best["plateau_avg_r"], 0.2)
+
     def test_portfolio_uses_common_oos_calendar(self):
         settings = {
             "backtest_starting_equity_usd": 10000.0,
@@ -167,6 +208,27 @@ class StatisticsTests(unittest.TestCase):
         candidate = {"analysis_mode": "local_nbar", "timeframe": "H4", "horizon_bars": 3}
         self.assertEqual(bridge.candidate_holding_minutes(candidate), 720)
 
+    def test_signal_priority_accounts_for_capital_holding_time(self):
+        fast = {
+            "analysis_mode": "local_nbar",
+            "timeframe": "H1",
+            "horizon_bars": 1,
+            "backtest_validation_avg_r": 0.10,
+            "backtest_validation_positive_folds_pct": 100,
+            "backtest_walk_forward_positive_pct": 100,
+            "backtest_parameter_plateau_positive_pct": 100,
+        }
+        slow = {
+            "analysis_mode": "local_nbar",
+            "timeframe": "D1",
+            "horizon_bars": 8,
+            "backtest_validation_avg_r": 0.50,
+            "backtest_validation_positive_folds_pct": 100,
+            "backtest_walk_forward_positive_pct": 100,
+            "backtest_parameter_plateau_positive_pct": 100,
+        }
+        self.assertGreater(bridge.candidate_priority_score(fast), bridge.candidate_priority_score(slow))
+
     def test_cache_manifest_records_complete_history(self):
         bars = [{"time": 1000, "open": 1.0, "high": 1.0, "low": 1.0, "close": 1.0}]
         with tempfile.TemporaryDirectory() as directory:
@@ -191,6 +253,19 @@ class StatisticsTests(unittest.TestCase):
             bridge.mt5 = original
         self.assertFalse(allowed)
         self.assertIn("DEMO", message)
+
+    def test_autotrade_rejects_unconfirmed_candidate(self):
+        candidate = {
+            "backtest_status": "valid",
+            "backtest_strength": "unconfirmed",
+            "strategy_schema_version": bridge.STRATEGY_SCHEMA_VERSION,
+            "backtest_signature": "signature",
+            "backtest_sl_atr": 1.0,
+            "backtest_tp_atr": 2.0,
+        }
+        self.assertFalse(bridge.candidate_is_autotrade_eligible(candidate))
+        candidate["backtest_strength"] = "confirmed"
+        self.assertTrue(bridge.candidate_is_autotrade_eligible(candidate))
 
 
 if __name__ == "__main__":

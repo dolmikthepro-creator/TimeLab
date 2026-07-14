@@ -715,7 +715,16 @@ const std::vector<std::wstring>& ResultHeaders() {
         L"backtest_validation_win_rate", L"backtest_validation_trades", L"split_train_last_day",
         L"split_validation_last_day", L"data_first_time_ms", L"data_last_time_ms",
         L"strategy_schema_version", L"pattern_impulse_threshold", L"pattern_squeeze_threshold",
-        L"pattern_wide_threshold", L"feature_atr_low_bound", L"feature_atr_high_bound"};
+        L"pattern_wide_threshold", L"feature_atr_low_bound", L"feature_atr_high_bound",
+        L"backtest_validation_avg_r", L"backtest_validation_positive_folds_pct",
+        L"backtest_validation_worst_fold_r", L"backtest_walk_forward_positive_pct",
+        L"backtest_walk_forward_worst_r", L"backtest_walk_forward_parameter_stability_pct",
+        L"backtest_parameter_plateau_avg_r",
+        L"backtest_parameter_plateau_positive_pct", L"backtest_test_avg_r",
+        L"backtest_test_profit_factor", L"backtest_test_max_drawdown_r",
+        L"backtest_test_effective_trades", L"backtest_test_block_ci_low",
+        L"backtest_test_block_ci_high", L"backtest_test_positive_folds_pct",
+        L"backtest_test_worst_fold_r", L"backtest_test_stress_avg_r", L"backtest_strength"};
     return headers;
 }
 

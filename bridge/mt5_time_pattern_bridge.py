@@ -42,7 +42,7 @@ TF_MINUTES = {
 
 GLOBAL_TIMEFRAMES = ["TICK", "M1", "M2", "M5", "M15", "M30", "H1", "H4", "D1"]
 SUPPRESS_PROGRESS = False
-STRATEGY_SCHEMA_VERSION = 3
+STRATEGY_SCHEMA_VERSION = 4
 
 LIQUID_START_MINUTE = 2 * 60
 LIQUID_END_MINUTE = 23 * 60
@@ -116,6 +116,24 @@ RESULT_COLUMNS = [
     "pattern_wide_threshold",
     "feature_atr_low_bound",
     "feature_atr_high_bound",
+    "backtest_validation_avg_r",
+    "backtest_validation_positive_folds_pct",
+    "backtest_validation_worst_fold_r",
+    "backtest_walk_forward_positive_pct",
+    "backtest_walk_forward_worst_r",
+    "backtest_walk_forward_parameter_stability_pct",
+    "backtest_parameter_plateau_avg_r",
+    "backtest_parameter_plateau_positive_pct",
+    "backtest_test_avg_r",
+    "backtest_test_profit_factor",
+    "backtest_test_max_drawdown_r",
+    "backtest_test_effective_trades",
+    "backtest_test_block_ci_low",
+    "backtest_test_block_ci_high",
+    "backtest_test_positive_folds_pct",
+    "backtest_test_worst_fold_r",
+    "backtest_test_stress_avg_r",
+    "backtest_strength",
 ]
 
 
@@ -236,6 +254,12 @@ def read_settings(path: Path) -> dict:
     settings.setdefault("max_positions_per_symbol", 1)
     settings.setdefault("max_entry_spread_bps", 10.0)
     settings.setdefault("backtest_starting_equity_usd", 10000.0)
+    settings.setdefault("backtest_bootstrap_samples", 2000)
+    settings.setdefault("backtest_min_effective_trades", 100)
+    settings.setdefault("backtest_min_plateau_positive_pct", 60.0)
+    settings.setdefault("backtest_min_validation_positive_folds_pct", 60.0)
+    settings.setdefault("backtest_min_test_positive_folds_pct", 60.0)
+    settings.setdefault("backtest_min_test_profit_factor", 1.10)
     if "split_in_sample_pct" in settings or "split_out_sample_pct" in settings:
         in_pct = max(0.0, float(settings.get("split_in_sample_pct", 60.0)))
         out_pct = max(0.0, float(settings.get("split_out_sample_pct", 40.0)))
@@ -295,6 +319,12 @@ def read_settings(path: Path) -> dict:
     settings["max_positions_per_symbol"] = max(1, min(20, int(float(settings.get("max_positions_per_symbol", 1)))))
     settings["max_entry_spread_bps"] = min(1000.0, max(0.0, float(settings.get("max_entry_spread_bps", 10.0))))
     settings["backtest_starting_equity_usd"] = max(100.0, float(settings.get("backtest_starting_equity_usd", 10000.0)))
+    settings["backtest_bootstrap_samples"] = max(200, min(10000, int(float(settings.get("backtest_bootstrap_samples", 2000)))))
+    settings["backtest_min_effective_trades"] = max(1, int(float(settings.get("backtest_min_effective_trades", 100))))
+    settings["backtest_min_plateau_positive_pct"] = min(100.0, max(0.0, float(settings.get("backtest_min_plateau_positive_pct", 60.0))))
+    settings["backtest_min_validation_positive_folds_pct"] = min(100.0, max(0.0, float(settings.get("backtest_min_validation_positive_folds_pct", 60.0))))
+    settings["backtest_min_test_positive_folds_pct"] = min(100.0, max(0.0, float(settings.get("backtest_min_test_positive_folds_pct", 60.0))))
+    settings["backtest_min_test_profit_factor"] = max(1.0, float(settings.get("backtest_min_test_profit_factor", 1.10)))
     settings["time_shift_hours"] = 0.0
     settings["history_from"] = ""
     settings["history_to"] = ""
@@ -3308,11 +3338,24 @@ BACKTEST_RESULT_FIELDS = (
     "backtest_test_trades",
     "backtest_ambiguous_trades",
     "backtest_validation_avg_r",
+    "backtest_validation_positive_folds_pct",
+    "backtest_validation_worst_fold_r",
+    "backtest_walk_forward_positive_pct",
+    "backtest_walk_forward_worst_r",
+    "backtest_walk_forward_parameter_stability_pct",
+    "backtest_parameter_plateau_avg_r",
+    "backtest_parameter_plateau_positive_pct",
     "backtest_test_avg_r",
     "backtest_test_profit_factor",
     "backtest_test_max_drawdown_r",
     "backtest_test_avg_r_ci_low",
     "backtest_test_avg_r_ci_high",
+    "backtest_test_effective_trades",
+    "backtest_test_block_ci_low",
+    "backtest_test_block_ci_high",
+    "backtest_test_positive_folds_pct",
+    "backtest_test_worst_fold_r",
+    "backtest_test_stress_avg_r",
     "backtest_strength",
     "backtest_signature",
 )
@@ -3340,6 +3383,17 @@ def candidate_backtest_signature(candidate: dict, settings: dict, bars: list[dic
     }
     encoded = json.dumps(payload, sort_keys=True, ensure_ascii=True).encode("utf-8")
     return hashlib.sha256(encoded).hexdigest()
+
+
+def candidate_is_autotrade_eligible(candidate: dict) -> bool:
+    return (
+        str(candidate.get("backtest_status", "")) == "valid"
+        and str(candidate.get("backtest_strength", "")) == "confirmed"
+        and int(float(candidate.get("strategy_schema_version", 0) or 0)) == STRATEGY_SCHEMA_VERSION
+        and bool(str(candidate.get("backtest_signature", "")).strip())
+        and bool(str(candidate.get("backtest_sl_atr", "")).strip())
+        and bool(str(candidate.get("backtest_tp_atr", "")).strip())
+    )
 
 
 def pnl_summary(pnls: list[float]) -> tuple[float, float, float]:
@@ -3396,7 +3450,7 @@ def simulate_candidate_period_details(
     for entry_idx, exit_idx in trades:
         if entry_idx >= len(atr_values) or exit_idx >= len(bars):
             continue
-        if bar_day_minute(bars[entry_idx])[0] not in days:
+        if bar_day_minute(bars[entry_idx])[0] not in days or bar_day_minute(bars[exit_idx])[0] not in days:
             continue
         atr_price = atr_before_entry(atr_values, entry_idx)
         if atr_price is None or atr_price <= 0.0:
@@ -3416,6 +3470,7 @@ def simulate_candidate_period_details(
                     {
                         "entry_idx": entry_idx,
                         "exit_idx": actual_exit_idx,
+                        "planned_exit_idx": exit_idx,
                         "r_multiple": r_multiple,
                         "pnl_usd_fixed": pnl,
                         "ambiguous": int(ambiguous),
@@ -3449,6 +3504,209 @@ def mean_confidence_interval(values: list[float]) -> tuple[float, float]:
     variance = sum((value - mean) ** 2 for value in values) / (len(values) - 1)
     margin = 1.96 * math.sqrt(variance / len(values))
     return mean - margin, mean + margin
+
+
+def effective_nonoverlapping_count(outcomes: list[dict]) -> int:
+    """Maximum number of non-overlapping planned trade intervals."""
+    selected = 0
+    last_exit = -1
+    intervals = sorted(
+        (
+            int(item["entry_idx"]),
+            int(item.get("planned_exit_idx", item["exit_idx"])),
+        )
+        for item in outcomes
+    )
+    intervals.sort(key=lambda item: (item[1], item[0]))
+    for entry_idx, exit_idx in intervals:
+        if entry_idx > last_exit:
+            selected += 1
+            last_exit = exit_idx
+    return selected
+
+
+def block_bootstrap_mean_ci(
+    values: list[float],
+    block_length: int,
+    samples: int,
+    seed: int,
+) -> tuple[float, float]:
+    if not values:
+        return 0.0, 0.0
+    if len(values) < 2:
+        return values[0], values[0]
+    array = np.asarray(values, dtype=np.float64)
+    block_length = max(1, min(len(array), int(block_length)))
+    block_count = int(math.ceil(len(array) / block_length))
+    rng = np.random.default_rng(int(seed) & 0xFFFFFFFF)
+    starts = rng.integers(0, len(array), size=(int(samples), block_count, 1))
+    offsets = np.arange(block_length, dtype=np.int64).reshape(1, 1, block_length)
+    indices = (starts + offsets) % len(array)
+    sampled = array[indices.reshape(int(samples), -1)[:, : len(array)]]
+    means = sampled.mean(axis=1)
+    low, high = np.quantile(means, [0.025, 0.975])
+    return float(low), float(high)
+
+
+def split_days_into_folds(days: set[str], fold_count: int) -> list[set[str]]:
+    ordered = sorted(days)
+    if not ordered:
+        return []
+    count = max(1, min(int(fold_count), len(ordered)))
+    folds = []
+    for fold in range(count):
+        start = fold * len(ordered) // count
+        end = (fold + 1) * len(ordered) // count
+        if end > start:
+            folds.append(set(ordered[start:end]))
+    return folds
+
+
+def period_fold_r_statistics(
+    trades: list[tuple[int, int]],
+    bars: list[dict],
+    atr_values: list[float | None],
+    days: set[str],
+    direction: str,
+    sl_mult: float,
+    tp_mult: float,
+    notional: float,
+    cost: float,
+    fold_count: int,
+) -> tuple[float, float, int]:
+    fold_averages: list[float] = []
+    for fold_days in split_days_into_folds(days, fold_count):
+        _, fold_rs, _, _ = simulate_candidate_period_details(
+            trades,
+            bars,
+            atr_values,
+            fold_days,
+            direction,
+            sl_mult,
+            tp_mult,
+            notional,
+            cost,
+        )
+        if fold_rs:
+            fold_averages.append(sum(fold_rs) / len(fold_rs))
+    if not fold_averages:
+        return 0.0, 0.0, 0
+    positive_pct = 100.0 * sum(value > 0.0 for value in fold_averages) / len(fold_averages)
+    return positive_pct, min(fold_averages), len(fold_averages)
+
+
+def select_robust_grid_result(grid_results: dict[tuple[float, float], dict], grid: list[float]) -> dict | None:
+    best = None
+    index_by_value = {value: index for index, value in enumerate(grid)}
+    for (sl_mult, tp_mult), result in grid_results.items():
+        sl_index = index_by_value[sl_mult]
+        tp_index = index_by_value[tp_mult]
+        neighbors = [
+            grid_results[(grid[near_sl], grid[near_tp])]
+            for near_sl in range(max(0, sl_index - 1), min(len(grid), sl_index + 2))
+            for near_tp in range(max(0, tp_index - 1), min(len(grid), tp_index + 2))
+            if (grid[near_sl], grid[near_tp]) in grid_results
+        ]
+        neighbor_rs = sorted(float(item["avg_r"]) for item in neighbors)
+        robust_avg_r = float(np.median(np.asarray(neighbor_rs, dtype=np.float64)))
+        positive_pct = 100.0 * sum(value > 0.0 for value in neighbor_rs) / len(neighbor_rs)
+        candidate = dict(result)
+        candidate["plateau_avg_r"] = robust_avg_r
+        candidate["plateau_positive_pct"] = positive_pct
+        candidate["plateau_neighbors"] = len(neighbor_rs)
+        quality = (robust_avg_r, positive_pct, float(result["avg_r"]), float(result["win_rate"]))
+        if best is None or quality > best["quality"]:
+            candidate["quality"] = quality
+            best = candidate
+    return best
+
+
+def optimize_robust_sl_tp(
+    trades: list[tuple[int, int]],
+    bars: list[dict],
+    atr_values: list[float | None],
+    days: set[str],
+    direction: str,
+    grid: list[float],
+    notional: float,
+    cost: float,
+) -> dict | None:
+    grid_results: dict[tuple[float, float], dict] = {}
+    for sl_mult in grid:
+        for tp_mult in grid:
+            pnls, r_multiples, ambiguous_count, _ = simulate_candidate_period_details(
+                trades, bars, atr_values, days, direction, sl_mult, tp_mult, notional, cost
+            )
+            if not pnls or not r_multiples:
+                continue
+            ev = sum(pnls) / len(pnls)
+            avg_r, _, _ = risk_statistics(r_multiples)
+            win_rate = sum(value > 0.0 for value in pnls) * 100.0 / len(pnls)
+            grid_results[(sl_mult, tp_mult)] = {
+                "sl": sl_mult,
+                "tp": tp_mult,
+                "ev": ev,
+                "win_rate": win_rate,
+                "total_pnl": sum(pnls),
+                "trades": len(pnls),
+                "avg_r": avg_r,
+                "ambiguous": ambiguous_count,
+            }
+    return select_robust_grid_result(grid_results, grid)
+
+
+def anchored_walk_forward_statistics(
+    trades: list[tuple[int, int]],
+    bars: list[dict],
+    atr_values: list[float | None],
+    train_days: set[str],
+    validation_days: set[str],
+    direction: str,
+    grid: list[float],
+    notional: float,
+    cost: float,
+    min_plateau_positive_pct: float,
+    fold_count: int = 3,
+) -> tuple[float, float, float, int]:
+    training_days = set(train_days)
+    fold_results: list[float] = []
+    selected_parameters: list[tuple[float, float]] = []
+    for fold_days in split_days_into_folds(validation_days, fold_count):
+        best = optimize_robust_sl_tp(
+            trades, bars, atr_values, training_days, direction, grid, notional, cost
+        )
+        if (
+            best is None
+            or best["plateau_avg_r"] <= 0.0
+            or best["plateau_positive_pct"] < min_plateau_positive_pct
+        ):
+            fold_results.append(0.0)
+            training_days.update(fold_days)
+            continue
+        _, fold_rs, _, _ = simulate_candidate_period_details(
+            trades,
+            bars,
+            atr_values,
+            fold_days,
+            direction,
+            best["sl"],
+            best["tp"],
+            notional,
+            cost,
+        )
+        fold_results.append(sum(fold_rs) / len(fold_rs) if fold_rs else 0.0)
+        selected_parameters.append((float(best["sl"]), float(best["tp"])))
+        training_days.update(fold_days)
+    if not fold_results:
+        return 0.0, 0.0, 0.0, 0
+    positive_pct = 100.0 * sum(value > 0.0 for value in fold_results) / len(fold_results)
+    parameter_stability_pct = 0.0
+    if selected_parameters:
+        counts: dict[tuple[float, float], int] = defaultdict(int)
+        for value in selected_parameters:
+            counts[value] += 1
+        parameter_stability_pct = 100.0 * max(counts.values()) / len(selected_parameters)
+    return positive_pct, min(fold_results), parameter_stability_pct, len(fold_results)
 
 
 def write_portfolio_backtest(output_path: Path, events: list[dict], settings: dict) -> tuple[Path, Path, dict]:
@@ -3499,7 +3757,7 @@ def write_portfolio_backtest(output_path: Path, events: list[dict], settings: di
         common_events,
         key=lambda item: (
             int(item["entry_time_ms"]),
-            -float(item.get("validation_avg_r", 0.0)),
+            -float(item.get("priority_score", item.get("validation_avg_r", 0.0))),
             str(item.get("candidate", "")),
         ),
     )
@@ -3611,39 +3869,59 @@ def backtest_basket(settings_path: Path, basket_path: Path, output_path: Path) -
             candidate["backtest_status"] = "insufficient_data"
             continue
 
-        best = None
-        for sl_mult in grid:
-            for tp_mult in grid:
-                pnls, r_multiples, ambiguous_count, _ = simulate_candidate_period_details(
-                    trades, bars, atr_values, train_days, direction, sl_mult, tp_mult, notional, stressed_cost
-                )
-                if not pnls or not r_multiples:
-                    continue
-                ev = sum(pnls) / len(pnls)
-                avg_r, _, _ = risk_statistics(r_multiples)
-                win_rate = sum(1 for value in pnls if value > 0.0) * 100.0 / len(pnls)
-                total_pnl = sum(pnls)
-                score = avg_r
-                if best is None or (score, win_rate) > (best["score"], best["win_rate"]):
-                    best = {
-                        "sl": sl_mult,
-                        "tp": tp_mult,
-                        "ev": ev,
-                        "win_rate": win_rate,
-                        "total_pnl": total_pnl,
-                        "trades": len(pnls),
-                        "score": score,
-                        "avg_r": avg_r,
-                        "ambiguous": ambiguous_count,
-                    }
+        best = optimize_robust_sl_tp(
+            trades, bars, atr_values, train_days, direction, grid, notional, stressed_cost
+        )
 
         if best is not None and best["ev"] > 0.0:
+            if (
+                best["plateau_avg_r"] <= 0.0
+                or best["plateau_positive_pct"] < float(settings["backtest_min_plateau_positive_pct"])
+            ):
+                candidate["backtest_status"] = "parameter_unstable"
+                continue
             validation_pnls, validation_rs, _, _ = simulate_candidate_period_details(
                 trades, bars, atr_values, validation_days, direction, best["sl"], best["tp"], notional, stressed_cost
             )
             validation_ev, validation_win_rate, _ = pnl_summary(validation_pnls)
             validation_avg_r, _, _ = risk_statistics(validation_rs)
-            if not validation_pnls or validation_ev <= 0.0 or validation_avg_r <= 0.0:
+            validation_positive_folds_pct, validation_worst_fold_r, validation_fold_count = period_fold_r_statistics(
+                trades,
+                bars,
+                atr_values,
+                validation_days,
+                direction,
+                best["sl"],
+                best["tp"],
+                notional,
+                stressed_cost,
+                3,
+            )
+            (
+                walk_forward_positive_pct,
+                walk_forward_worst_r,
+                walk_forward_parameter_stability_pct,
+                walk_forward_fold_count,
+            ) = anchored_walk_forward_statistics(
+                trades,
+                bars,
+                atr_values,
+                train_days,
+                validation_days,
+                direction,
+                grid,
+                notional,
+                stressed_cost,
+                float(settings["backtest_min_plateau_positive_pct"]),
+                3,
+            )
+            if (
+                not validation_pnls
+                or validation_ev <= 0.0
+                or validation_avg_r <= 0.0
+                or validation_positive_folds_pct < float(settings["backtest_min_validation_positive_folds_pct"])
+                or walk_forward_positive_pct < float(settings["backtest_min_validation_positive_folds_pct"])
+            ):
                 candidate["backtest_status"] = "validation_failed"
                 continue
 
@@ -3662,6 +3940,39 @@ def backtest_basket(settings_path: Path, basket_path: Path, output_path: Path) -
             test_ev, test_win_rate, _ = pnl_summary(test_pnls)
             test_avg_r, test_profit_factor, test_max_drawdown_r = risk_statistics(test_rs)
             test_avg_r_ci_low, test_avg_r_ci_high = mean_confidence_interval(test_rs)
+            test_effective_trades = effective_nonoverlapping_count(test_outcomes)
+            bootstrap_block_length = max(1, int(math.ceil(len(test_rs) / max(1, test_effective_trades))))
+            bootstrap_seed = int(signature[:16], 16)
+            test_block_ci_low, test_block_ci_high = block_bootstrap_mean_ci(
+                test_rs,
+                bootstrap_block_length,
+                int(settings["backtest_bootstrap_samples"]),
+                bootstrap_seed,
+            )
+            test_positive_folds_pct, test_worst_fold_r, test_fold_count = period_fold_r_statistics(
+                trades,
+                bars,
+                atr_values,
+                test_days,
+                direction,
+                best["sl"],
+                best["tp"],
+                notional,
+                stressed_cost,
+                4,
+            )
+            _, stress_rs, _, _ = simulate_candidate_period_details(
+                trades,
+                bars,
+                atr_values,
+                test_days,
+                direction,
+                best["sl"],
+                best["tp"],
+                notional,
+                stressed_cost * 2.0,
+            )
+            test_stress_avg_r, _, _ = risk_statistics(stress_rs)
             if not test_pnls or test_ev <= 0.0 or test_avg_r <= 0.0:
                 candidate["backtest_status"] = "test_failed"
                 candidate["backtest_test_ev_usd"] = round(test_ev, 2)
@@ -3679,6 +3990,13 @@ def backtest_basket(settings_path: Path, basket_path: Path, output_path: Path) -
             candidate["backtest_validation_win_rate"] = round(validation_win_rate, 2)
             candidate["backtest_validation_trades"] = len(validation_pnls)
             candidate["backtest_validation_avg_r"] = round(validation_avg_r, 4)
+            candidate["backtest_validation_positive_folds_pct"] = round(validation_positive_folds_pct, 2)
+            candidate["backtest_validation_worst_fold_r"] = round(validation_worst_fold_r, 4)
+            candidate["backtest_walk_forward_positive_pct"] = round(walk_forward_positive_pct, 2)
+            candidate["backtest_walk_forward_worst_r"] = round(walk_forward_worst_r, 4)
+            candidate["backtest_walk_forward_parameter_stability_pct"] = round(walk_forward_parameter_stability_pct, 2)
+            candidate["backtest_parameter_plateau_avg_r"] = round(best["plateau_avg_r"], 4)
+            candidate["backtest_parameter_plateau_positive_pct"] = round(best["plateau_positive_pct"], 2)
             candidate["backtest_test_ev_usd"] = round(test_ev, 2)
             candidate["backtest_test_win_rate"] = round(test_win_rate, 2)
             candidate["backtest_test_trades"] = len(test_pnls)
@@ -3688,7 +4006,20 @@ def backtest_basket(settings_path: Path, basket_path: Path, output_path: Path) -
             candidate["backtest_test_max_drawdown_r"] = round(test_max_drawdown_r, 4)
             candidate["backtest_test_avg_r_ci_low"] = round(test_avg_r_ci_low, 4)
             candidate["backtest_test_avg_r_ci_high"] = round(test_avg_r_ci_high, 4)
-            candidate["backtest_strength"] = "confirmed" if test_avg_r_ci_low > 0.0 else "unconfirmed"
+            candidate["backtest_test_effective_trades"] = test_effective_trades
+            candidate["backtest_test_block_ci_low"] = round(test_block_ci_low, 4)
+            candidate["backtest_test_block_ci_high"] = round(test_block_ci_high, 4)
+            candidate["backtest_test_positive_folds_pct"] = round(test_positive_folds_pct, 2)
+            candidate["backtest_test_worst_fold_r"] = round(test_worst_fold_r, 4)
+            candidate["backtest_test_stress_avg_r"] = round(test_stress_avg_r, 4)
+            confirmed = (
+                test_effective_trades >= int(settings["backtest_min_effective_trades"])
+                and test_block_ci_low > 0.0
+                and test_profit_factor >= float(settings["backtest_min_test_profit_factor"])
+                and test_positive_folds_pct >= float(settings["backtest_min_test_positive_folds_pct"])
+                and test_stress_avg_r > 0.0
+            )
+            candidate["backtest_strength"] = "confirmed" if confirmed else "unconfirmed"
             candidate["backtest_signature"] = signature
             candidate["backtest_status"] = "valid"
             rows.append(
@@ -3707,6 +4038,16 @@ def backtest_basket(settings_path: Path, basket_path: Path, output_path: Path) -
                     "validation_ev_usd": round(validation_ev, 2),
                     "validation_win_rate": round(validation_win_rate, 2),
                     "validation_avg_r": round(validation_avg_r, 4),
+                    "validation_positive_folds_pct": round(validation_positive_folds_pct, 2),
+                    "validation_worst_fold_r": round(validation_worst_fold_r, 4),
+                    "validation_folds": validation_fold_count,
+                    "walk_forward_positive_pct": round(walk_forward_positive_pct, 2),
+                    "walk_forward_worst_r": round(walk_forward_worst_r, 4),
+                    "walk_forward_parameter_stability_pct": round(walk_forward_parameter_stability_pct, 2),
+                    "walk_forward_folds": walk_forward_fold_count,
+                    "plateau_avg_r": round(best["plateau_avg_r"], 4),
+                    "plateau_positive_pct": round(best["plateau_positive_pct"], 2),
+                    "plateau_neighbors": best["plateau_neighbors"],
                     "test_trades": len(test_pnls),
                     "test_ev_usd": round(test_ev, 2),
                     "test_win_rate": round(test_win_rate, 2),
@@ -3715,6 +4056,14 @@ def backtest_basket(settings_path: Path, basket_path: Path, output_path: Path) -
                     "test_max_drawdown_r": round(test_max_drawdown_r, 4),
                     "test_avg_r_ci_low": round(test_avg_r_ci_low, 4),
                     "test_avg_r_ci_high": round(test_avg_r_ci_high, 4),
+                    "test_effective_trades": test_effective_trades,
+                    "test_bootstrap_block_length": bootstrap_block_length,
+                    "test_block_ci_low": round(test_block_ci_low, 4),
+                    "test_block_ci_high": round(test_block_ci_high, 4),
+                    "test_positive_folds_pct": round(test_positive_folds_pct, 2),
+                    "test_worst_fold_r": round(test_worst_fold_r, 4),
+                    "test_folds": test_fold_count,
+                    "test_stress_avg_r": round(test_stress_avg_r, 4),
                     "strength": candidate["backtest_strength"],
                     "ambiguous_test_trades": test_ambiguous,
                 }
@@ -3737,6 +4086,8 @@ def backtest_basket(settings_path: Path, basket_path: Path, output_path: Path) -
                         "direction": direction,
                         "r_multiple": round(float(outcome["r_multiple"]), 8),
                         "validation_avg_r": validation_avg_r,
+                        "priority_score": candidate_priority_score(candidate),
+                        "strength": candidate["backtest_strength"],
                         "test_period_start_ms": test_period_start_ms,
                         "test_period_end_ms": test_period_end_ms,
                     }
@@ -3747,7 +4098,19 @@ def backtest_basket(settings_path: Path, basket_path: Path, output_path: Path) -
             candidate["backtest_status"] = "train_failed"
 
     with output_path.open("w", encoding="utf-8-sig", newline="") as f:
-        fieldnames = ["symbol", "timeframe", "window", "direction", "trades", "sl_atr", "tp_atr", "ev_usd", "win_rate", "total_pnl_usd", "validation_trades", "validation_ev_usd", "validation_win_rate", "validation_avg_r", "test_trades", "test_ev_usd", "test_win_rate", "test_avg_r", "test_profit_factor", "test_max_drawdown_r", "test_avg_r_ci_low", "test_avg_r_ci_high", "strength", "ambiguous_test_trades"]
+        fieldnames = [
+            "symbol", "timeframe", "window", "direction", "trades", "sl_atr", "tp_atr",
+            "ev_usd", "win_rate", "total_pnl_usd", "validation_trades", "validation_ev_usd",
+            "validation_win_rate", "validation_avg_r", "validation_positive_folds_pct",
+            "validation_worst_fold_r", "validation_folds", "walk_forward_positive_pct",
+            "walk_forward_worst_r", "walk_forward_parameter_stability_pct", "walk_forward_folds",
+            "plateau_avg_r", "plateau_positive_pct",
+            "plateau_neighbors", "test_trades", "test_ev_usd", "test_win_rate", "test_avg_r",
+            "test_profit_factor", "test_max_drawdown_r", "test_avg_r_ci_low", "test_avg_r_ci_high",
+            "test_effective_trades", "test_bootstrap_block_length", "test_block_ci_low",
+            "test_block_ci_high", "test_positive_folds_pct", "test_worst_fold_r", "test_folds",
+            "test_stress_avg_r", "strength", "ambiguous_test_trades",
+        ]
         writer = csv.DictWriter(f, fieldnames=fieldnames, delimiter=";")
         writer.writeheader()
         writer.writerows(rows)
@@ -3756,8 +4119,18 @@ def backtest_basket(settings_path: Path, basket_path: Path, output_path: Path) -
     portfolio_summary_path, portfolio_trades_path, portfolio_summary = write_portfolio_backtest(
         output_path, portfolio_events, settings
     )
+    confirmed_prefix = output_path.with_name(f"{output_path.stem}_confirmed.csv")
+    confirmed_summary_path, confirmed_trades_path, confirmed_summary = write_portfolio_backtest(
+        confirmed_prefix,
+        [event for event in portfolio_events if event.get("strength") == "confirmed"],
+        settings,
+    )
     progress(100, "Бэктест корзины готов")
-    log(f"Бэктест готов. Кандидатов: {len(candidates)}, рассчитано: {len(rows)}.")
+    confirmed_count = sum(candidate.get("backtest_strength") == "confirmed" for candidate in candidates)
+    log(
+        f"Бэктест готов. Кандидатов: {len(candidates)}, исследовательских положительных: {len(rows)}, "
+        f"подтвержденных для автотрейда: {confirmed_count}."
+    )
     log(f"CSV: {output_path}")
     log(f"Портфель OOS: {portfolio_summary_path}")
     log(f"Сделки портфеля OOS: {portfolio_trades_path}")
@@ -3765,6 +4138,12 @@ def backtest_basket(settings_path: Path, basket_path: Path, output_path: Path) -
         f"Портфель OOS: {portfolio_summary['trades']} сделок, "
         f"доходность {portfolio_summary['return_pct']}%, "
         f"макс. просадка {portfolio_summary['max_drawdown_pct']}%."
+    )
+    log(f"Торговый портфель подтвержденных кандидатов: {confirmed_summary_path}")
+    log(f"Сделки подтвержденного портфеля: {confirmed_trades_path}")
+    log(
+        f"Подтвержденный портфель OOS: {confirmed_summary['trades']} сделок, "
+        f"доходность {confirmed_summary['return_pct']}%."
     )
     return 0 if rows else 2
 
@@ -3834,6 +4213,17 @@ def candidate_holding_minutes(candidate: dict) -> int:
         return tf_minutes
     horizon = max(1, int(float(candidate.get("horizon_bars") or 1)))
     return max(tf_minutes, horizon * tf_minutes)
+
+
+def candidate_priority_score(candidate: dict) -> float:
+    """Validation-only capital-efficiency score used when signals conflict."""
+    average_r = max(0.0, row_float(candidate, "backtest_validation_avg_r"))
+    holding_hours = max(1.0 / 60.0, candidate_holding_minutes(candidate) / 60.0)
+    validation_folds = row_float(candidate, "backtest_validation_positive_folds_pct")
+    walk_forward_folds = row_float(candidate, "backtest_walk_forward_positive_pct")
+    fold_factor = max(0.0, min(1.0, min(validation_folds, walk_forward_folds) / 100.0))
+    plateau_factor = max(0.0, min(1.0, row_float(candidate, "backtest_parameter_plateau_positive_pct") / 100.0))
+    return average_r * fold_factor * plateau_factor / holding_hours
 
 
 def position_risk_usd(position, info, tick) -> float:
@@ -4160,17 +4550,9 @@ def latest_time_window_signal(candidate: dict, bars: list[dict], settings: dict)
 def autotrade_basket(settings_path: Path, basket_path: Path, status_path: Path | None = None, pnl_path: Path | None = None) -> int:
     settings = read_settings(settings_path)
     candidates = read_basket(basket_path)
-    candidates = [
-        item
-        for item in candidates
-        if str(item.get("backtest_status", "")) == "valid"
-        and int(float(item.get("strategy_schema_version", 0) or 0)) == STRATEGY_SCHEMA_VERSION
-        and str(item.get("backtest_signature", "")).strip()
-        and str(item.get("backtest_sl_atr", "")).strip()
-        and str(item.get("backtest_tp_atr", "")).strip()
-    ]
+    candidates = [item for item in candidates if candidate_is_autotrade_eligible(item)]
     if not candidates:
-        log("Автотрейд: нет кандидатов с актуальным успешным бэктестом. Повторно запусти бэктест корзины.")
+        log("Автотрейд: нет статистически подтвержденных кандидатов. Нужны положительный block-bootstrap CI, устойчивое плато SL/TP, эффективная выборка и успешный stress-тест.")
         if status_path is not None:
             write_autotrade_status(status_path, [])
         if pnl_path is not None:
@@ -4209,7 +4591,7 @@ def autotrade_basket(settings_path: Path, basket_path: Path, status_path: Path |
             return 1
 
         comments = {candidate_comment(candidate): candidate for candidate in candidates}
-        candidates.sort(key=lambda item: row_float(item, "backtest_validation_ev_usd"), reverse=True)
+        candidates.sort(key=candidate_priority_score, reverse=True)
         now_utc = datetime.now(timezone.utc)
         strategy_positions = [
             position
