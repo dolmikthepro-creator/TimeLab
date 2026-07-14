@@ -1,0 +1,127 @@
+import tempfile
+import unittest
+from datetime import datetime, timezone
+from pathlib import Path
+from types import SimpleNamespace
+
+from bridge import mt5_time_pattern_bridge as bridge
+
+
+class StatisticsTests(unittest.TestCase):
+    def test_chronological_split_has_three_non_overlapping_parts(self):
+        days = [f"2026-01-{day:02d}" for day in range(1, 11)]
+        train, validation, test, bounds = bridge.chronological_day_split(days, {"split_in_sample": 0.6})
+        self.assertEqual((len(train), len(validation), len(test)), (6, 2, 2))
+        self.assertFalse(train & validation)
+        self.assertFalse(train & test)
+        self.assertFalse(validation & test)
+        self.assertEqual(bounds, (6, 8))
+
+    def test_display_gate_does_not_select_on_final_test(self):
+        settings = {"require_nonnegative_ev": True, "min_display_trades_each_sample": 10}
+        row = {
+            "ev_in_usd": 1.0,
+            "ev_validation_usd": 0.5,
+            "ev_oos_usd": -100.0,
+            "in_obs": 6,
+            "validation_obs": 4,
+            "out_obs": 100,
+        }
+        self.assertTrue(bridge.row_passes_display_gate(row, settings))
+        row["ev_validation_usd"] = -0.01
+        self.assertFalse(bridge.row_passes_display_gate(row, settings))
+
+    def test_same_bar_sl_and_tp_is_marked_ambiguous_and_uses_stop(self):
+        bars = [{"open": 100.0, "high": 103.0, "low": 97.0, "close": 101.0}]
+        pnl, ambiguous = bridge.simulate_sl_tp_trade(
+            bars, 0, 0, "LONG", 1.0, 1.0, 2.0, 1000.0, 0.0
+        )
+        self.assertTrue(ambiguous)
+        self.assertAlmostEqual(pnl, -20.0)
+
+    def test_gap_through_stop_uses_worse_bar_open(self):
+        bars = [
+            {"open": 100.0, "high": 101.0, "low": 99.0, "close": 100.0},
+            {"open": 95.0, "high": 96.0, "low": 94.0, "close": 95.0},
+        ]
+        pnl, ambiguous = bridge.simulate_sl_tp_trade(
+            bars, 0, 1, "LONG", 1.0, 10.0, 2.0, 1000.0, 0.0
+        )
+        self.assertFalse(ambiguous)
+        self.assertAlmostEqual(pnl, -50.0)
+
+    def test_atr_for_entry_uses_only_previous_closed_bar(self):
+        values = [1.0, 2.0, 999.0]
+        self.assertEqual(bridge.atr_before_entry(values, 2), 2.0)
+        self.assertIsNone(bridge.atr_before_entry(values, 0))
+
+    def test_processed_signal_journal_is_persistent(self):
+        candidate = {"symbol": "EURUSD", "timeframe": "H1", "window": "test"}
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "signals.csv"
+            key = bridge.live_signal_key(candidate, 123456)
+            bridge.append_processed_signal(path, key, candidate, 123456, 42)
+            self.assertIn(key, bridge.read_processed_signals(path))
+            metadata = bridge.read_processed_signal_metadata(path)
+            self.assertIn(bridge.candidate_comment(candidate), metadata)
+            self.assertEqual(int(metadata[bridge.candidate_comment(candidate)]["holding_minutes"]), 60)
+
+    def test_candidate_backtest_uses_original_split_boundaries(self):
+        bars = []
+        for day in range(1, 11):
+            bars.append({
+                "time": int(datetime(2026, 1, day, tzinfo=timezone.utc).timestamp() * 1000),
+                "open": 1.0,
+                "high": 1.0,
+                "low": 1.0,
+                "close": 1.0,
+            })
+        candidate = {"split_train_last_day": "2026-01-06", "split_validation_last_day": "2026-01-08"}
+        train, validation, test = bridge.candidate_day_split(candidate, bars, {"split_in_sample": 0.5})
+        self.assertEqual((len(train), len(validation), len(test)), (6, 2, 2))
+
+    def test_stale_backtest_values_are_cleared(self):
+        candidate = {"backtest_sl_atr": 2.0, "backtest_tp_atr": 3.0, "backtest_signature": "old"}
+        bridge.clear_candidate_backtest(candidate)
+        self.assertNotIn("backtest_sl_atr", candidate)
+        self.assertNotIn("backtest_signature", candidate)
+        self.assertEqual(candidate["backtest_status"], "stale")
+        self.assertEqual(candidate["strategy_schema_version"], bridge.STRATEGY_SCHEMA_VERSION)
+
+    def test_risk_volume_never_rounds_up_to_broker_minimum(self):
+        info = SimpleNamespace(volume_min=0.01, volume_max=100.0, volume_step=0.01)
+        self.assertIsNone(bridge.round_volume_down_or_none(0.009, info))
+        self.assertEqual(bridge.round_volume_down_or_none(0.019, info), 0.01)
+
+    def test_candidate_horizon_is_converted_to_minutes(self):
+        candidate = {"analysis_mode": "local_nbar", "timeframe": "H4", "horizon_bars": 3}
+        self.assertEqual(bridge.candidate_holding_minutes(candidate), 720)
+
+    def test_cache_manifest_records_complete_history(self):
+        bars = [{"time": 1000, "open": 1.0, "high": 1.0, "low": 1.0, "close": 1.0}]
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            bridge.write_mt5_cache_manifest(root, "EURUSD", "H1", bars, True)
+            self.assertTrue(bridge.mt5_cache_is_complete(root, "EURUSD", "H1"))
+
+    def test_autotrade_guard_rejects_real_ic_markets_account(self):
+        original = bridge.mt5
+        fake = SimpleNamespace(
+            ACCOUNT_TRADE_MODE_DEMO=0,
+            account_info=lambda: SimpleNamespace(
+                server="ICMarketsSC-Live", company="IC Markets", trade_mode=2, trade_allowed=True
+            ),
+            terminal_info=lambda: SimpleNamespace(trade_allowed=True),
+            last_error=lambda: (0, "ok"),
+        )
+        try:
+            bridge.mt5 = fake
+            allowed, message = bridge.demo_ic_markets_guard()
+        finally:
+            bridge.mt5 = original
+        self.assertFalse(allowed)
+        self.assertIn("DEMO", message)
+
+
+if __name__ == "__main__":
+    unittest.main()

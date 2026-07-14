@@ -17,6 +17,7 @@
 #include <algorithm>
 #include <atomic>
 #include <cctype>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cwctype>
@@ -24,7 +25,9 @@
 #include <fstream>
 #include <iomanip>
 #include <iterator>
+#include <map>
 #include <memory>
+#include <set>
 #include <sstream>
 #include <string>
 #include <thread>
@@ -41,7 +44,10 @@ namespace {
 
 constexpr UINT WM_ANALYSIS_DONE = WM_APP + 1;
 constexpr UINT WM_ANALYSIS_PROGRESS = WM_APP + 2;
-constexpr size_t kResultColumnCount = 23;
+constexpr UINT WM_TOOL_DONE = WM_APP + 3;
+constexpr UINT WM_AUTOTRADE_DONE = WM_APP + 4;
+constexpr UINT WM_LAYOUT_FILTERS = WM_APP + 5;
+constexpr size_t kResultColumnCount = 32;
 constexpr int kGraphToggleSectorsId = 2001;
 constexpr int kGraphSectorLabelId = 2002;
 constexpr int kGraphSectorEditId = 2003;
@@ -49,15 +55,21 @@ constexpr int kGraphSectorApplyId = 2004;
 constexpr int kGraphScopeLabelId = 2005;
 constexpr int kGraphScopeComboId = 2006;
 constexpr int kMaxGraphSectors = 12;
+constexpr int kInlineFilterEditBaseId = 7200;
+constexpr int kInlineFilterHeight = 26;
 
 enum ControlId {
     IDC_SOURCE = 1001,
     IDC_ANALYSIS_MODE,
     IDC_TIMEFRAME,
+    IDC_GLOBAL_TIMEFRAMES,
     IDC_MARGIN,
     IDC_LEVERAGE,
     IDC_SPLIT_IN,
     IDC_SPLIT_OUT,
+    IDC_RISK_PER_TRADE,
+    IDC_MAX_DAILY_LOSS,
+    IDC_MAX_OPEN_POSITIONS,
     IDC_LOCAL_MIN,
     IDC_LOCAL_MAX,
     IDC_LOCAL_HORIZON,
@@ -67,6 +79,11 @@ enum ControlId {
     IDC_ANALYZE,
     IDC_OPEN_CSV,
     IDC_SHORTCUT,
+    IDC_SYMBOL_PICKER,
+    IDC_ADD_BASKET,
+    IDC_OPEN_BASKET,
+    IDC_AUTOTRADE,
+    IDC_FILTERS,
     IDC_RESULTS,
     IDC_LOG,
     IDC_PROGRESS,
@@ -84,10 +101,14 @@ HWND g_main = nullptr;
 HWND g_source = nullptr;
 HWND g_analysis_mode = nullptr;
 HWND g_timeframe = nullptr;
+HWND g_global_timeframes = nullptr;
 HWND g_margin = nullptr;
 HWND g_leverage = nullptr;
 HWND g_split_in = nullptr;
 HWND g_split_out = nullptr;
+HWND g_risk_per_trade = nullptr;
+HWND g_max_daily_loss = nullptr;
+HWND g_max_open_positions = nullptr;
 HWND g_local_min = nullptr;
 HWND g_local_max = nullptr;
 HWND g_local_horizon = nullptr;
@@ -97,10 +118,21 @@ HWND g_symbols = nullptr;
 HWND g_analyze = nullptr;
 HWND g_open_csv = nullptr;
 HWND g_shortcut = nullptr;
+HWND g_symbol_picker = nullptr;
+HWND g_add_basket = nullptr;
+HWND g_open_basket = nullptr;
+HWND g_autotrade = nullptr;
+HWND g_filters = nullptr;
 HWND g_results = nullptr;
 HWND g_log = nullptr;
 HWND g_progress = nullptr;
 HWND g_progress_text = nullptr;
+HWND g_basket_window = nullptr;
+HWND g_basket_list = nullptr;
+HWND g_filter_window = nullptr;
+HWND g_autotrade_window = nullptr;
+HWND g_autotrade_list = nullptr;
+HWND g_autotrade_status = nullptr;
 
 HFONT g_font = nullptr;
 HFONT g_font_bold = nullptr;
@@ -114,10 +146,17 @@ std::wstring g_exe_dir;
 std::wstring g_data_dir;
 std::wstring g_last_results_path;
 std::wstring g_last_summary_path;
+std::wstring g_last_settings_path;
+std::wstring g_basket_path;
+std::wstring g_autotrade_status_path;
+std::wstring g_autotrade_pnl_path;
 std::atomic_bool g_running{false};
+std::atomic_bool g_autotrade_cycle_running{false};
+bool g_autotrade_mode = false;
 int g_sort_column = -1;
 bool g_sort_ascending = true;
 ULONGLONG g_analysis_start_tick = 0;
+ULONGLONG g_autotrade_start_tick = 0;
 
 struct ResultRow {
     std::vector<std::wstring> fields;
@@ -146,6 +185,10 @@ struct GraphData {
 };
 
 std::vector<ResultRow> g_all_rows;
+std::vector<ResultRow> g_basket_rows;
+std::vector<std::wstring> g_result_headers;
+std::vector<std::wstring> g_result_filters;
+std::vector<HWND> g_filter_edits;
 
 struct ProcessResult {
     DWORD exit_code = 1;
@@ -160,6 +203,17 @@ struct AnalysisPayload {
 struct ProgressPayload {
     int percent = 0;
     std::wstring message;
+};
+
+struct ToolPayload {
+    DWORD exit_code = 1;
+    std::wstring title;
+    std::wstring output;
+};
+
+struct AutotradePayload {
+    DWORD exit_code = 1;
+    std::wstring output;
 };
 
 std::wstring Utf8ToWide(const std::string& text) {
@@ -296,13 +350,23 @@ std::wstring JsonEscape(const std::wstring& text) {
 }
 
 bool WriteUtf8File(const std::wstring& path, const std::wstring& text) {
-    std::ofstream file(std::filesystem::path(path), std::ios::binary);
+    std::filesystem::path target(path);
+    std::filesystem::path temporary = target;
+    temporary += L".tmp." + std::to_wstring(GetCurrentProcessId()) + L"." + std::to_wstring(GetCurrentThreadId());
+    std::ofstream file(temporary, std::ios::binary | std::ios::trunc);
     if (!file) {
         return false;
     }
     std::string bytes = WideToUtf8(text);
     file.write(bytes.data(), static_cast<std::streamsize>(bytes.size()));
-    return file.good();
+    bool written = file.good();
+    file.close();
+    if (!written || !MoveFileExW(temporary.c_str(), target.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
+        std::error_code ignored;
+        std::filesystem::remove(temporary, ignored);
+        return false;
+    }
+    return true;
 }
 
 std::wstring ReadUtf8File(const std::wstring& path) {
@@ -386,6 +450,11 @@ std::wstring NumberTextOrDefault(HWND edit, const wchar_t* fallback) {
         value = fallback;
     }
     std::replace(value.begin(), value.end(), L',', L'.');
+    wchar_t* end = nullptr;
+    double parsed = wcstod(value.c_str(), &end);
+    if (end == value.c_str() || *end != L'\0' || !std::isfinite(parsed)) {
+        value = fallback;
+    }
     return value;
 }
 
@@ -406,28 +475,62 @@ std::wstring BuildSettingsJson() {
     }
     json << L"],\n";
     std::wstring timeframe = GetComboText(g_timeframe);
+    bool global_timeframes = g_global_timeframes && SendMessageW(g_global_timeframes, BM_GETCHECK, 0, 0) == BST_CHECKED;
     std::wstring data_source = (timeframe == L"TICK") ? L"ticks" : L"mt5";
     std::wstring mode_text = GetComboText(g_analysis_mode);
-    std::wstring analysis_mode = mode_text.find(L"N-bar") != std::wstring::npos ? L"local_nbar" : L"time_windows";
+    std::wstring analysis_mode = L"time_windows";
+    if (mode_text.find(L"N-bar") != std::wstring::npos) {
+        analysis_mode = L"local_nbar";
+    } else if (mode_text.find(L"Серии") != std::wstring::npos || mode_text.find(L"Развороты") != std::wstring::npos) {
+        analysis_mode = L"streak_reversal";
+    } else if (mode_text.find(L"Уровневый") != std::wstring::npos) {
+        analysis_mode = L"level_rebound";
+    }
     json << L"  \"analysis_mode\": \"" << JsonEscape(analysis_mode) << L"\",\n";
     json << L"  \"timeframe\": \"" << JsonEscape(timeframe) << L"\",\n";
+    json << L"  \"global_timeframes\": " << (global_timeframes ? L"true" : L"false") << L",\n";
+    json << L"  \"timeframes\": [";
+    if (global_timeframes) {
+        const wchar_t* all_timeframes[] = {L"TICK", L"M1", L"M2", L"M5", L"M15", L"M30", L"H1", L"H4", L"D1"};
+        for (size_t i = 0; i < std::size(all_timeframes); ++i) {
+            if (i) {
+                json << L", ";
+            }
+            json << L"\"" << JsonEscape(all_timeframes[i]) << L"\"";
+        }
+    } else {
+        json << L"\"" << JsonEscape(timeframe) << L"\"";
+    }
+    json << L"],\n";
     json << L"  \"source\": \"" << JsonEscape(data_source) << L"\",\n";
     json << L"  \"tick_store_path\": \"" << JsonEscape(GetWindowTextString(g_tick_path)) << L"\",\n";
     json << L"  \"margin_usd\": " << NumberTextOrDefault(g_margin, L"50") << L",\n";
     json << L"  \"leverage\": " << NumberTextOrDefault(g_leverage, L"100") << L",\n";
     json << L"  \"split_in_sample_pct\": " << NumberTextOrDefault(g_split_in, L"60") << L",\n";
     json << L"  \"split_out_sample_pct\": " << NumberTextOrDefault(g_split_out, L"40") << L",\n";
+    json << L"  \"risk_per_trade_pct\": " << NumberTextOrDefault(g_risk_per_trade, L"0.5") << L",\n";
+    json << L"  \"max_daily_loss_pct\": " << NumberTextOrDefault(g_max_daily_loss, L"2") << L",\n";
+    json << L"  \"max_total_risk_pct\": 2,\n";
+    json << L"  \"max_open_positions\": " << NumberTextOrDefault(g_max_open_positions, L"5") << L",\n";
+    json << L"  \"max_positions_per_symbol\": 1,\n";
+    json << L"  \"max_entry_spread_bps\": 10,\n";
     json << L"  \"commission_per_lot_usd\": 7,\n";
     json << L"  \"lot_notional_usd\": 100000,\n";
+    json << L"  \"backtest_spread_bps\": 0.8,\n";
+    json << L"  \"backtest_slippage_bps\": 0.2,\n";
     json << L"  \"max_window_hours\": 24,\n";
     json << L"  \"local_min_bars\": " << NumberTextOrDefault(g_local_min, L"2") << L",\n";
     json << L"  \"local_max_bars\": " << NumberTextOrDefault(g_local_max, L"5") << L",\n";
     json << L"  \"local_horizon_min_bars\": " << NumberTextOrDefault(g_local_horizon, L"1") << L",\n";
     json << L"  \"local_horizon_max_bars\": " << NumberTextOrDefault(g_local_horizon_max, L"3") << L",\n";
     json << L"  \"local_horizon_bars\": " << NumberTextOrDefault(g_local_horizon_max, L"3") << L",\n";
+    json << L"  \"level_zone_atr_mult\": 0.25,\n";
+    json << L"  \"level_swing_bars\": 3,\n";
     json << L"  \"min_observations\": 20,\n";
     json << L"  \"min_in_sample_trades\": 30,\n";
-    json << L"  \"min_oos_trades\": 15,\n";
+    json << L"  \"min_oos_trades\": 0,\n";
+    json << L"  \"min_oos_win_rate_pct\": 0,\n";
+    json << L"  \"max_workers\": 0,\n";
     json << L"  \"row_limit\": 600,\n";
     json << L"  \"time_shift_hours\": 0\n";
     json << L"}\n";
@@ -595,6 +698,50 @@ std::vector<std::wstring> ParseCsvLine(const std::wstring& line) {
     return fields;
 }
 
+const std::vector<std::wstring>& ResultHeaders() {
+    static const std::vector<std::wstring> headers = {
+        L"symbol", L"source", L"timeframe", L"window", L"direction",
+        L"atr24_regime", L"adx_regime", L"di_bias", L"candle_shape", L"wick_profile",
+        L"in_rate", L"out_rate", L"ev_in_usd", L"ev_oos_usd", L"validation_rate", L"ev_validation_usd", L"all_rate",
+        L"in_obs", L"out_obs", L"validation_obs", L"avg_move_in_pct", L"avg_move_out_pct",
+        L"avg_pnl_in_usd", L"avg_pnl_out_usd", L"total_pnl_out_usd", L"score", L"profit_factor_oos",
+        L"max_drawdown_oos_usd", L"oos_win_rate_ci_low", L"oos_win_rate_ci_high", L"stability_score", L"walk_forward_positive_pct",
+        L"curve_file", L"analysis_mode", L"pattern_key", L"feature_suffix",
+        L"horizon_bars", L"start_minute", L"duration_minutes",
+        L"backtest_sl_atr", L"backtest_tp_atr", L"backtest_ev_usd",
+        L"backtest_win_rate", L"backtest_trades", L"backtest_total_pnl_usd", L"backtest_test_ev_usd",
+        L"backtest_test_win_rate", L"backtest_test_trades", L"backtest_ambiguous_trades",
+        L"backtest_status", L"backtest_signature", L"backtest_validation_ev_usd",
+        L"backtest_validation_win_rate", L"backtest_validation_trades", L"split_train_last_day",
+        L"split_validation_last_day", L"data_first_time_ms", L"data_last_time_ms",
+        L"strategy_schema_version", L"pattern_impulse_threshold", L"pattern_squeeze_threshold",
+        L"pattern_wide_threshold", L"feature_atr_low_bound", L"feature_atr_high_bound"};
+    return headers;
+}
+
+const std::vector<std::wstring>& ResultColumnTitles() {
+    static const std::vector<std::wstring> titles = {
+        L"Символ", L"Источник", L"ТФ", L"Окно", L"Направление", L"ATR24", L"ADX",
+        L"DI", L"Тело", L"Хвост", L"Train %", L"Test %", L"EV Train $", L"EV Test $",
+        L"Validation %", L"EV Validation $", L"Всего %", L"Сделки Train", L"Сделки Test", L"Сделки Validation",
+        L"Движ. Train %", L"Движ. Test %", L"PnL Train $", L"PnL Test $", L"Total Test $", L"Оценка",
+        L"PF Test", L"Просадка Test $", L"CI Test от %", L"CI Test до %", L"Стабильность %", L"Walk-forward + %"};
+    return titles;
+}
+
+void EnsureResultHeaders() {
+    const auto& fixed = ResultHeaders();
+    if (g_result_headers.empty()) {
+        g_result_headers = fixed;
+        return;
+    }
+    for (const auto& header : fixed) {
+        if (std::find(g_result_headers.begin(), g_result_headers.end(), header) == g_result_headers.end()) {
+            g_result_headers.push_back(header);
+        }
+    }
+}
+
 std::wstring ToLower(std::wstring text) {
     std::transform(text.begin(), text.end(), text.begin(), [](wchar_t ch) { return static_cast<wchar_t>(towlower(ch)); });
     return text;
@@ -630,6 +777,63 @@ int CompareFields(const std::wstring& left, const std::wstring& right) {
     return 0;
 }
 
+bool MatchesFilterExpression(const std::wstring& value, const std::wstring& filter) {
+    std::wstring expr = Trim(filter);
+    if (expr.empty()) {
+        return true;
+    }
+
+    double cell_number = 0.0;
+    bool cell_is_number = TryParseNumber(value, &cell_number);
+    size_t range_pos = expr.find(L"..");
+    if (range_pos != std::wstring::npos && cell_is_number) {
+        double left = 0.0;
+        double right = 0.0;
+        if (TryParseNumber(expr.substr(0, range_pos), &left) && TryParseNumber(expr.substr(range_pos + 2), &right)) {
+            if (left > right) {
+                std::swap(left, right);
+            }
+            return cell_number >= left && cell_number <= right;
+        }
+    }
+
+    const std::vector<std::wstring> ops = {L">=", L"<=", L"==", L">", L"<", L"="};
+    for (const auto& op : ops) {
+        if (expr.rfind(op, 0) != 0) {
+            continue;
+        }
+        double target = 0.0;
+        if (!cell_is_number || !TryParseNumber(expr.substr(op.size()), &target)) {
+            break;
+        }
+        if (op == L">=") return cell_number >= target;
+        if (op == L"<=") return cell_number <= target;
+        if (op == L">") return cell_number > target;
+        if (op == L"<") return cell_number < target;
+        return std::fabs(cell_number - target) < 1e-9;
+    }
+
+    std::wstring value_lower = ToLower(value);
+    std::wstring expr_lower = ToLower(expr);
+    return value_lower.find(expr_lower) != std::wstring::npos;
+}
+
+bool RowPassesFilters(const ResultRow& row) {
+    if (g_result_filters.empty()) {
+        return true;
+    }
+    for (size_t col = 0; col < std::min(g_result_filters.size(), static_cast<size_t>(kResultColumnCount)); ++col) {
+        if (Trim(g_result_filters[col]).empty()) {
+            continue;
+        }
+        std::wstring value = col < row.fields.size() ? row.fields[col] : L"";
+        if (!MatchesFilterExpression(value, g_result_filters[col])) {
+            return false;
+        }
+    }
+    return true;
+}
+
 void ClearResults() {
     ListView_DeleteAllItems(g_results);
 }
@@ -660,9 +864,54 @@ void InsertResultRow(int display_index, size_t source_index) {
 
 void DisplayResults() {
     ClearResults();
+    int display_index = 0;
     for (size_t i = 0; i < g_all_rows.size(); ++i) {
-        InsertResultRow(static_cast<int>(i), i);
+        if (!RowPassesFilters(g_all_rows[i])) {
+            continue;
+        }
+        InsertResultRow(display_index++, i);
     }
+}
+
+void LayoutInlineFilters() {
+    if (!g_main || !g_results || g_filter_edits.empty()) {
+        return;
+    }
+
+    HWND header = ListView_GetHeader(g_results);
+    if (!header) {
+        return;
+    }
+
+    RECT list_rect{};
+    GetWindowRect(g_results, &list_rect);
+    MapWindowPoints(HWND_DESKTOP, g_main, reinterpret_cast<POINT*>(&list_rect), 2);
+    int filter_top = list_rect.top - kInlineFilterHeight;
+
+    for (size_t i = 0; i < g_filter_edits.size(); ++i) {
+        HWND edit = g_filter_edits[i];
+        RECT item_rect{};
+        if (!edit || !Header_GetItemRect(header, static_cast<int>(i), &item_rect)) {
+            if (edit) ShowWindow(edit, SW_HIDE);
+            continue;
+        }
+        MapWindowPoints(header, g_main, reinterpret_cast<POINT*>(&item_rect), 2);
+        int left = std::max(item_rect.left, list_rect.left);
+        int right = std::min(item_rect.right, list_rect.right);
+        if (right - left < 12) {
+            ShowWindow(edit, SW_HIDE);
+            continue;
+        }
+        MoveWindow(edit, left, filter_top, right - left - 1, kInlineFilterHeight - 2, TRUE);
+        ShowWindow(edit, SW_SHOWNA);
+    }
+}
+
+LRESULT CALLBACK ResultsSubclassProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam, UINT_PTR, DWORD_PTR) {
+    if (msg == WM_HSCROLL || msg == WM_MOUSEWHEEL || msg == WM_SIZE) {
+        PostMessageW(g_main, WM_LAYOUT_FILTERS, 0, 0);
+    }
+    return DefSubclassProc(hwnd, msg, wparam, lparam);
 }
 
 void SortResultsByColumn(int column) {
@@ -688,6 +937,7 @@ void SortResultsByColumn(int column) {
 void LoadResultsCsv(const std::wstring& path) {
     ClearResults();
     g_all_rows.clear();
+    g_result_headers.clear();
     std::wstring text = ReadUtf8File(path);
     std::wistringstream stream(text);
     std::wstring line;
@@ -701,13 +951,711 @@ void LoadResultsCsv(const std::wstring& path) {
         }
         if (header) {
             header = false;
+            g_result_headers = ParseCsvLine(line);
+            EnsureResultHeaders();
             continue;
         }
         ResultRow row;
         row.fields = ParseCsvLine(line);
+        row.fields.resize(g_result_headers.size());
         g_all_rows.push_back(std::move(row));
     }
+    EnsureResultHeaders();
     DisplayResults();
+}
+
+std::wstring FieldValue(const ResultRow& row, const std::wstring& name) {
+    EnsureResultHeaders();
+    for (size_t i = 0; i < g_result_headers.size(); ++i) {
+        if (g_result_headers[i] == name) {
+            return i < row.fields.size() ? row.fields[i] : L"";
+        }
+    }
+    return {};
+}
+
+std::wstring RowSignature(const ResultRow& row) {
+    std::vector<std::wstring> keys = {
+        L"symbol", L"timeframe", L"window", L"direction", L"analysis_mode",
+        L"pattern_key", L"feature_suffix", L"horizon_bars", L"start_minute", L"duration_minutes"};
+    std::wostringstream out;
+    for (const auto& key : keys) {
+        out << FieldValue(row, key) << L"|";
+    }
+    if (out.tellp() == 0) {
+        for (const auto& field : row.fields) {
+            out << field << L"|";
+        }
+    }
+    return out.str();
+}
+
+bool BasketContains(const ResultRow& row) {
+    std::wstring signature = RowSignature(row);
+    return std::any_of(g_basket_rows.begin(), g_basket_rows.end(), [&](const ResultRow& existing) {
+        return RowSignature(existing) == signature;
+    });
+}
+
+std::wstring BasketJson() {
+    EnsureResultHeaders();
+    std::wostringstream json;
+    json << L"{\n  \"candidates\": [\n";
+    const auto& headers = ResultHeaders();
+    for (size_t i = 0; i < g_basket_rows.size(); ++i) {
+        if (i) {
+            json << L",\n";
+        }
+        json << L"    {";
+        const ResultRow& row = g_basket_rows[i];
+        for (size_t col = 0; col < headers.size(); ++col) {
+            if (col) {
+                json << L", ";
+            }
+            std::wstring value = FieldValue(row, headers[col]);
+            json << L"\"" << JsonEscape(headers[col]) << L"\": \"" << JsonEscape(value) << L"\"";
+        }
+        json << L"}";
+    }
+    json << L"\n  ]\n}\n";
+    return json.str();
+}
+
+bool SaveBasket() {
+    if (g_basket_path.empty()) {
+        g_basket_path = (std::filesystem::path(g_data_dir) / L"basket.json").wstring();
+    }
+    return WriteUtf8File(g_basket_path, BasketJson());
+}
+
+void SkipJsonWhitespace(const std::wstring& text, size_t& pos) {
+    while (pos < text.size() && iswspace(text[pos])) {
+        ++pos;
+    }
+}
+
+bool ParseJsonStringValue(const std::wstring& text, size_t& pos, std::wstring* out) {
+    SkipJsonWhitespace(text, pos);
+    if (pos >= text.size() || text[pos] != L'"') {
+        return false;
+    }
+    ++pos;
+    std::wstring value;
+    while (pos < text.size()) {
+        wchar_t ch = text[pos++];
+        if (ch == L'"') {
+            *out = value;
+            return true;
+        }
+        if (ch == L'\\' && pos < text.size()) {
+            wchar_t esc = text[pos++];
+            switch (esc) {
+                case L'"': value.push_back(L'"'); break;
+                case L'\\': value.push_back(L'\\'); break;
+                case L'/': value.push_back(L'/'); break;
+                case L'b': value.push_back(L'\b'); break;
+                case L'f': value.push_back(L'\f'); break;
+                case L'n': value.push_back(L'\n'); break;
+                case L'r': value.push_back(L'\r'); break;
+                case L't': value.push_back(L'\t'); break;
+                default: value.push_back(esc); break;
+            }
+        } else {
+            value.push_back(ch);
+        }
+    }
+    return false;
+}
+
+std::wstring ParseJsonScalarValue(const std::wstring& text, size_t& pos) {
+    SkipJsonWhitespace(text, pos);
+    if (pos < text.size() && text[pos] == L'"') {
+        std::wstring value;
+        ParseJsonStringValue(text, pos, &value);
+        return value;
+    }
+    size_t start = pos;
+    while (pos < text.size() && text[pos] != L',' && text[pos] != L'}' && text[pos] != L']') {
+        ++pos;
+    }
+    std::wstring raw = Trim(text.substr(start, pos - start));
+    return raw == L"null" ? L"" : raw;
+}
+
+std::vector<std::map<std::wstring, std::wstring>> ParseBasketCandidateObjects(const std::wstring& text) {
+    std::vector<std::map<std::wstring, std::wstring>> objects;
+    size_t pos = text.find(L"\"candidates\"");
+    if (pos == std::wstring::npos) {
+        return objects;
+    }
+    pos = text.find(L'[', pos);
+    if (pos == std::wstring::npos) {
+        return objects;
+    }
+    ++pos;
+    while (pos < text.size()) {
+        SkipJsonWhitespace(text, pos);
+        if (pos >= text.size() || text[pos] == L']') {
+            break;
+        }
+        if (text[pos] != L'{') {
+            ++pos;
+            continue;
+        }
+        ++pos;
+        std::map<std::wstring, std::wstring> object;
+        while (pos < text.size()) {
+            SkipJsonWhitespace(text, pos);
+            if (pos < text.size() && text[pos] == L'}') {
+                ++pos;
+                break;
+            }
+            std::wstring key;
+            if (!ParseJsonStringValue(text, pos, &key)) {
+                break;
+            }
+            SkipJsonWhitespace(text, pos);
+            if (pos < text.size() && text[pos] == L':') {
+                ++pos;
+            }
+            object[key] = ParseJsonScalarValue(text, pos);
+            SkipJsonWhitespace(text, pos);
+            if (pos < text.size() && text[pos] == L',') {
+                ++pos;
+            }
+        }
+        if (!object.empty()) {
+            objects.push_back(std::move(object));
+        }
+        SkipJsonWhitespace(text, pos);
+        if (pos < text.size() && text[pos] == L',') {
+            ++pos;
+        }
+    }
+    return objects;
+}
+
+void FillBasketList();
+
+void LoadBasket() {
+    EnsureResultHeaders();
+    g_basket_rows.clear();
+    if (g_basket_path.empty() || !std::filesystem::exists(g_basket_path)) {
+        return;
+    }
+    std::wstring text = ReadUtf8File(g_basket_path);
+    auto objects = ParseBasketCandidateObjects(text);
+    const auto& headers = ResultHeaders();
+    for (const auto& object : objects) {
+        ResultRow row;
+        row.fields.resize(g_result_headers.size());
+        for (size_t i = 0; i < headers.size(); ++i) {
+            auto found = object.find(headers[i]);
+            if (found != object.end()) {
+                auto destination = std::find(g_result_headers.begin(), g_result_headers.end(), headers[i]);
+                if (destination != g_result_headers.end()) {
+                    row.fields[static_cast<size_t>(std::distance(g_result_headers.begin(), destination))] = found->second;
+                }
+            }
+        }
+        if (!RowSignature(row).empty() && !BasketContains(row)) {
+            g_basket_rows.push_back(std::move(row));
+        }
+    }
+    if (g_basket_list) {
+        FillBasketList();
+    }
+}
+
+void AddCheckedResultsToBasket() {
+    int added = 0;
+    int checked = 0;
+    int count = ListView_GetItemCount(g_results);
+    auto add_index = [&](int item_index) {
+        LVITEMW item{};
+        item.mask = LVIF_PARAM;
+        item.iItem = item_index;
+        if (!ListView_GetItem(g_results, &item)) {
+            return;
+        }
+        size_t source_index = static_cast<size_t>(item.lParam);
+        if (source_index >= g_all_rows.size()) {
+            return;
+        }
+        const ResultRow& row = g_all_rows[source_index];
+        if (!BasketContains(row)) {
+            ResultRow stored = row;
+            stored.fields.resize(ResultHeaders().size());
+            g_basket_rows.push_back(std::move(stored));
+            ++added;
+        }
+    };
+
+    for (int i = 0; i < count; ++i) {
+        if (ListView_GetCheckState(g_results, i)) {
+            ++checked;
+            add_index(i);
+        }
+    }
+    if (checked == 0) {
+        int selected = ListView_GetNextItem(g_results, -1, LVNI_SELECTED);
+        if (selected >= 0) {
+            add_index(selected);
+        }
+    }
+
+    SaveBasket();
+    std::wostringstream message;
+    message << L"Корзина: добавлено " << added << L", всего " << g_basket_rows.size() << L".\r\n";
+    AppendLog(message.str());
+}
+
+constexpr int kSymbolListId = 4001;
+constexpr int kSymbolAllId = 4002;
+constexpr int kSymbolNoneId = 4003;
+constexpr int kSymbolApplyId = 4004;
+constexpr int kSymbolCancelId = 4005;
+
+std::wstring JoinSymbols(const std::vector<std::wstring>& symbols) {
+    std::wostringstream out;
+    for (size_t i = 0; i < symbols.size(); ++i) {
+        if (i) {
+            out << L", ";
+        }
+        out << symbols[i];
+    }
+    return out.str();
+}
+
+void SetAllListChecks(HWND list, bool checked) {
+    int count = ListView_GetItemCount(list);
+    for (int i = 0; i < count; ++i) {
+        ListView_SetCheckState(list, i, checked);
+    }
+}
+
+LRESULT CALLBACK SymbolPickerProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
+    switch (msg) {
+        case WM_CREATE: {
+            HWND list = CreateWindowExW(WS_EX_CLIENTEDGE, WC_LISTVIEWW, L"", WS_CHILD | WS_VISIBLE | LVS_REPORT | LVS_SINGLESEL, 16, 16, 250, 280, hwnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(kSymbolListId)), g_instance, nullptr);
+            SendMessageW(list, WM_SETFONT, reinterpret_cast<WPARAM>(g_font), TRUE);
+            ListView_SetExtendedListViewStyle(list, LVS_EX_FULLROWSELECT | LVS_EX_CHECKBOXES | LVS_EX_GRIDLINES);
+            LVCOLUMNW col{};
+            col.mask = LVCF_TEXT | LVCF_WIDTH;
+            col.pszText = const_cast<LPWSTR>(L"Инструмент");
+            col.cx = 220;
+            ListView_InsertColumn(list, 0, &col);
+
+            std::vector<std::wstring> selected = ParseSymbols(GetWindowTextString(g_symbols));
+            std::set<std::wstring> selected_set(selected.begin(), selected.end());
+            std::vector<std::wstring> all = ParseSymbols(kDefaultSymbols);
+            for (const auto& symbol : selected) {
+                if (std::find(all.begin(), all.end(), symbol) == all.end()) {
+                    all.push_back(symbol);
+                }
+            }
+            std::sort(all.begin(), all.end());
+
+            for (size_t i = 0; i < all.size(); ++i) {
+                LVITEMW item{};
+                item.mask = LVIF_TEXT;
+                item.iItem = static_cast<int>(i);
+                item.pszText = all[i].data();
+                int inserted = ListView_InsertItem(list, &item);
+                ListView_SetCheckState(list, inserted, selected_set.count(all[i]) > 0);
+            }
+
+            HWND all_btn = CreateWindowExW(0, L"BUTTON", L"Выбрать все", WS_CHILD | WS_VISIBLE | WS_TABSTOP, 282, 18, 120, 30, hwnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(kSymbolAllId)), g_instance, nullptr);
+            HWND none_btn = CreateWindowExW(0, L"BUTTON", L"Снять все", WS_CHILD | WS_VISIBLE | WS_TABSTOP, 282, 56, 120, 30, hwnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(kSymbolNoneId)), g_instance, nullptr);
+            HWND apply_btn = CreateWindowExW(0, L"BUTTON", L"Применить", WS_CHILD | WS_VISIBLE | WS_TABSTOP, 282, 244, 120, 32, hwnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(kSymbolApplyId)), g_instance, nullptr);
+            HWND cancel_btn = CreateWindowExW(0, L"BUTTON", L"Отмена", WS_CHILD | WS_VISIBLE | WS_TABSTOP, 282, 282, 120, 32, hwnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(kSymbolCancelId)), g_instance, nullptr);
+            for (HWND control : {all_btn, none_btn, apply_btn, cancel_btn}) {
+                SendMessageW(control, WM_SETFONT, reinterpret_cast<WPARAM>(g_font_bold), TRUE);
+            }
+            return 0;
+        }
+        case WM_COMMAND: {
+            HWND list = GetDlgItem(hwnd, kSymbolListId);
+            int id = LOWORD(wparam);
+            if (id == kSymbolAllId) {
+                SetAllListChecks(list, true);
+                return 0;
+            }
+            if (id == kSymbolNoneId) {
+                SetAllListChecks(list, false);
+                return 0;
+            }
+            if (id == kSymbolApplyId) {
+                std::vector<std::wstring> selected;
+                int count = ListView_GetItemCount(list);
+                for (int i = 0; i < count; ++i) {
+                    if (!ListView_GetCheckState(list, i)) {
+                        continue;
+                    }
+                    wchar_t buffer[128]{};
+                    ListView_GetItemText(list, i, 0, buffer, static_cast<int>(std::size(buffer)));
+                    std::wstring symbol = Trim(buffer);
+                    if (!symbol.empty()) {
+                        selected.push_back(symbol);
+                    }
+                }
+                SetControlText(g_symbols, selected.empty() ? kDefaultSymbols : JoinSymbols(selected));
+                DestroyWindow(hwnd);
+                return 0;
+            }
+            if (id == kSymbolCancelId) {
+                DestroyWindow(hwnd);
+                return 0;
+            }
+            break;
+        }
+        case WM_CLOSE:
+            DestroyWindow(hwnd);
+            return 0;
+        default:
+            break;
+    }
+    return DefWindowProcW(hwnd, msg, wparam, lparam);
+}
+
+void OpenSymbolPicker() {
+    static bool registered = false;
+    if (!registered) {
+        WNDCLASSEXW wc{};
+        wc.cbSize = sizeof(wc);
+        wc.lpfnWndProc = SymbolPickerProc;
+        wc.hInstance = g_instance;
+        wc.hIcon = LoadIconW(g_instance, MAKEINTRESOURCEW(IDI_APPICON));
+        wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
+        wc.hbrBackground = g_brush_window;
+        wc.lpszClassName = L"TimePatternSymbolPicker";
+        wc.hIconSm = LoadIconW(g_instance, MAKEINTRESOURCEW(IDI_APPICON));
+        RegisterClassExW(&wc);
+        registered = true;
+    }
+
+    HWND picker = CreateWindowExW(
+        WS_EX_APPWINDOW,
+        L"TimePatternSymbolPicker",
+        L"Выбор инструментов",
+        WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU,
+        CW_USEDEFAULT,
+        CW_USEDEFAULT,
+        430,
+        370,
+        g_main,
+        nullptr,
+        g_instance,
+        nullptr);
+    ShowWindow(picker, SW_SHOW);
+    UpdateWindow(picker);
+}
+
+constexpr int kFilterApplyId = 6101;
+constexpr int kFilterClearId = 6102;
+constexpr int kFilterCloseId = 6103;
+constexpr int kFilterEditBaseId = 6200;
+
+LRESULT CALLBACK FilterWindowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
+    switch (msg) {
+        case WM_CREATE: {
+            g_filter_window = hwnd;
+            g_filter_edits.assign(kResultColumnCount, nullptr);
+            const auto& titles = ResultColumnTitles();
+            if (g_result_filters.size() < kResultColumnCount) {
+                g_result_filters.resize(kResultColumnCount);
+            }
+            int label_w = 112;
+            int edit_w = 150;
+            int row_h = 30;
+            for (size_t i = 0; i < kResultColumnCount; ++i) {
+                int block = static_cast<int>(i) / 12;
+                int row = static_cast<int>(i) % 12;
+                int x = 16 + block * 300;
+                int y = 18 + row * row_h;
+                HWND label = CreateWindowExW(0, L"STATIC", titles[i].c_str(), WS_CHILD | WS_VISIBLE, x, y + 5, label_w, 22, hwnd, nullptr, g_instance, nullptr);
+                HWND edit = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", i < g_result_filters.size() ? g_result_filters[i].c_str() : L"", WS_CHILD | WS_VISIBLE | WS_TABSTOP, x + label_w, y, edit_w, 24, hwnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(kFilterEditBaseId + i)), g_instance, nullptr);
+                SendMessageW(label, WM_SETFONT, reinterpret_cast<WPARAM>(g_font), TRUE);
+                SendMessageW(edit, WM_SETFONT, reinterpret_cast<WPARAM>(g_font), TRUE);
+                g_filter_edits[i] = edit;
+            }
+
+            HWND apply = CreateWindowExW(0, L"BUTTON", L"Применить", WS_CHILD | WS_VISIBLE | WS_TABSTOP, 16, 394, 130, 32, hwnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(kFilterApplyId)), g_instance, nullptr);
+            HWND clear = CreateWindowExW(0, L"BUTTON", L"Очистить", WS_CHILD | WS_VISIBLE | WS_TABSTOP, 156, 394, 120, 32, hwnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(kFilterClearId)), g_instance, nullptr);
+            HWND close = CreateWindowExW(0, L"BUTTON", L"Закрыть", WS_CHILD | WS_VISIBLE | WS_TABSTOP, 476, 394, 120, 32, hwnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(kFilterCloseId)), g_instance, nullptr);
+            for (HWND control : {apply, clear, close}) {
+                SendMessageW(control, WM_SETFONT, reinterpret_cast<WPARAM>(g_font_bold), TRUE);
+            }
+            return 0;
+        }
+        case WM_COMMAND: {
+            int id = LOWORD(wparam);
+            if (id == kFilterApplyId) {
+                g_result_filters.assign(kResultColumnCount, L"");
+                for (size_t i = 0; i < kResultColumnCount && i < g_filter_edits.size(); ++i) {
+                    g_result_filters[i] = Trim(GetWindowTextString(g_filter_edits[i]));
+                }
+                DisplayResults();
+                AppendLog(L"\r\nФильтры таблицы применены.\r\n");
+                return 0;
+            }
+            if (id == kFilterClearId) {
+                g_result_filters.assign(kResultColumnCount, L"");
+                for (HWND edit : g_filter_edits) {
+                    if (edit) {
+                        SetWindowTextW(edit, L"");
+                    }
+                }
+                DisplayResults();
+                AppendLog(L"\r\nФильтры таблицы очищены.\r\n");
+                return 0;
+            }
+            if (id == kFilterCloseId) {
+                DestroyWindow(hwnd);
+                return 0;
+            }
+            break;
+        }
+        case WM_CLOSE:
+            DestroyWindow(hwnd);
+            return 0;
+        case WM_DESTROY:
+            g_filter_window = nullptr;
+            g_filter_edits.clear();
+            return 0;
+        default:
+            break;
+    }
+    return DefWindowProcW(hwnd, msg, wparam, lparam);
+}
+
+void OpenFilterWindow() {
+    static bool registered = false;
+    if (!registered) {
+        WNDCLASSEXW wc{};
+        wc.cbSize = sizeof(wc);
+        wc.lpfnWndProc = FilterWindowProc;
+        wc.hInstance = g_instance;
+        wc.hIcon = LoadIconW(g_instance, MAKEINTRESOURCEW(IDI_APPICON));
+        wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
+        wc.hbrBackground = g_brush_window;
+        wc.lpszClassName = L"TimePatternFilterWindow";
+        wc.hIconSm = LoadIconW(g_instance, MAKEINTRESOURCEW(IDI_APPICON));
+        RegisterClassExW(&wc);
+        registered = true;
+    }
+    if (g_filter_window) {
+        SetForegroundWindow(g_filter_window);
+        return;
+    }
+    HWND window = CreateWindowExW(WS_EX_APPWINDOW, L"TimePatternFilterWindow", L"Фильтры таблицы", WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU, CW_USEDEFAULT, CW_USEDEFAULT, 630, 470, g_main, nullptr, g_instance, nullptr);
+    ShowWindow(window, SW_SHOW);
+    UpdateWindow(window);
+}
+
+bool EnsureLatestSettingsFile() {
+    std::filesystem::create_directories(g_data_dir);
+    if (g_last_settings_path.empty()) {
+        g_last_settings_path = (std::filesystem::path(g_data_dir) / L"latest_settings.json").wstring();
+    }
+    return WriteUtf8File(g_last_settings_path, BuildSettingsJson());
+}
+
+void StartBridgeTool(const std::wstring& title, const std::wstring& command) {
+    std::thread([title, command]() {
+        ProcessResult result = RunProcessCapture(command, g_exe_dir);
+        auto* payload = new ToolPayload{result.exit_code, title, result.output};
+        PostMessageW(g_main, WM_TOOL_DONE, 0, reinterpret_cast<LPARAM>(payload));
+    }).detach();
+}
+
+void FinishTool(std::unique_ptr<ToolPayload> payload) {
+    std::wostringstream text;
+    text << L"\r\n[" << payload->title << L"] exit=" << payload->exit_code << L"\r\n" << payload->output << L"\r\n";
+    AppendLog(text.str());
+    LoadBasket();
+    MessageBoxW(g_main, payload->output.empty() ? L"Команда завершена." : payload->output.c_str(), payload->title.c_str(), payload->exit_code == 0 ? MB_ICONINFORMATION : MB_ICONWARNING);
+}
+
+void StartBasketBacktest() {
+    if (g_basket_rows.empty()) {
+        MessageBoxW(g_main, L"Корзина пуста. Отметь кандидатов в таблице и нажми 'Добавить в корзину'.", L"Бэктест", MB_ICONINFORMATION);
+        return;
+    }
+    if (!EnsureLatestSettingsFile() || !SaveBasket()) {
+        MessageBoxW(g_main, L"Не удалось сохранить настройки или корзину.", L"Бэктест", MB_ICONWARNING);
+        return;
+    }
+    std::wstring bridge_script = FindBridgeScript();
+    if (bridge_script.empty()) {
+        MessageBoxW(g_main, L"Python-мост не найден.", L"Бэктест", MB_ICONWARNING);
+        return;
+    }
+    std::wstring output_path = (std::filesystem::path(g_data_dir) / L"basket_backtest.csv").wstring();
+    std::wostringstream command;
+    command << L"py -3.14 -X utf8 "
+            << L"\"" << bridge_script << L"\" backtest-basket "
+            << L"--settings \"" << g_last_settings_path << L"\" "
+            << L"--basket \"" << g_basket_path << L"\" "
+            << L"--output \"" << output_path << L"\"";
+    AppendLog(L"\r\nБэктест корзины запущен.\r\n");
+    StartBridgeTool(L"Бэктест корзины", command.str());
+}
+
+void OpenAutotradeWindow();
+void StartAutotradeMode();
+
+void StartAutotradeCheck() {
+    OpenAutotradeWindow();
+    StartAutotradeMode();
+}
+
+constexpr int kBasketListId = 5001;
+constexpr int kBasketBacktestId = 5002;
+constexpr int kBasketAutotradeId = 5003;
+constexpr int kBasketRemoveId = 5004;
+constexpr int kBasketCloseId = 5005;
+
+std::wstring CandidateTypeText(const ResultRow& row) {
+    std::wstring mode = ToLower(FieldValue(row, L"analysis_mode"));
+    if (mode == L"level_rebound") {
+        return L"Уровневый";
+    }
+    if (mode == L"local_nbar" || mode == L"streak_reversal") {
+        return L"Барный";
+    }
+    return L"Временной";
+}
+
+void FillBasketList() {
+    if (!g_basket_list) {
+        return;
+    }
+    ListView_DeleteAllItems(g_basket_list);
+    std::vector<size_t> order;
+    order.reserve(g_basket_rows.size());
+    for (size_t i = 0; i < g_basket_rows.size(); ++i) {
+        order.push_back(i);
+    }
+    std::stable_sort(order.begin(), order.end(), [](size_t a, size_t b) {
+        return CandidateTypeText(g_basket_rows[a]) < CandidateTypeText(g_basket_rows[b]);
+    });
+    for (size_t display = 0; display < order.size(); ++display) {
+        size_t i = order[display];
+        const ResultRow& row = g_basket_rows[i];
+        std::wstring type = CandidateTypeText(row);
+        std::wstring symbol = FieldValue(row, L"symbol");
+        if (symbol.empty() && !row.fields.empty()) symbol = row.fields[0];
+        std::wstring tf = FieldValue(row, L"timeframe");
+        std::wstring window = FieldValue(row, L"window");
+        std::wstring direction = FieldValue(row, L"direction");
+        if (direction == L"LONG") direction = L"Рост";
+        if (direction == L"SHORT") direction = L"Падение";
+        std::wstring ev = FieldValue(row, L"ev_oos_usd");
+
+        LVITEMW item{};
+        item.mask = LVIF_TEXT | LVIF_PARAM;
+        item.iItem = static_cast<int>(display);
+        item.pszText = type.data();
+        item.lParam = static_cast<LPARAM>(i);
+        int inserted = ListView_InsertItem(g_basket_list, &item);
+        std::vector<std::wstring> values = {symbol, tf, window, direction, ev};
+        for (int col = 0; col < static_cast<int>(values.size()); ++col) {
+            ListView_SetItemText(g_basket_list, inserted, col + 1, values[static_cast<size_t>(col)].data());
+        }
+    }
+}
+
+LRESULT CALLBACK BasketProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
+    switch (msg) {
+        case WM_CREATE: {
+            g_basket_window = hwnd;
+            g_basket_list = CreateWindowExW(WS_EX_CLIENTEDGE, WC_LISTVIEWW, L"", WS_CHILD | WS_VISIBLE | LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS, 16, 16, 760, 360, hwnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(kBasketListId)), g_instance, nullptr);
+            SendMessageW(g_basket_list, WM_SETFONT, reinterpret_cast<WPARAM>(g_font), TRUE);
+            ListView_SetExtendedListViewStyle(g_basket_list, LVS_EX_FULLROWSELECT | LVS_EX_GRIDLINES | LVS_EX_DOUBLEBUFFER);
+            const wchar_t* titles[] = {L"Тип", L"Символ", L"ТФ", L"Кандидат", L"Напр.", L"EV OOS"};
+            int widths[] = {92, 90, 54, 360, 82, 82};
+            for (int i = 0; i < static_cast<int>(std::size(titles)); ++i) {
+                LVCOLUMNW col{};
+                col.mask = LVCF_TEXT | LVCF_WIDTH | LVCF_SUBITEM;
+                col.pszText = const_cast<LPWSTR>(titles[i]);
+                col.cx = widths[i];
+                col.iSubItem = i;
+                ListView_InsertColumn(g_basket_list, i, &col);
+            }
+            HWND backtest = CreateWindowExW(0, L"BUTTON", L"Бэктест SL/TP", WS_CHILD | WS_VISIBLE | WS_TABSTOP, 16, 390, 150, 34, hwnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(kBasketBacktestId)), g_instance, nullptr);
+            HWND autotrade = CreateWindowExW(0, L"BUTTON", L"Автотрейд DEMO", WS_CHILD | WS_VISIBLE | WS_TABSTOP, 176, 390, 150, 34, hwnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(kBasketAutotradeId)), g_instance, nullptr);
+            HWND remove = CreateWindowExW(0, L"BUTTON", L"Удалить", WS_CHILD | WS_VISIBLE | WS_TABSTOP, 316, 390, 120, 34, hwnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(kBasketRemoveId)), g_instance, nullptr);
+            HWND close = CreateWindowExW(0, L"BUTTON", L"Закрыть", WS_CHILD | WS_VISIBLE | WS_TABSTOP, 656, 390, 120, 34, hwnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(kBasketCloseId)), g_instance, nullptr);
+            for (HWND control : {backtest, autotrade, remove, close}) {
+                SendMessageW(control, WM_SETFONT, reinterpret_cast<WPARAM>(g_font_bold), TRUE);
+            }
+            FillBasketList();
+            return 0;
+        }
+        case WM_COMMAND: {
+            int id = LOWORD(wparam);
+            if (id == kBasketBacktestId) {
+                StartBasketBacktest();
+                return 0;
+            }
+            if (id == kBasketAutotradeId) {
+                StartAutotradeCheck();
+                return 0;
+            }
+            if (id == kBasketRemoveId) {
+                int selected = ListView_GetNextItem(g_basket_list, -1, LVNI_SELECTED);
+                LVITEMW item{};
+                item.mask = LVIF_PARAM;
+                item.iItem = selected;
+                if (selected >= 0 && ListView_GetItem(g_basket_list, &item) && static_cast<size_t>(item.lParam) < g_basket_rows.size()) {
+                    g_basket_rows.erase(g_basket_rows.begin() + static_cast<size_t>(item.lParam));
+                    SaveBasket();
+                    FillBasketList();
+                }
+                return 0;
+            }
+            if (id == kBasketCloseId) {
+                DestroyWindow(hwnd);
+                return 0;
+            }
+            break;
+        }
+        case WM_CLOSE:
+            DestroyWindow(hwnd);
+            return 0;
+        case WM_DESTROY:
+            g_basket_window = nullptr;
+            g_basket_list = nullptr;
+            return 0;
+        default:
+            break;
+    }
+    return DefWindowProcW(hwnd, msg, wparam, lparam);
+}
+
+void OpenBasketWindow() {
+    static bool registered = false;
+    if (!registered) {
+        WNDCLASSEXW wc{};
+        wc.cbSize = sizeof(wc);
+        wc.lpfnWndProc = BasketProc;
+        wc.hInstance = g_instance;
+        wc.hIcon = LoadIconW(g_instance, MAKEINTRESOURCEW(IDI_APPICON));
+        wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
+        wc.hbrBackground = g_brush_window;
+        wc.lpszClassName = L"TimePatternBasketWindow";
+        wc.hIconSm = LoadIconW(g_instance, MAKEINTRESOURCEW(IDI_APPICON));
+        RegisterClassExW(&wc);
+        registered = true;
+    }
+    if (g_basket_window) {
+        SetForegroundWindow(g_basket_window);
+        return;
+    }
+    HWND window = CreateWindowExW(WS_EX_APPWINDOW, L"TimePatternBasketWindow", L"Корзина кандидатов", WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT, 820, 500, g_main, nullptr, g_instance, nullptr);
+    ShowWindow(window, SW_SHOW);
+    UpdateWindow(window);
 }
 
 double ParseDoubleInvariant(std::wstring value) {
@@ -1015,6 +1963,282 @@ void DrawPnlPanel(HDC hdc, const std::vector<CurvePoint>& points, const std::wst
     DeleteObject(axis_pen);
     DeleteObject(line_pen);
     DeleteObject(split_pen);
+}
+
+constexpr int kAutotradeTimerId = 7001;
+constexpr int kAutotradeStartId = 7002;
+constexpr int kAutotradeStopId = 7003;
+constexpr int kAutotradeListId = 7004;
+
+std::vector<CurvePoint> LoadAutotradePnl(const std::wstring& path, const std::wstring& type_filter = L"") {
+    std::vector<CurvePoint> points;
+    std::wstring text = ReadUtf8File(path);
+    std::wistringstream stream(text);
+    std::wstring line;
+    bool header = true;
+    while (std::getline(stream, line)) {
+        if (!line.empty() && line.back() == L'\r') {
+            line.pop_back();
+        }
+        if (line.empty()) {
+            continue;
+        }
+        if (header) {
+            header = false;
+            continue;
+        }
+        auto fields = ParseCsvLine(line);
+        if (fields.size() < 7) {
+            continue;
+        }
+        std::wstring type = fields[1];
+        if (!type_filter.empty() && type != type_filter) {
+            continue;
+        }
+        CurvePoint point;
+        point.date = fields[0];
+        point.period = type;
+        point.pnl = ParseDoubleInvariant(fields[6]);
+        point.cumulative = 0.0;
+        points.push_back(point);
+    }
+    return points;
+}
+
+void FillAutotradeStatusList() {
+    if (!g_autotrade_list) {
+        return;
+    }
+    ListView_DeleteAllItems(g_autotrade_list);
+    std::wstring text = ReadUtf8File(g_autotrade_status_path);
+    std::wistringstream stream(text);
+    std::wstring line;
+    bool header = true;
+    int row_index = 0;
+    double total_net = 0.0;
+    while (std::getline(stream, line)) {
+        if (!line.empty() && line.back() == L'\r') {
+            line.pop_back();
+        }
+        if (line.empty()) {
+            continue;
+        }
+        if (header) {
+            header = false;
+            continue;
+        }
+        auto fields = ParseCsvLine(line);
+        if (fields.size() < 9) {
+            continue;
+        }
+        double net = ParseDoubleInvariant(fields[6]);
+        total_net += net;
+        LVITEMW item{};
+        item.mask = LVIF_TEXT;
+        item.iItem = row_index++;
+        item.pszText = fields[1].data();
+        int inserted = ListView_InsertItem(g_autotrade_list, &item);
+        std::vector<std::wstring> values = {fields[2], fields[3], fields[4], fields[5], fields[6], fields[7]};
+        for (int col = 0; col < static_cast<int>(values.size()); ++col) {
+            ListView_SetItemText(g_autotrade_list, inserted, col + 1, values[static_cast<size_t>(col)].data());
+        }
+    }
+    if (g_autotrade_status) {
+        std::wostringstream status;
+        status << std::fixed << std::setprecision(2)
+               << (g_autotrade_mode ? L"Режим торговли: включен" : L"Режим торговли: остановлен")
+               << L"    Кандидатов: " << row_index
+               << L"    Чистый net: $" << total_net;
+        SetWindowTextW(g_autotrade_status, status.str().c_str());
+    }
+}
+
+void StartAutotradeCycle() {
+    if (!g_autotrade_mode || g_autotrade_cycle_running.exchange(true)) {
+        return;
+    }
+    if (!EnsureLatestSettingsFile()) {
+        g_autotrade_cycle_running = false;
+        MessageBoxW(g_main, L"Не удалось сохранить настройки.", L"Автотрейд", MB_ICONWARNING);
+        return;
+    }
+    if (!std::filesystem::exists(g_basket_path) && !SaveBasket()) {
+        g_autotrade_cycle_running = false;
+        MessageBoxW(g_main, L"Не удалось сохранить корзину.", L"Автотрейд", MB_ICONWARNING);
+        return;
+    }
+    std::wstring bridge_script = FindBridgeScript();
+    if (bridge_script.empty()) {
+        g_autotrade_cycle_running = false;
+        MessageBoxW(g_main, L"Python-мост не найден.", L"Автотрейд", MB_ICONWARNING);
+        return;
+    }
+    std::wostringstream command;
+    command << L"py -3.14 -X utf8 "
+            << L"\"" << bridge_script << L"\" autotrade "
+            << L"--settings \"" << g_last_settings_path << L"\" "
+            << L"--basket \"" << g_basket_path << L"\" "
+            << L"--status \"" << g_autotrade_status_path << L"\" "
+            << L"--pnl \"" << g_autotrade_pnl_path << L"\"";
+    std::thread([command = command.str()]() {
+        ProcessResult result = RunProcessCapture(command, g_exe_dir);
+        auto* payload = new AutotradePayload{result.exit_code, result.output};
+        PostMessageW(g_main, WM_AUTOTRADE_DONE, 0, reinterpret_cast<LPARAM>(payload));
+    }).detach();
+}
+
+void StopAutotradeMode() {
+    g_autotrade_mode = false;
+    if (g_autotrade_window) {
+        KillTimer(g_autotrade_window, kAutotradeTimerId);
+    }
+    FillAutotradeStatusList();
+}
+
+void StartAutotradeMode() {
+    if (g_basket_rows.empty()) {
+        MessageBoxW(g_main, L"Корзина пуста. Сначала добавь кандидатов.", L"Автотрейд", MB_ICONINFORMATION);
+        return;
+    }
+    OpenAutotradeWindow();
+    if (g_autotrade_mode) {
+        StartAutotradeCycle();
+        return;
+    }
+    int answer = MessageBoxW(
+        g_autotrade_window ? g_autotrade_window : g_main,
+        L"Автотрейд будет открывать сделки только на DEMO-счете в терминале MT5 IC Markets Global. На реальном счете Python-мост откажется торговать. Продолжить?",
+        L"Автотрейд IC Markets DEMO",
+        MB_ICONWARNING | MB_YESNO | MB_DEFBUTTON2);
+    if (answer != IDYES) {
+        return;
+    }
+    g_autotrade_mode = true;
+    g_autotrade_start_tick = GetTickCount64();
+    if (g_autotrade_window) {
+        SetTimer(g_autotrade_window, kAutotradeTimerId, 60000, nullptr);
+    }
+    AppendLog(L"\r\nАвтотрейд: режим торговли включен.\r\n");
+    StartAutotradeCycle();
+    FillAutotradeStatusList();
+}
+
+void FinishAutotradeCycle(std::unique_ptr<AutotradePayload> payload) {
+    g_autotrade_cycle_running = false;
+    std::wostringstream text;
+    text << L"\r\n[Автотрейд] exit=" << payload->exit_code << L"\r\n" << payload->output << L"\r\n";
+    AppendLog(text.str());
+    FillAutotradeStatusList();
+    if (g_autotrade_window) {
+        InvalidateRect(g_autotrade_window, nullptr, TRUE);
+    }
+}
+
+LRESULT CALLBACK AutotradeWindowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
+    switch (msg) {
+        case WM_CREATE: {
+            g_autotrade_window = hwnd;
+            g_autotrade_status = CreateWindowExW(0, L"STATIC", L"Режим торговли: остановлен", WS_CHILD | WS_VISIBLE, 16, 14, 820, 24, hwnd, nullptr, g_instance, nullptr);
+            SendMessageW(g_autotrade_status, WM_SETFONT, reinterpret_cast<WPARAM>(g_font_bold), TRUE);
+            HWND start = CreateWindowExW(0, L"BUTTON", L"Запустить", WS_CHILD | WS_VISIBLE | WS_TABSTOP, 850, 10, 110, 30, hwnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(kAutotradeStartId)), g_instance, nullptr);
+            HWND stop = CreateWindowExW(0, L"BUTTON", L"Остановить", WS_CHILD | WS_VISIBLE | WS_TABSTOP, 970, 10, 110, 30, hwnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(kAutotradeStopId)), g_instance, nullptr);
+            SendMessageW(start, WM_SETFONT, reinterpret_cast<WPARAM>(g_font_bold), TRUE);
+            SendMessageW(stop, WM_SETFONT, reinterpret_cast<WPARAM>(g_font_bold), TRUE);
+            g_autotrade_list = CreateWindowExW(WS_EX_CLIENTEDGE, WC_LISTVIEWW, L"", WS_CHILD | WS_VISIBLE | LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS, 16, 52, 1064, 230, hwnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(kAutotradeListId)), g_instance, nullptr);
+            SendMessageW(g_autotrade_list, WM_SETFONT, reinterpret_cast<WPARAM>(g_font), TRUE);
+            ListView_SetExtendedListViewStyle(g_autotrade_list, LVS_EX_FULLROWSELECT | LVS_EX_GRIDLINES | LVS_EX_DOUBLEBUFFER);
+            const wchar_t* titles[] = {L"Тип", L"Пара", L"ТФ", L"Кандидат", L"Напр.", L"Net $", L"Открыто"};
+            int widths[] = {90, 82, 54, 520, 80, 90, 80};
+            for (int i = 0; i < static_cast<int>(std::size(titles)); ++i) {
+                LVCOLUMNW col{};
+                col.mask = LVCF_TEXT | LVCF_WIDTH | LVCF_SUBITEM;
+                col.pszText = const_cast<LPWSTR>(titles[i]);
+                col.cx = widths[i];
+                col.iSubItem = i;
+                ListView_InsertColumn(g_autotrade_list, i, &col);
+            }
+            FillAutotradeStatusList();
+            return 0;
+        }
+        case WM_COMMAND: {
+            int id = LOWORD(wparam);
+            if (id == kAutotradeStartId) {
+                StartAutotradeMode();
+                return 0;
+            }
+            if (id == kAutotradeStopId) {
+                StopAutotradeMode();
+                return 0;
+            }
+            break;
+        }
+        case WM_TIMER:
+            if (wparam == kAutotradeTimerId) {
+                StartAutotradeCycle();
+                return 0;
+            }
+            break;
+        case WM_PAINT: {
+            PAINTSTRUCT ps{};
+            HDC hdc = BeginPaint(hwnd, &ps);
+            RECT rc{};
+            GetClientRect(hwnd, &rc);
+            HBRUSH bg = CreateSolidBrush(RGB(12, 15, 28));
+            FillRect(hdc, &rc, bg);
+            DeleteObject(bg);
+
+            RECT graph_area{16, 300, rc.right - 16, rc.bottom - 18};
+            int gap = 14;
+            int panel_h = std::max(90, static_cast<int>((graph_area.bottom - graph_area.top - gap * 2) / 3));
+            std::vector<CurvePoint> all_points = LoadAutotradePnl(g_autotrade_pnl_path);
+            std::vector<CurvePoint> time_points = LoadAutotradePnl(g_autotrade_pnl_path, L"time");
+            std::vector<CurvePoint> bar_points = LoadAutotradePnl(g_autotrade_pnl_path, L"bar");
+            RECT total_plot{graph_area.left, graph_area.top, graph_area.right, graph_area.top + panel_h};
+            RECT time_plot{graph_area.left, total_plot.bottom + gap, graph_area.right, total_plot.bottom + gap + panel_h};
+            RECT bar_plot{graph_area.left, time_plot.bottom + gap, graph_area.right, graph_area.bottom};
+            DrawPnlPanel(hdc, all_points, L"Общий PnL по всем сделкам", total_plot, false);
+            DrawPnlPanel(hdc, time_points, L"PnL временных кандидатов", time_plot, false);
+            DrawPnlPanel(hdc, bar_points, L"PnL барных кандидатов", bar_plot, false);
+            EndPaint(hwnd, &ps);
+            return 0;
+        }
+        case WM_CLOSE:
+            StopAutotradeMode();
+            DestroyWindow(hwnd);
+            return 0;
+        case WM_DESTROY:
+            g_autotrade_window = nullptr;
+            g_autotrade_list = nullptr;
+            g_autotrade_status = nullptr;
+            return 0;
+        default:
+            break;
+    }
+    return DefWindowProcW(hwnd, msg, wparam, lparam);
+}
+
+void OpenAutotradeWindow() {
+    static bool registered = false;
+    if (!registered) {
+        WNDCLASSEXW wc{};
+        wc.cbSize = sizeof(wc);
+        wc.lpfnWndProc = AutotradeWindowProc;
+        wc.hInstance = g_instance;
+        wc.hIcon = LoadIconW(g_instance, MAKEINTRESOURCEW(IDI_APPICON));
+        wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
+        wc.hbrBackground = g_brush_window;
+        wc.lpszClassName = L"TimePatternAutotradeWindow";
+        wc.hIconSm = LoadIconW(g_instance, MAKEINTRESOURCEW(IDI_APPICON));
+        RegisterClassExW(&wc);
+        registered = true;
+    }
+    if (g_autotrade_window) {
+        SetForegroundWindow(g_autotrade_window);
+        return;
+    }
+    HWND window = CreateWindowExW(WS_EX_APPWINDOW, L"TimePatternAutotradeWindow", L"Автотрейд IC Markets DEMO", WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT, 1120, 780, g_main, nullptr, g_instance, nullptr);
+    ShowWindow(window, SW_SHOW);
+    UpdateWindow(window);
 }
 
 LRESULT CALLBACK GraphWindowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
@@ -1416,6 +2640,8 @@ void StartAnalysis() {
     }
 
     std::wstring settings_path = (std::filesystem::path(g_data_dir) / L"latest_settings.json").wstring();
+    g_last_settings_path = settings_path;
+    g_basket_path = (std::filesystem::path(g_data_dir) / L"basket.json").wstring();
     g_last_results_path = (std::filesystem::path(g_data_dir) / L"latest_results.csv").wstring();
     g_last_summary_path = (std::filesystem::path(g_data_dir) / L"latest_summary.txt").wstring();
 
@@ -1518,10 +2744,11 @@ HWND CreateButton(HWND parent, int id, const wchar_t* text) {
 void InitResultsColumns() {
     const wchar_t* titles[] = {
         L"Символ", L"Источник", L"ТФ", L"Окно", L"Направление", L"ATR24", L"ADX",
-        L"DI", L"Тело", L"Хвост", L"In %", L"Out %", L"EV In $", L"EV OOS $",
-        L"Всего %", L"Сделки In", L"Сделки OOS", L"Движ. In %", L"Движ. Out %",
-        L"PnL In $", L"PnL OOS $", L"Total OOS $", L"Оценка"};
-    int widths[] = {76, 88, 44, 138, 102, 98, 104, 104, 112, 142, 58, 64, 76, 84, 68, 82, 92, 88, 100, 78, 86, 96, 74};
+        L"DI", L"Тело", L"Хвост", L"Train %", L"Test %", L"EV Train $", L"EV Test $",
+        L"Validation %", L"EV Validation $", L"Всего %", L"Сделки Train", L"Сделки Test", L"Сделки Validation",
+        L"Движ. Train %", L"Движ. Test %", L"PnL Train $", L"PnL Test $", L"Total Test $", L"Оценка",
+        L"PF Test", L"Просадка Test $", L"CI Test от %", L"CI Test до %", L"Стабильность %", L"Walk-forward + %"};
+    int widths[] = {76, 88, 44, 190, 102, 98, 104, 104, 112, 142, 72, 70, 88, 84, 92, 104, 68, 100, 94, 118, 102, 102, 88, 84, 96, 74, 76, 108, 92, 92, 104, 116};
 
     for (int i = 0; i < static_cast<int>(std::size(titles)); ++i) {
         LVCOLUMNW col{};
@@ -1543,6 +2770,8 @@ void CreateControls(HWND hwnd) {
     SendMessageW(g_analysis_mode, WM_SETFONT, reinterpret_cast<WPARAM>(g_font), TRUE);
     SendMessageW(g_analysis_mode, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(L"Временные окна"));
     SendMessageW(g_analysis_mode, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(L"Локальные N-bar"));
+    SendMessageW(g_analysis_mode, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(L"Серии свечей"));
+    SendMessageW(g_analysis_mode, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(L"Уровневый"));
     SendMessageW(g_analysis_mode, CB_SETCURSEL, 0, 0);
 
     g_timeframe = CreateWindowExW(0, WC_COMBOBOXW, L"", WS_CHILD | WS_VISIBLE | WS_TABSTOP | CBS_DROPDOWNLIST, 0, 0, 100, 260, hwnd, reinterpret_cast<HMENU>(IDC_TIMEFRAME), g_instance, nullptr);
@@ -1551,11 +2780,16 @@ void CreateControls(HWND hwnd) {
         SendMessageW(g_timeframe, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(tf));
     }
     SendMessageW(g_timeframe, CB_SETCURSEL, 6, 0);
+    g_global_timeframes = CreateWindowExW(0, L"BUTTON", L"Все ТФ", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_AUTOCHECKBOX, 0, 0, 120, 24, hwnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(IDC_GLOBAL_TIMEFRAMES)), g_instance, nullptr);
+    SendMessageW(g_global_timeframes, WM_SETFONT, reinterpret_cast<WPARAM>(g_font_bold), TRUE);
 
     g_margin = CreateEdit(hwnd, IDC_MARGIN, L"50");
     g_leverage = CreateEdit(hwnd, IDC_LEVERAGE, L"100");
     g_split_in = CreateEdit(hwnd, IDC_SPLIT_IN, L"60");
     g_split_out = CreateEdit(hwnd, IDC_SPLIT_OUT, L"40");
+    g_risk_per_trade = CreateEdit(hwnd, IDC_RISK_PER_TRADE, L"0.5");
+    g_max_daily_loss = CreateEdit(hwnd, IDC_MAX_DAILY_LOSS, L"2");
+    g_max_open_positions = CreateEdit(hwnd, IDC_MAX_OPEN_POSITIONS, L"5");
     g_local_min = CreateEdit(hwnd, IDC_LOCAL_MIN, L"2");
     g_local_max = CreateEdit(hwnd, IDC_LOCAL_MAX, L"5");
     g_local_horizon = CreateEdit(hwnd, IDC_LOCAL_HORIZON, L"1");
@@ -1566,6 +2800,10 @@ void CreateControls(HWND hwnd) {
     g_analyze = CreateButton(hwnd, IDC_ANALYZE, L"Запустить анализ");
     g_open_csv = CreateButton(hwnd, IDC_OPEN_CSV, L"Открыть CSV");
     g_shortcut = CreateButton(hwnd, IDC_SHORTCUT, L"Создать ярлык");
+    g_symbol_picker = CreateButton(hwnd, IDC_SYMBOL_PICKER, L"Пары...");
+    g_add_basket = CreateButton(hwnd, IDC_ADD_BASKET, L"Добавить в корзину");
+    g_open_basket = CreateButton(hwnd, IDC_OPEN_BASKET, L"Корзина");
+    g_autotrade = CreateButton(hwnd, IDC_AUTOTRADE, L"Автотрейд DEMO");
     EnableWindow(g_open_csv, FALSE);
 
     g_results = CreateWindowExW(
@@ -1582,11 +2820,29 @@ void CreateControls(HWND hwnd) {
         g_instance,
         nullptr);
     SendMessageW(g_results, WM_SETFONT, reinterpret_cast<WPARAM>(g_font), TRUE);
-    ListView_SetExtendedListViewStyle(g_results, LVS_EX_FULLROWSELECT | LVS_EX_GRIDLINES | LVS_EX_DOUBLEBUFFER);
+    ListView_SetExtendedListViewStyle(g_results, LVS_EX_FULLROWSELECT | LVS_EX_GRIDLINES | LVS_EX_DOUBLEBUFFER | LVS_EX_CHECKBOXES);
     ListView_SetBkColor(g_results, RGB(18, 22, 38));
     ListView_SetTextBkColor(g_results, RGB(18, 22, 38));
     ListView_SetTextColor(g_results, RGB(235, 241, 255));
     InitResultsColumns();
+    SetWindowSubclass(g_results, ResultsSubclassProc, 1, 0);
+    g_result_filters.assign(kResultColumnCount, L"");
+    g_filter_edits.assign(kResultColumnCount, nullptr);
+    for (size_t i = 0; i < kResultColumnCount; ++i) {
+        HWND edit = CreateWindowExW(
+            WS_EX_CLIENTEDGE,
+            L"EDIT",
+            L"",
+            WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_AUTOHSCROLL,
+            0, 0, 40, kInlineFilterHeight,
+            hwnd,
+            reinterpret_cast<HMENU>(static_cast<INT_PTR>(kInlineFilterEditBaseId + i)),
+            g_instance,
+            nullptr);
+        SendMessageW(edit, WM_SETFONT, reinterpret_cast<WPARAM>(g_font), TRUE);
+        SendMessageW(edit, EM_SETCUEBANNER, TRUE, reinterpret_cast<LPARAM>(L"фильтр"));
+        g_filter_edits[i] = edit;
+    }
 
     g_log = CreateWindowExW(
         WS_EX_CLIENTEDGE,
@@ -1653,14 +2909,14 @@ void LayoutControls(HWND hwnd) {
         MoveWindow(control, x, y, w, h, TRUE);
     };
 
-    static HWND labels[15]{};
+    static HWND labels[18]{};
     if (!labels[0]) {
         labels[0] = CreateLabel(hwnd, L"Источник данных", 0, 0, 130, label_h);
         labels[1] = CreateLabel(hwnd, L"Режим анализа", 0, 0, 130, label_h);
         labels[2] = CreateLabel(hwnd, L"Маржа, $", 0, 0, 100, label_h);
         labels[3] = CreateLabel(hwnd, L"Плечо", 0, 0, 100, label_h);
-        labels[4] = CreateLabel(hwnd, L"In-sample, %", 0, 0, 120, label_h);
-        labels[5] = CreateLabel(hwnd, L"OOS, %", 0, 0, 100, label_h);
+        labels[4] = CreateLabel(hwnd, L"Train, %", 0, 0, 120, label_h);
+        labels[5] = CreateLabel(hwnd, L"Validation + Test, %", 0, 0, 180, label_h);
         labels[6] = CreateLabel(hwnd, L"Макс. окно: 24 ч", 0, 0, 160, label_h);
         labels[7] = CreateLabel(hwnd, L"Папка с parquet-тиками", 0, 0, 190, label_h);
         labels[8] = CreateLabel(hwnd, L"Инструменты", 0, 0, 120, label_h);
@@ -1670,6 +2926,9 @@ void LayoutControls(HWND hwnd) {
         labels[12] = CreateLabel(hwnd, L"N макс", 0, 0, 100, label_h);
         labels[13] = CreateLabel(hwnd, L"Гор. мин", 0, 0, 100, label_h);
         labels[14] = CreateLabel(hwnd, L"Гор. макс", 0, 0, 100, label_h);
+        labels[15] = CreateLabel(hwnd, L"Риск, %", 0, 0, 100, label_h);
+        labels[16] = CreateLabel(hwnd, L"Дневной стоп, %", 0, 0, 120, label_h);
+        labels[17] = CreateLabel(hwnd, L"Позиций", 0, 0, 116, label_h);
     }
 
     move(labels[0], x, y, 150, label_h);
@@ -1681,17 +2940,26 @@ void LayoutControls(HWND hwnd) {
     y += 54;
 
     move(labels[10], x, y, 110, label_h);
-    move(g_timeframe, x, y + 22, 110, 240);
-    move(labels[2], x + 140, y, 90, label_h);
-    move(g_margin, x + 140, y + 22, 80, edit_h);
-    move(labels[3], x + 236, y, 80, label_h);
-    move(g_leverage, x + 236, y + 22, 80, edit_h);
+    move(g_timeframe, x, y + 22, 82, 240);
+    move(g_global_timeframes, x + 92, y + 23, 122, 24);
+    move(labels[2], x + 220, y, 74, label_h);
+    move(g_margin, x + 220, y + 22, 64, edit_h);
+    move(labels[3], x + 294, y, 62, label_h);
+    move(g_leverage, x + 294, y + 22, 62, edit_h);
     y += 58;
 
     move(labels[4], x, y, 120, label_h);
     move(g_split_in, x, y + 22, 90, edit_h);
-    move(labels[5], x + 120, y, 100, label_h);
+    move(labels[5], x + 120, y, 180, label_h);
     move(g_split_out, x + 120, y + 22, 90, edit_h);
+    y += 58;
+
+    move(labels[15], x, y, 100, label_h);
+    move(g_risk_per_trade, x, y + 22, 82, edit_h);
+    move(labels[16], x + 110, y, 120, label_h);
+    move(g_max_daily_loss, x + 110, y + 22, 82, edit_h);
+    move(labels[17], x + 238, y, 116, label_h);
+    move(g_max_open_positions, x + 238, y + 22, 82, edit_h);
     y += 58;
 
     move(labels[11], x, y, 78, label_h);
@@ -1712,7 +2980,8 @@ void LayoutControls(HWND hwnd) {
     y += 56;
 
     move(labels[8], x, y, left_w, label_h);
-    move(g_symbols, x, y + 22, left_w, 58);
+    move(g_symbols, x, y + 22, left_w - 88, 58);
+    move(g_symbol_picker, x + left_w - 80, y + 22, 80, 58);
     y += 92;
 
     move(g_analyze, x, y, left_w, 34);
@@ -1725,11 +2994,19 @@ void LayoutControls(HWND hwnd) {
     int right_w = std::max(420, width - right_x - pad);
     int log_h = 190;
     int progress_h = 44;
+    int result_actions_h = 38;
     int list_top = top;
-    int list_h = std::max(220, height - list_top - log_h - progress_h - pad * 3);
+    int list_h = std::max(220, height - list_top - log_h - progress_h - result_actions_h - pad * 3);
 
-    move(g_results, right_x, list_top, right_w, list_h);
-    int progress_top = list_top + list_h + 8;
+    move(g_results, right_x, list_top + kInlineFilterHeight, right_w, std::max(120, list_h - kInlineFilterHeight));
+    LayoutInlineFilters();
+    int actions_top = list_top + list_h + 8;
+    int action_gap = 10;
+    int action_w = (right_w - action_gap * 2) / 3;
+    move(g_add_basket, right_x, actions_top, action_w, 30);
+    move(g_open_basket, right_x + action_w + action_gap, actions_top, action_w, 30);
+    move(g_autotrade, right_x + (action_w + action_gap) * 2, actions_top, action_w, 30);
+    int progress_top = actions_top + result_actions_h;
     move(g_progress_text, right_x, progress_top, right_w, 20);
     move(g_progress, right_x, progress_top + 23, right_w, 16);
     move(labels[9], right_x, progress_top + progress_h + 6, 180, label_h);
@@ -1773,7 +3050,7 @@ void PaintBackground(HWND hwnd) {
     RECT subtitle{106, 56, rc.right - 20, 82};
     DrawTextW(
         hdc,
-        L"MT5 IC Markets + локальная история тиков, настраиваемый split in-sample / OOS, расчет PnL и EV",
+        L"MT5 IC Markets + локальная история тиков, Train / Validation / Test, расчет PnL и EV",
         -1,
         &subtitle,
         DT_LEFT | DT_SINGLELINE | DT_VCENTER | DT_END_ELLIPSIS);
@@ -1798,11 +3075,16 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
     switch (msg) {
         case WM_CREATE:
             CreateControls(hwnd);
+            LoadBasket();
             return 0;
 
         case WM_SIZE:
             LayoutControls(hwnd);
             InvalidateRect(hwnd, nullptr, TRUE);
+            return 0;
+
+        case WM_LAYOUT_FILTERS:
+            LayoutInlineFilters();
             return 0;
 
         case WM_PAINT:
@@ -1818,10 +3100,37 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
         case WM_CTLCOLORLISTBOX:
             return HandleColorMessage(wparam, lparam, true);
 
-        case WM_COMMAND:
+        case WM_COMMAND: {
+            int command_id = LOWORD(wparam);
+            if (command_id >= kInlineFilterEditBaseId &&
+                command_id < kInlineFilterEditBaseId + static_cast<int>(kResultColumnCount) &&
+                HIWORD(wparam) == EN_CHANGE) {
+                size_t index = static_cast<size_t>(command_id - kInlineFilterEditBaseId);
+                if (index < g_result_filters.size() && index < g_filter_edits.size()) {
+                    g_result_filters[index] = Trim(GetWindowTextString(g_filter_edits[index]));
+                    DisplayResults();
+                    LayoutInlineFilters();
+                }
+                return 0;
+            }
             switch (LOWORD(wparam)) {
                 case IDC_ANALYZE:
                     StartAnalysis();
+                    return 0;
+                case IDC_SYMBOL_PICKER:
+                    OpenSymbolPicker();
+                    return 0;
+                case IDC_ADD_BASKET:
+                    AddCheckedResultsToBasket();
+                    if (g_basket_list) {
+                        FillBasketList();
+                    }
+                    return 0;
+                case IDC_OPEN_BASKET:
+                    OpenBasketWindow();
+                    return 0;
+                case IDC_AUTOTRADE:
+                    StartAutotradeCheck();
                     return 0;
                 case IDC_OPEN_CSV:
                     if (!g_last_results_path.empty() && std::filesystem::exists(g_last_results_path)) {
@@ -1841,8 +3150,12 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
                     break;
             }
             break;
+        }
 
         case WM_NOTIFY:
+            if (reinterpret_cast<NMHDR*>(lparam)->hwndFrom == ListView_GetHeader(g_results)) {
+                PostMessageW(hwnd, WM_LAYOUT_FILTERS, 0, 0);
+            }
             if (reinterpret_cast<NMHDR*>(lparam)->idFrom == IDC_RESULTS && reinterpret_cast<NMHDR*>(lparam)->code == LVN_COLUMNCLICK) {
                 auto* info = reinterpret_cast<NMLISTVIEW*>(lparam);
                 SortResultsByColumn(info->iSubItem);
@@ -1874,6 +3187,18 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
             return 0;
         }
 
+        case WM_TOOL_DONE: {
+            std::unique_ptr<ToolPayload> payload(reinterpret_cast<ToolPayload*>(lparam));
+            FinishTool(std::move(payload));
+            return 0;
+        }
+
+        case WM_AUTOTRADE_DONE: {
+            std::unique_ptr<AutotradePayload> payload(reinterpret_cast<AutotradePayload*>(lparam));
+            FinishAutotradeCycle(std::move(payload));
+            return 0;
+        }
+
         case WM_DESTROY:
             PostQuitMessage(0);
             return 0;
@@ -1890,6 +3215,11 @@ void InitGlobals() {
     g_exe_path = path;
     g_exe_dir = ParentPath(g_exe_path);
     g_data_dir = (std::filesystem::path(g_exe_dir) / L"data").wstring();
+    g_last_settings_path = (std::filesystem::path(g_data_dir) / L"latest_settings.json").wstring();
+    g_basket_path = (std::filesystem::path(g_data_dir) / L"basket.json").wstring();
+    g_autotrade_status_path = (std::filesystem::path(g_data_dir) / L"autotrade_status.csv").wstring();
+    g_autotrade_pnl_path = (std::filesystem::path(g_data_dir) / L"autotrade_pnl.csv").wstring();
+    EnsureResultHeaders();
 }
 
 void InitFonts() {

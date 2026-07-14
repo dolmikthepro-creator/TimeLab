@@ -2,12 +2,15 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import math
+import os
 import sqlite3
 import sys
 import traceback
 from collections import defaultdict
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -36,6 +39,10 @@ TF_MINUTES = {
     "D1": 1440,
 }
 
+GLOBAL_TIMEFRAMES = ["TICK", "M1", "M2", "M5", "M15", "M30", "H1", "H4", "D1"]
+SUPPRESS_PROGRESS = False
+STRATEGY_SCHEMA_VERSION = 2
+
 LIQUID_START_MINUTE = 2 * 60
 LIQUID_END_MINUTE = 23 * 60
 EXCLUDED_LIQUIDITY_TEXT = "23:00-02:00"
@@ -58,16 +65,56 @@ RESULT_COLUMNS = [
     "out_rate",
     "ev_in_usd",
     "ev_oos_usd",
+    "validation_rate",
+    "ev_validation_usd",
     "all_rate",
     "in_obs",
     "out_obs",
+    "validation_obs",
     "avg_move_in_pct",
     "avg_move_out_pct",
     "avg_pnl_in_usd",
     "avg_pnl_out_usd",
     "total_pnl_out_usd",
     "score",
+    "profit_factor_oos",
+    "max_drawdown_oos_usd",
+    "oos_win_rate_ci_low",
+    "oos_win_rate_ci_high",
+    "stability_score",
+    "walk_forward_positive_pct",
     "curve_file",
+    "analysis_mode",
+    "pattern_key",
+    "feature_suffix",
+    "horizon_bars",
+    "start_minute",
+    "duration_minutes",
+    "backtest_sl_atr",
+    "backtest_tp_atr",
+    "backtest_ev_usd",
+    "backtest_win_rate",
+    "backtest_trades",
+    "backtest_total_pnl_usd",
+    "backtest_test_ev_usd",
+    "backtest_test_win_rate",
+    "backtest_test_trades",
+    "backtest_ambiguous_trades",
+    "backtest_status",
+    "backtest_signature",
+    "backtest_validation_ev_usd",
+    "backtest_validation_win_rate",
+    "backtest_validation_trades",
+    "split_train_last_day",
+    "split_validation_last_day",
+    "data_first_time_ms",
+    "data_last_time_ms",
+    "strategy_schema_version",
+    "pattern_impulse_threshold",
+    "pattern_squeeze_threshold",
+    "pattern_wide_threshold",
+    "feature_atr_low_bound",
+    "feature_atr_high_bound",
 ]
 
 
@@ -76,6 +123,8 @@ def log(message: str) -> None:
 
 
 def progress(percent: float, message: str) -> None:
+    if SUPPRESS_PROGRESS:
+        return
     safe_percent = max(0, min(100, int(round(percent))))
     safe_message = str(message).replace("\r", " ").replace("\n", " ").replace("|", "/")
     print(f"PROGRESS|{safe_percent}|{safe_message}", flush=True)
@@ -90,6 +139,7 @@ def timeframe_to_mt5(timeframe: str):
         return None
 
     mapping = {
+        "TICK": mt5.TIMEFRAME_M1,
         "M1": mt5.TIMEFRAME_M1,
         "M2": mt5.TIMEFRAME_M2,
         "M5": mt5.TIMEFRAME_M5,
@@ -99,7 +149,7 @@ def timeframe_to_mt5(timeframe: str):
         "H4": mt5.TIMEFRAME_H4,
         "D1": mt5.TIMEFRAME_D1,
     }
-    return mapping[timeframe]
+    return mapping.get(timeframe)
 
 
 def normalized_path(path: Path | str) -> str:
@@ -169,12 +219,21 @@ def read_settings(path: Path) -> dict:
     settings.setdefault("symbols", ["EURUSD", "GBPUSD", "USDJPY", "USDCHF", "USDCAD", "AUDUSD", "NZDUSD", "XAUUSD", "BTCUSD"])
     settings.setdefault("analysis_mode", "time_windows")
     settings.setdefault("timeframe", "H1")
+    settings.setdefault("global_timeframes", False)
     settings.setdefault("source", "mt5_ticks")
     settings.setdefault("tick_store_path", r"C:\Users\User\source\repos\PairsAnalysisApplication\MainApplication\bin\Release\net8.0-windows\tick_store_v2")
     settings.setdefault("margin_usd", 50.0)
     settings.setdefault("leverage", 100.0)
     settings.setdefault("commission_per_lot_usd", 7.0)
     settings.setdefault("lot_notional_usd", 100000.0)
+    settings.setdefault("backtest_spread_bps", 0.8)
+    settings.setdefault("backtest_slippage_bps", 0.2)
+    settings.setdefault("risk_per_trade_pct", 0.5)
+    settings.setdefault("max_daily_loss_pct", 2.0)
+    settings.setdefault("max_total_risk_pct", 2.0)
+    settings.setdefault("max_open_positions", 5)
+    settings.setdefault("max_positions_per_symbol", 1)
+    settings.setdefault("max_entry_spread_bps", 10.0)
     if "split_in_sample_pct" in settings or "split_out_sample_pct" in settings:
         in_pct = max(0.0, float(settings.get("split_in_sample_pct", 60.0)))
         out_pct = max(0.0, float(settings.get("split_out_sample_pct", 40.0)))
@@ -184,6 +243,9 @@ def read_settings(path: Path) -> dict:
         settings.setdefault("split_in_sample", 0.60)
     settings["split_in_sample"] = min(0.95, max(0.05, float(settings["split_in_sample"])))
     settings["split_out_sample"] = 1.0 - settings["split_in_sample"]
+    remaining = settings["split_out_sample"]
+    settings["split_validation"] = remaining * 0.5
+    settings["split_test"] = remaining - settings["split_validation"]
     settings["max_window_hours"] = 24.0
     settings["local_min_bars"] = max(1, min(20, int(float(settings.get("local_min_bars", 2)))))
     settings["local_max_bars"] = max(settings["local_min_bars"], min(30, int(float(settings.get("local_max_bars", 5)))))
@@ -201,8 +263,35 @@ def read_settings(path: Path) -> dict:
     settings["local_horizon_bars"] = horizon_max
     settings["min_observations"] = 20
     settings["min_in_sample_trades"] = max(1, int(float(settings.get("min_in_sample_trades", 30))))
-    settings["min_oos_trades"] = max(1, int(float(settings.get("min_oos_trades", 15))))
+    settings["min_oos_trades"] = max(0, int(float(settings.get("min_oos_trades", 0))))
+    settings["min_oos_win_rate_pct"] = max(0.0, min(100.0, float(settings.get("min_oos_win_rate_pct", 0.0))))
+    settings["min_display_trades_each_sample"] = max(0, int(float(settings.get("min_display_trades_each_sample", 150))))
+    settings["require_nonnegative_ev"] = bool(settings.get("require_nonnegative_ev", True))
+    settings["level_zone_atr_mult"] = max(0.05, min(2.0, float(settings.get("level_zone_atr_mult", 0.25))))
+    settings["level_swing_bars"] = max(2, min(12, int(float(settings.get("level_swing_bars", 3)))))
+    settings["level_max_age_bars"] = max(100, min(10000, int(float(settings.get("level_max_age_bars", 2000)))))
     settings.setdefault("row_limit", 600)
+    requested_timeframes = settings.get("timeframes")
+    if settings.get("global_timeframes"):
+        requested_timeframes = requested_timeframes or GLOBAL_TIMEFRAMES
+    if not isinstance(requested_timeframes, list):
+        requested_timeframes = [settings.get("timeframe", "H1")]
+    clean_timeframes: list[str] = []
+    for value in requested_timeframes:
+        tf = str(value or "").strip().upper()
+        if tf and tf not in clean_timeframes:
+            clean_timeframes.append(tf)
+    if not clean_timeframes:
+        clean_timeframes = ["H1"]
+    settings["timeframes"] = clean_timeframes
+    settings["timeframe"] = clean_timeframes[0]
+    settings["max_workers"] = int(float(settings.get("max_workers", 0) or 0))
+    settings["risk_per_trade_pct"] = min(5.0, max(0.01, float(settings.get("risk_per_trade_pct", 0.5))))
+    settings["max_daily_loss_pct"] = min(20.0, max(0.1, float(settings.get("max_daily_loss_pct", 2.0))))
+    settings["max_total_risk_pct"] = min(20.0, max(settings["risk_per_trade_pct"], float(settings.get("max_total_risk_pct", 2.0))))
+    settings["max_open_positions"] = max(1, min(100, int(float(settings.get("max_open_positions", 5)))))
+    settings["max_positions_per_symbol"] = max(1, min(20, int(float(settings.get("max_positions_per_symbol", 1)))))
+    settings["max_entry_spread_bps"] = min(1000.0, max(0.0, float(settings.get("max_entry_spread_bps", 10.0))))
     settings["time_shift_hours"] = 0.0
     settings["history_from"] = ""
     settings["history_to"] = ""
@@ -305,16 +394,18 @@ def write_mt5_cache(cache_root: Path | None, symbol: str, timeframe: str, bars: 
 
     path = mt5_cache_file(cache_root, symbol, timeframe)
     path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(path.suffix + f".tmp.{os.getpid()}")
     clean = normalize_bars(bars)
-    with path.open("w", encoding="utf-8-sig", newline="") as f:
+    with temporary.open("w", encoding="utf-8-sig", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=["time", "open", "high", "low", "close", "volume"], delimiter=";")
         writer.writeheader()
         for bar in clean:
             writer.writerow(bar)
+    temporary.replace(path)
     return path
 
 
-def fetch_mt5_bars_chunked(resolved_symbol: str, tf_const, chunk_size: int = 10_000, max_chunks: int = 1_000) -> tuple[list[dict], str | None]:
+def fetch_mt5_bars_chunked(resolved_symbol: str, tf_const, chunk_size: int = 10_000, max_chunks: int = 1_000) -> tuple[list[dict], str | None, bool]:
     bars: list[dict] = []
     start_pos = 0
     last_oldest_time: int | None = None
@@ -323,10 +414,10 @@ def fetch_mt5_bars_chunked(resolved_symbol: str, tf_const, chunk_size: int = 10_
         rates = mt5.copy_rates_from_pos(resolved_symbol, tf_const, start_pos, chunk_size)
         if rates is None:
             if start_pos == 0:
-                return [], str(mt5.last_error())
+                return [], str(mt5.last_error()), False
             break
         if len(rates) == 0:
-            break
+            return normalize_bars(bars), None, True
 
         chunk = rates_to_bars(rates)
         if not chunk:
@@ -340,10 +431,39 @@ def fetch_mt5_bars_chunked(resolved_symbol: str, tf_const, chunk_size: int = 10_
         last_oldest_time = oldest_time
 
         if len(rates) < chunk_size:
-            break
+            return normalize_bars(bars), None, True
         start_pos += len(rates)
 
-    return normalize_bars(bars), None
+    return normalize_bars(bars), None, False
+
+
+def mt5_cache_manifest_file(cache_root: Path, symbol: str, timeframe: str) -> Path:
+    return mt5_cache_file(cache_root, symbol, timeframe).with_suffix(".meta.json")
+
+
+def mt5_cache_is_complete(cache_root: Path | None, symbol: str, timeframe: str) -> bool:
+    if cache_root is None:
+        return False
+    path = mt5_cache_manifest_file(cache_root, symbol, timeframe)
+    try:
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
+        return bool(data.get("complete"))
+    except Exception:
+        return False
+
+
+def write_mt5_cache_manifest(cache_root: Path | None, symbol: str, timeframe: str, bars: list[dict], complete: bool) -> None:
+    if cache_root is None:
+        return
+    path = mt5_cache_manifest_file(cache_root, symbol, timeframe)
+    payload = {
+        "complete": bool(complete),
+        "count": len(bars),
+        "first_time_ms": int(bars[0]["time"]) if bars else 0,
+        "last_time_ms": int(bars[-1]["time"]) if bars else 0,
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+    }
+    atomic_write_json(path, payload)
 
 
 def parquet_file_date(path: Path):
@@ -455,8 +575,9 @@ def fetch_mt5_bars(
                     messages.append(f"MT5 cache: {base} {timeframe}, используется ранее сохраненный кэш: {len(cached_bars)} свечей.")
                 continue
 
-            refresh_chunks = 1 if cached_bars else 1_000
-            terminal_bars, fetch_error = fetch_mt5_bars_chunked(resolved, tf_const, max_chunks=refresh_chunks)
+            cache_complete = bool(cached_bars) and mt5_cache_is_complete(cache_root, base, timeframe)
+            refresh_chunks = 1 if cache_complete else 1_000
+            terminal_bars, fetch_error, terminal_complete = fetch_mt5_bars_chunked(resolved, tf_const, max_chunks=refresh_chunks)
             merged_bars = normalize_bars(cached_bars + terminal_bars)
 
             if terminal_bars:
@@ -468,6 +589,9 @@ def fetch_mt5_bars(
                     messages.append(f"MT5 cache: {base} {timeframe}, кэш актуален: {len(merged_bars)} свечей.")
             elif fetch_error:
                 messages.append(f"MT5: не удалось загрузить {resolved} {timeframe}: {fetch_error}")
+
+            if merged_bars:
+                write_mt5_cache_manifest(cache_root, base, timeframe, merged_bars, cache_complete or terminal_complete)
 
             if not merged_bars:
                 messages.append(f"MT5: нет доступной истории для {resolved} {timeframe}; проверь Max bars in chart в терминале.")
@@ -662,6 +786,14 @@ def trade_pnl_usd(raw_return: float, direction: str, notional: float, commission
     return directional_return, pnl
 
 
+def estimated_round_trip_cost(settings: dict, notional: float) -> float:
+    lot_notional = max(1.0, float(settings.get("lot_notional_usd", 100000.0)))
+    commission = float(settings.get("commission_per_lot_usd", 7.0)) * (notional / lot_notional)
+    spread_bps = max(0.0, float(settings.get("backtest_spread_bps", 0.8)))
+    slippage_bps = max(0.0, float(settings.get("backtest_slippage_bps", 0.2)))
+    return commission + notional * (spread_bps + slippage_bps) * 0.0001
+
+
 def calc_direction_stats(
     returns: list[float],
     direction: str,
@@ -684,6 +816,152 @@ def calc_direction_stats(
     avg_pnl = sum(pnl) / len(pnl)
     total_pnl = sum(pnl)
     return rate, avg_move_pct, avg_pnl, total_pnl
+
+
+def chronological_day_split(days: list[str], settings: dict) -> tuple[set[str], set[str], set[str], tuple[int, int]]:
+    """Return chronological Train/Validation/Test day sets with every partition non-empty."""
+    if len(days) < 3:
+        return set(), set(), set(), (0, 0)
+    train_fraction = float(settings.get("split_in_sample", 0.60))
+    train_end = max(1, min(int(math.floor(len(days) * train_fraction)), len(days) - 2))
+    remaining = len(days) - train_end
+    validation_count = max(1, remaining // 2)
+    validation_end = min(len(days) - 1, train_end + validation_count)
+    return set(days[:train_end]), set(days[train_end:validation_end]), set(days[validation_end:]), (train_end, validation_end)
+
+
+def split_provenance(days: list[str], bounds: tuple[int, int], bars: list[dict]) -> dict:
+    train_end, validation_end = bounds
+    return {
+        "split_train_last_day": days[train_end - 1] if train_end > 0 else "",
+        "split_validation_last_day": days[validation_end - 1] if validation_end > 0 else "",
+        "data_first_time_ms": int(bars[0]["time"]) if bars else 0,
+        "data_last_time_ms": int(bars[-1]["time"]) if bars else 0,
+        "strategy_schema_version": STRATEGY_SCHEMA_VERSION,
+    }
+
+
+def attach_provenance(rows: list[dict], days: list[str], bounds: tuple[int, int], bars: list[dict]) -> None:
+    values = split_provenance(days, bounds, bars)
+    for row in rows:
+        row.update(values)
+
+
+def candidate_day_split(candidate: dict, bars: list[dict], settings: dict) -> tuple[set[str], set[str], set[str]]:
+    days = sorted({bar_day_minute(bar)[0] for bar in bars})
+    train_last = str(candidate.get("split_train_last_day", "")).strip()
+    validation_last = str(candidate.get("split_validation_last_day", "")).strip()
+    if train_last and validation_last and train_last <= validation_last:
+        train = {day for day in days if day <= train_last}
+        validation = {day for day in days if train_last < day <= validation_last}
+        test = {day for day in days if day > validation_last}
+        if train and validation and test:
+            return train, validation, test
+    train, validation, test, _ = chronological_day_split(days, settings)
+    return train, validation, test
+
+
+def sample_metrics(raw_returns: list[float], direction: str, notional: float, commission: float) -> dict:
+    pnls = [trade_pnl_usd(value, direction, notional, commission)[1] for value in raw_returns]
+    if not pnls:
+        return {"count": 0, "rate": 0.0, "ev": 0.0, "total": 0.0, "pf": 0.0, "drawdown": 0.0, "ci_low": 0.0, "ci_high": 0.0}
+    wins = sum(value > 0.0 for value in pnls)
+    losses = -sum(value for value in pnls if value < 0.0)
+    gross_profit = sum(value for value in pnls if value > 0.0)
+    cumulative = peak = drawdown = 0.0
+    for value in pnls:
+        cumulative += value
+        peak = max(peak, cumulative)
+        drawdown = max(drawdown, peak - cumulative)
+    n = len(pnls)
+    probability = wins / n
+    # Wilson 95% interval is stable for both small and large samples.
+    z = 1.959963984540054
+    denominator = 1.0 + z * z / n
+    center = (probability + z * z / (2.0 * n)) / denominator
+    margin = z * math.sqrt((probability * (1.0 - probability) + z * z / (4.0 * n)) / n) / denominator
+    return {
+        "count": n,
+        "rate": probability * 100.0,
+        "ev": sum(pnls) / n,
+        "total": sum(pnls),
+        "pf": gross_profit / losses if losses > 1e-12 else (999.0 if gross_profit > 0.0 else 0.0),
+        "drawdown": drawdown,
+        "ci_low": max(0.0, center - margin) * 100.0,
+        "ci_high": min(1.0, center + margin) * 100.0,
+    }
+
+
+def reliability_fields(train_returns: list[float], validation_returns: list[float], test_returns: list[float], direction: str, notional: float, commission: float) -> dict:
+    train = sample_metrics(train_returns, direction, notional, commission)
+    validation = sample_metrics(validation_returns, direction, notional, commission)
+    test = sample_metrics(test_returns, direction, notional, commission)
+    positive_samples = sum(item["ev"] > 0.0 for item in (train, validation, test))
+    stability = 100.0 * positive_samples / 3.0
+    combined = train_returns + validation_returns + test_returns
+    fold_evs = []
+    if combined:
+        fold_count = min(5, len(combined))
+        for fold in range(fold_count):
+            start = fold * len(combined) // fold_count
+            end = (fold + 1) * len(combined) // fold_count
+            if end > start:
+                fold_evs.append(sample_metrics(combined[start:end], direction, notional, commission)["ev"])
+    walk_forward_positive = 100.0 * sum(value > 0.0 for value in fold_evs) / len(fold_evs) if fold_evs else 0.0
+    return {
+        "validation_rate": round(validation["rate"], 2),
+        "ev_validation_usd": round(validation["ev"], 2),
+        "validation_obs": validation["count"],
+        "profit_factor_oos": round(test["pf"], 3),
+        "max_drawdown_oos_usd": round(test["drawdown"], 2),
+        "oos_win_rate_ci_low": round(test["ci_low"], 2),
+        "oos_win_rate_ci_high": round(test["ci_high"], 2),
+        "stability_score": round(stability, 2),
+        "walk_forward_positive_pct": round(walk_forward_positive, 2),
+    }
+
+
+def row_float(row: dict, key: str, default: float = 0.0) -> float:
+    try:
+        return float(row.get(key, default))
+    except (TypeError, ValueError):
+        return default
+
+
+def row_int(row: dict, key: str, default: int = 0) -> int:
+    try:
+        return int(float(row.get(key, default)))
+    except (TypeError, ValueError):
+        return default
+
+
+def optional_float(row: dict, key: str) -> float | None:
+    try:
+        text = str(row.get(key, "")).strip()
+        if not text:
+            return None
+        value = float(text)
+        return value if math.isfinite(value) else None
+    except (TypeError, ValueError):
+        return None
+
+
+def row_passes_display_gate(row: dict, settings: dict) -> bool:
+    if bool(settings.get("require_nonnegative_ev", True)):
+        # Final Test remains invisible to candidate selection.
+        if row_float(row, "ev_in_usd") < 0.0 or row_float(row, "ev_validation_usd") < 0.0:
+            return False
+
+    min_trades = int(settings.get("min_display_trades_each_sample", 150))
+    if min_trades > 0:
+        if row_int(row, "in_obs") + row_int(row, "validation_obs") < min_trades:
+            return False
+
+    return True
+
+
+def filter_display_rows(rows: list[dict], settings: dict) -> list[dict]:
+    return [row for row in rows if row_passes_display_gate(row, settings)]
 
 
 def bar_day_minute(bar: dict) -> tuple[str, int]:
@@ -808,7 +1086,12 @@ def classify_candle_shape(bar: dict) -> tuple[str, str, str, str]:
     return body_key, body_label, wick_key, wick_label
 
 
-def build_local_features(bars: list[dict], tf_minutes: int) -> list[dict]:
+def build_local_features(
+    bars: list[dict],
+    tf_minutes: int,
+    calibration_end: int | None = None,
+    frozen_atr_bounds: tuple[float | None, float | None] | None = None,
+) -> tuple[list[dict], tuple[float | None, float | None]]:
     n = len(bars)
     true_ranges: list[float | None] = []
     plus_dm: list[float | None] = []
@@ -842,7 +1125,8 @@ def build_local_features(bars: list[dict], tf_minutes: int) -> list[dict]:
         close = float(bars[i]["close"])
         atr_pct.append(value * 100.0 / close if value is not None and close > 0.0 else None)
 
-    atr_low, atr_high = percentile_bounds(atr_pct)
+    calibration = atr_pct[:calibration_end] if calibration_end is not None else atr_pct
+    atr_low, atr_high = frozen_atr_bounds if frozen_atr_bounds is not None else percentile_bounds(calibration)
 
     adx_period = 14
     tr_avg = rolling_mean_optional(true_ranges, adx_period)
@@ -888,7 +1172,7 @@ def build_local_features(bars: list[dict], tf_minutes: int) -> list[dict]:
                 "wick_label": wick_label,
             }
         )
-    return features
+    return features, (atr_low, atr_high)
 
 
 def local_feature_variants(feature: dict) -> list[dict]:
@@ -975,6 +1259,9 @@ class LocalCandidateStats:
         "out_long_wins",
         "in_short_wins",
         "out_short_wins",
+        "in_returns",
+        "validation_returns",
+        "out_returns",
     )
 
     def __init__(self, label: str, horizon: int, variant: dict):
@@ -995,6 +1282,44 @@ class LocalCandidateStats:
         self.out_long_wins = 0
         self.in_short_wins = 0
         self.out_short_wins = 0
+        self.in_returns = []
+        self.validation_returns = []
+        self.out_returns = []
+
+
+class StreakReversalStats:
+    __slots__ = (
+        "label",
+        "outcome_label",
+        "next_bar_number",
+        "direction",
+        "atr24_regime",
+        "in_count",
+        "out_count",
+        "in_sum",
+        "out_sum",
+        "in_wins",
+        "out_wins",
+        "in_returns",
+        "validation_returns",
+        "out_returns",
+    )
+
+    def __init__(self, label: str, outcome_label: str, next_bar_number: int, direction: str, atr24_regime: str):
+        self.label = label
+        self.outcome_label = outcome_label
+        self.next_bar_number = next_bar_number
+        self.direction = direction
+        self.atr24_regime = atr24_regime
+        self.in_count = 0
+        self.out_count = 0
+        self.in_sum = 0.0
+        self.out_sum = 0.0
+        self.in_wins = 0
+        self.out_wins = 0
+        self.in_returns = []
+        self.validation_returns = []
+        self.out_returns = []
 
 
 def local_thresholds(bars: list[dict], n_bars: int) -> tuple[float, float, float]:
@@ -1061,6 +1386,435 @@ def local_pattern_matches(bars: list[dict], end_idx: int, n_bars: int, threshold
     return matches
 
 
+def streak_reversal_match(bars: list[dict], end_idx: int, n_bars: int) -> tuple[str, str, str] | None:
+    segment = bars[end_idx - n_bars + 1 : end_idx + 1]
+    if len(segment) != n_bars:
+        return None
+
+    bullish = all(float(bar["close"]) > float(bar["open"]) for bar in segment)
+    if bullish:
+        return f"bull_streak_{n_bars}", f"{n_bars} бычьих свечей", "bull"
+
+    bearish = all(float(bar["close"]) < float(bar["open"]) for bar in segment)
+    if bearish:
+        return f"bear_streak_{n_bars}", f"{n_bars} медвежьих свечей", "bear"
+
+    return None
+
+
+def parse_streak_reversal_key(pattern_key: str) -> tuple[int, str, str] | None:
+    parts = str(pattern_key).split("_")
+    if len(parts) not in (3, 4) or parts[1] != "streak":
+        return None
+    streak_side = parts[0]
+    if streak_side not in ("bull", "bear"):
+        return None
+    try:
+        n_bars = int(parts[2])
+    except ValueError:
+        return None
+    if n_bars <= 0:
+        return None
+    outcome = parts[3] if len(parts) == 4 else "reverse"
+    if outcome not in ("continue", "reverse"):
+        return None
+    return n_bars, streak_side, outcome
+
+
+def fixed_atr_price_values(bars: list[dict], period: int = 24) -> list[float | None]:
+    true_ranges: list[float | None] = []
+    for i, bar in enumerate(bars):
+        high = float(bar["high"])
+        low = float(bar["low"])
+        close = float(bar["close"])
+        previous_close = close if i == 0 else float(bars[i - 1]["close"])
+        true_ranges.append(max(high - low, abs(high - previous_close), abs(low - previous_close)))
+    return rolling_mean_optional(true_ranges, max(1, int(period)))
+
+
+def classify_streak_atr_size(ratio: float | None) -> tuple[str, str]:
+    if ratio is None or not math.isfinite(ratio):
+        return "atr_size_na", "ATR24 нет данных"
+    if ratio < 0.50:
+        return "atr_size_tiny", "Серия <0.50 ATR24"
+    if ratio < 1.00:
+        return "atr_size_small", "Серия 0.50-1.00 ATR24"
+    if ratio < 1.50:
+        return "atr_size_mid", "Серия 1.00-1.50 ATR24"
+    if ratio < 2.50:
+        return "atr_size_large", "Серия 1.50-2.50 ATR24"
+    return "atr_size_extreme", "Серия >2.50 ATR24"
+
+
+def streak_atr_variants(bars: list[dict], end_idx: int, n_bars: int, atr_values: list[float | None]) -> list[tuple[str, str]]:
+    variants = [("base", "Любой размер")]
+    if end_idx >= len(atr_values):
+        variants.append(("atr_size_na", "ATR24 нет данных"))
+        return variants
+
+    atr_value = atr_values[end_idx]
+    if atr_value is None or atr_value <= 0.0:
+        variants.append(("atr_size_na", "ATR24 нет данных"))
+        return variants
+
+    first = bars[end_idx - n_bars + 1]
+    last = bars[end_idx]
+    series_move = abs(float(last["close"]) - float(first["open"]))
+    variants.append(classify_streak_atr_size(series_move / atr_value))
+    return variants
+
+
+def streak_outcome_specs(streak_side: str) -> list[tuple[str, str, str]]:
+    if streak_side == "bull":
+        return [("continue", "продолжение вверх", "LONG"), ("reverse", "разворот вниз", "SHORT")]
+    return [("continue", "продолжение вниз", "SHORT"), ("reverse", "разворот вверх", "LONG")]
+
+
+LEVEL_TIMEFRAME_MAP = {
+    "TICK": "M15",
+    "M1": "M15",
+    "M2": "M15",
+    "M5": "H1",
+    "M15": "H1",
+    "M30": "H4",
+    "H1": "H4",
+    "H4": "D1",
+    "D1": "D1",
+}
+
+
+def level_timeframe_for(entry_timeframe: str, settings: dict) -> str:
+    configured = str(settings.get("level_timeframe", "") or "").upper()
+    if configured in TF_MINUTES:
+        return configured
+    return LEVEL_TIMEFRAME_MAP.get(str(entry_timeframe).upper(), "H1")
+
+
+def aggregate_bars_to_timeframe(bars: list[dict], timeframe: str) -> list[dict]:
+    timeframe = str(timeframe).upper()
+    minutes = TF_MINUTES.get(timeframe, 60)
+    bucket_ms = minutes * 60 * 1000
+    merged: dict[int, dict] = {}
+    for bar in normalize_bars(sorted(bars, key=lambda item: item["time"])):
+        bucket = (int(bar["time"]) // bucket_ms) * bucket_ms
+        existing = merged.get(bucket)
+        if existing is None:
+            merged[bucket] = {
+                "time": bucket,
+                "open": float(bar["open"]),
+                "high": float(bar["high"]),
+                "low": float(bar["low"]),
+                "close": float(bar["close"]),
+                "volume": float(bar.get("volume", 0.0)),
+            }
+        else:
+            existing["high"] = max(existing["high"], float(bar["high"]))
+            existing["low"] = min(existing["low"], float(bar["low"]))
+            existing["close"] = float(bar["close"])
+            existing["volume"] += float(bar.get("volume", 0.0))
+    return [merged[key] for key in sorted(merged)]
+
+
+def level_feature_suffix(zone_mult: float) -> str:
+    return f"zone_{zone_mult:.2f}".replace(".", "p")
+
+
+def level_strength_bucket(touches: int) -> tuple[str, str]:
+    if touches <= 1:
+        return "s1", "сила 1"
+    if touches == 2:
+        return "s2", "сила 2"
+    return "s3p", "сила 3+"
+
+
+def level_confirmation_label(key: str) -> str:
+    return {
+        "touch": "касание зоны",
+        "wick": "отбой хвостом",
+        "falsebreak": "ложный пробой + возврат",
+        "closeback": "закрытие обратно за зону",
+        "reaction": "любой отбой/возврат",
+        "breakdown": "пробой поддержки вниз",
+        "breakout": "пробой сопротивления вверх",
+        "continuation": "любой пробой уровня",
+    }.get(key, key)
+
+
+def level_strength_label(key: str) -> str:
+    return {
+        "s1": "сила 1",
+        "s2": "сила 2",
+        "s3p": "сила 3+",
+        "all": "любая сила",
+    }.get(key, key)
+
+
+def parse_level_pattern_key(pattern_key: str) -> tuple[str, str, str, str] | None:
+    parts = str(pattern_key).split(":")
+    if len(parts) != 5 or parts[0] != "level":
+        return None
+    level_tf, side, confirmation, strength_key = parts[1], parts[2], parts[3], parts[4]
+    if level_tf not in TF_MINUTES or side not in ("support", "resistance"):
+        return None
+    if confirmation not in ("touch", "wick", "falsebreak", "closeback", "reaction", "breakdown", "breakout", "continuation"):
+        return None
+    if strength_key not in ("s1", "s2", "s3p", "all"):
+        return None
+    return level_tf, side, confirmation, strength_key
+
+
+def build_swing_levels(level_bars: list[dict], level_timeframe: str, settings: dict) -> list[dict]:
+    swing = int(settings.get("level_swing_bars", 3))
+    zone_mult = float(settings.get("level_zone_atr_mult", 0.25))
+    tf_minutes = TF_MINUTES.get(level_timeframe, 60)
+    atr_values = fixed_atr_price_values(level_bars, 24)
+    levels: list[dict] = []
+    if len(level_bars) < swing * 2 + 3:
+        return levels
+
+    for i in range(swing, len(level_bars) - swing - 1):
+        left = level_bars[i - swing : i]
+        right = level_bars[i + 1 : i + swing + 1]
+        bar = level_bars[i]
+        high = float(bar["high"])
+        low = float(bar["low"])
+        atr_value = atr_values[i] if i < len(atr_values) else None
+        fallback_width = max(high - low, high * 0.0001, 1e-9)
+        half_width = max(fallback_width * 0.25, (atr_value or fallback_width) * zone_mult)
+        confirm_idx = i + swing
+        if confirm_idx + 1 < len(level_bars):
+            available_time = int(level_bars[confirm_idx + 1]["time"])
+        else:
+            available_time = int(level_bars[confirm_idx]["time"]) + tf_minutes * 60 * 1000
+
+        if all(high > float(item["high"]) for item in left) and all(high >= float(item["high"]) for item in right):
+            levels.append(
+                {
+                    "side": "resistance",
+                    "price": high,
+                    "low": high - half_width,
+                    "high": high + half_width,
+                    "available_time": available_time,
+                    "touch_count": 0,
+                }
+            )
+        if all(low < float(item["low"]) for item in left) and all(low <= float(item["low"]) for item in right):
+            levels.append(
+                {
+                    "side": "support",
+                    "price": low,
+                    "low": low - half_width,
+                    "high": low + half_width,
+                    "available_time": available_time,
+                    "touch_count": 0,
+                }
+            )
+    return levels
+
+
+def level_touch_distance(bar: dict, level: dict) -> float | None:
+    high = float(bar["high"])
+    low = float(bar["low"])
+    if low <= level["high"] and high >= level["low"]:
+        close = float(bar["close"])
+        return abs(close - float(level["price"]))
+    return None
+
+
+def level_confirmation_matches(bar: dict, level: dict) -> list[tuple[str, str, str]]:
+    open_price = float(bar["open"])
+    high = float(bar["high"])
+    low = float(bar["low"])
+    close = float(bar["close"])
+    candle_range = max(high - low, 1e-12)
+    body = max(abs(close - open_price), candle_range * 0.05)
+    upper_wick = max(0.0, high - max(open_price, close))
+    lower_wick = max(0.0, min(open_price, close) - low)
+    zone_low = float(level["low"])
+    zone_high = float(level["high"])
+
+    if low > zone_high or high < zone_low:
+        return []
+
+    rebound_direction = "LONG" if level["side"] == "support" else "SHORT"
+    matches = [("touch", "касание зоны", rebound_direction)]
+    if level["side"] == "support":
+        if lower_wick >= body * 1.5 and close > open_price:
+            matches.append(("wick", "отбой нижним хвостом", "LONG"))
+        if low < zone_low and close >= zone_low:
+            matches.append(("falsebreak", "ложный пробой + возврат", "LONG"))
+        if low <= zone_high and close > zone_high:
+            matches.append(("closeback", "закрытие выше зоны", "LONG"))
+        if low <= zone_low and close < zone_low:
+            matches.append(("breakdown", "пробой поддержки вниз", "SHORT"))
+    else:
+        if upper_wick >= body * 1.5 and close < open_price:
+            matches.append(("wick", "отбой верхним хвостом", "SHORT"))
+        if high > zone_high and close <= zone_high:
+            matches.append(("falsebreak", "ложный пробой + возврат", "SHORT"))
+        if high >= zone_low and close < zone_low:
+            matches.append(("closeback", "закрытие ниже зоны", "SHORT"))
+        if high >= zone_high and close > zone_high:
+            matches.append(("breakout", "пробой сопротивления вверх", "LONG"))
+    return matches
+
+
+def select_touched_level(levels: list[dict], side: str, bar: dict, signal_time: int) -> dict | None:
+    candidates = []
+    for level in levels:
+        if level["side"] != side or int(level["available_time"]) > signal_time:
+            continue
+        distance = level_touch_distance(bar, level)
+        if distance is None:
+            continue
+        candidates.append((-int(level.get("touch_count", 0)), distance, level))
+    if not candidates:
+        return None
+    candidates.sort(key=lambda item: (item[0], item[1]))
+    return candidates[0][2]
+
+
+def level_trade_events(
+    bars: list[dict],
+    timeframe: str,
+    settings: dict,
+    horizon_values: list[int] | None = None,
+    latest_signal_only: bool = False,
+) -> tuple[list[dict], str, int]:
+    entry_bars = normalize_bars(sorted(bars, key=lambda item: item["time"]))
+    if len(entry_bars) < 50:
+        return [], level_timeframe_for(timeframe, settings), 0
+
+    level_tf = level_timeframe_for(timeframe, settings)
+    level_bars = aggregate_bars_to_timeframe(entry_bars, level_tf)
+    levels = build_swing_levels(level_bars, level_tf, settings)
+    if not levels:
+        return [], level_tf, 0
+
+    tf_minutes = TF_MINUTES.get(timeframe, 60)
+    if horizon_values is None:
+        min_horizon = int(settings.get("local_horizon_min_bars", settings.get("local_horizon_bars", 3)))
+        max_horizon = int(settings.get("local_horizon_max_bars", settings.get("local_horizon_bars", min_horizon)))
+        horizon_values = list(range(min_horizon, max_horizon + 1))
+    horizon_values = [max(1, int(value)) for value in horizon_values]
+    max_horizon = max(horizon_values) if horizon_values else 1
+    zone_mult = float(settings.get("level_zone_atr_mult", 0.25))
+    feature_suffix = level_feature_suffix(zone_mult)
+    level_tf_minutes = TF_MINUTES.get(level_tf, 60)
+    max_age_ms = int(settings.get("level_max_age_bars", 2000)) * level_tf_minutes * 60 * 1000
+    levels_by_side = {
+        "support": sorted((level for level in levels if level["side"] == "support"), key=lambda item: int(item["available_time"])),
+        "resistance": sorted((level for level in levels if level["side"] == "resistance"), key=lambda item: int(item["available_time"])),
+    }
+    active_by_side: dict[str, list[dict]] = {"support": [], "resistance": []}
+    next_level_index = {"support": 0, "resistance": 0}
+
+    events: list[dict] = []
+    last_signal_idx = len(entry_bars) - 2 if latest_signal_only else len(entry_bars) - max_horizon - 1
+    if last_signal_idx < 0:
+        return [], level_tf, len(levels)
+
+    for signal_idx in range(0, last_signal_idx + 1):
+        signal_bar = entry_bars[signal_idx]
+        signal_time = int(signal_bar["time"])
+        for active_side in ("support", "resistance"):
+            side_levels = levels_by_side[active_side]
+            cursor = next_level_index[active_side]
+            while cursor < len(side_levels) and int(side_levels[cursor]["available_time"]) <= signal_time:
+                active_by_side[active_side].append(side_levels[cursor])
+                cursor += 1
+            next_level_index[active_side] = cursor
+            if active_by_side[active_side]:
+                oldest_allowed = signal_time - max_age_ms
+                active_by_side[active_side] = [
+                    level for level in active_by_side[active_side] if int(level["available_time"]) >= oldest_allowed
+                ]
+
+        for side, side_label in (
+            ("support", "поддержка"),
+            ("resistance", "сопротивление"),
+        ):
+            level = select_touched_level(active_by_side[side], side, signal_bar, signal_time)
+            if level is None:
+                continue
+            confirmations = level_confirmation_matches(signal_bar, level)
+            strength_count = 1 + int(level.get("touch_count", 0))
+            strength_key, strength_label = level_strength_bucket(strength_count)
+            level["touch_count"] = int(level.get("touch_count", 0)) + 1
+            if not confirmations:
+                continue
+
+            entry_idx = signal_idx + 1
+            if entry_idx >= len(entry_bars) or float(entry_bars[entry_idx]["open"]) <= 0.0:
+                continue
+            entry_day, entry_minute = bar_day_minute(entry_bars[entry_idx])
+            if latest_signal_only and signal_idx != last_signal_idx:
+                continue
+
+            for horizon in horizon_values:
+                exit_idx = signal_idx + horizon
+                if exit_idx >= len(entry_bars):
+                    if not latest_signal_only:
+                        continue
+                    exit_idx = entry_idx
+                if tf_minutes < 1440 and not is_liquid_window(entry_minute, max(tf_minutes, horizon * tf_minutes)):
+                    continue
+                if latest_signal_only:
+                    future_return = 0.0
+                else:
+                    future_return = (float(entry_bars[exit_idx]["close"]) - float(entry_bars[entry_idx]["open"])) / float(entry_bars[entry_idx]["open"])
+                variant_specs: list[tuple[str, str, str, str, str]] = []
+                seen_variants: set[tuple[str, str]] = set()
+                for confirmation_key, confirmation_label, direction in confirmations:
+                    for variant_confirmation, variant_confirmation_label, variant_strength, variant_strength_label in (
+                        (confirmation_key, confirmation_label, strength_key, strength_label),
+                        (confirmation_key, confirmation_label, "all", level_strength_label("all")),
+                    ):
+                        marker = (variant_confirmation, variant_strength)
+                        if marker not in seen_variants:
+                            seen_variants.add(marker)
+                            variant_specs.append((variant_confirmation, variant_confirmation_label, variant_strength, variant_strength_label, direction))
+                    if confirmation_key in ("wick", "falsebreak", "closeback"):
+                        for variant_strength, variant_strength_label in (
+                            (strength_key, strength_label),
+                            ("all", level_strength_label("all")),
+                        ):
+                            marker = ("reaction", variant_strength)
+                            if marker not in seen_variants:
+                                seen_variants.add(marker)
+                                variant_specs.append(("reaction", level_confirmation_label("reaction"), variant_strength, variant_strength_label, direction))
+                    elif confirmation_key in ("breakdown", "breakout"):
+                        for variant_strength, variant_strength_label in (
+                            (strength_key, strength_label),
+                            ("all", level_strength_label("all")),
+                        ):
+                            marker = ("continuation", variant_strength)
+                            if marker not in seen_variants:
+                                seen_variants.add(marker)
+                                variant_specs.append(("continuation", level_confirmation_label("continuation"), variant_strength, variant_strength_label, direction))
+
+                for confirmation_key, confirmation_label, variant_strength_key, variant_strength_label, variant_direction in variant_specs:
+                    pattern_key = f"level:{level_tf}:{side}:{confirmation_key}:{variant_strength_key}"
+                    events.append(
+                        {
+                            "candidate_key": (pattern_key, horizon, feature_suffix),
+                            "pattern_key": pattern_key,
+                            "feature_suffix": feature_suffix,
+                            "horizon": horizon,
+                            "direction": variant_direction,
+                            "side_label": side_label,
+                            "confirmation_label": confirmation_label,
+                            "strength_label": variant_strength_label,
+                            "zone_label": f"{level_tf} зона {zone_mult:.2f} ATR24",
+                            "entry_idx": entry_idx,
+                            "exit_idx": exit_idx,
+                            "entry_day": entry_day,
+                            "future_return": future_return,
+                        }
+                    )
+    return events, level_tf, len(levels)
+
+
 def analyze_symbol(
     symbol: str,
     source_label: str,
@@ -1075,11 +1829,8 @@ def analyze_symbol(
     max_window_hours = float(settings["max_window_hours"])
     min_observations = int(settings["min_observations"])
     min_in_trades = int(settings.get("min_in_sample_trades", max(5, min_observations // 3)))
-    min_oos_trades = int(settings.get("min_oos_trades", max(5, min_observations // 4)))
     notional = float(settings["margin_usd"]) * float(settings["leverage"])
-    lot_notional = max(1.0, float(settings.get("lot_notional_usd", 100000.0)))
-    commission_per_lot = float(settings.get("commission_per_lot_usd", 7.0))
-    commission_per_trade = commission_per_lot * (notional / lot_notional)
+    commission_per_trade = estimated_round_trip_cost(settings, notional)
     time_shift_ms = int(float(settings.get("time_shift_hours", 0.0)) * 3600 * 1000)
 
     if not bars:
@@ -1094,13 +1845,10 @@ def analyze_symbol(
         day_bars[day][minute] = bar
 
     days = sorted(day_bars)
-    if len(days) < 2:
-        return [], f"{symbol}: слишком мало дней для 60/40 split."
+    if len(days) < 3:
+        return [], f"{symbol}: слишком мало дней для Train/Validation/Test."
 
-    split_idx = int(math.floor(len(days) * split))
-    split_idx = max(1, min(split_idx, len(days) - 1))
-    in_days = set(days[:split_idx])
-    out_days = set(days[split_idx:])
+    in_days, validation_days, out_days, (split_idx, validation_idx) = chronological_day_split(days, settings)
 
     if timeframe == "TICK" or tf_minutes in (1, 5):
         scan_step_minutes = 15
@@ -1127,6 +1875,7 @@ def analyze_symbol(
 
             end_min = start_min + duration - tf_minutes
             in_returns: list[float] = []
+            validation_returns: list[float] = []
             out_returns: list[float] = []
             raw_points: list[tuple[str, str, float]] = []
 
@@ -1141,12 +1890,15 @@ def analyze_symbol(
                 if day in in_days:
                     in_returns.append(ret)
                     raw_points.append((day, "IN", ret))
+                elif day in validation_days:
+                    validation_returns.append(ret)
+                    raw_points.append((day, "VALIDATION", ret))
                 elif day in out_days:
                     out_returns.append(ret)
                     raw_points.append((day, "OOS", ret))
 
-            total_obs = len(in_returns) + len(out_returns)
-            if total_obs < min_observations or len(in_returns) < min_in_trades or len(out_returns) < min_oos_trades:
+            total_obs = len(in_returns) + len(validation_returns) + len(out_returns)
+            if total_obs < min_observations or len(in_returns) < min_in_trades or not validation_returns or not out_returns:
                 continue
 
             long_in = sum(1 for r in in_returns if r > 0.0)
@@ -1154,12 +1906,11 @@ def analyze_symbol(
             direction = "LONG" if long_in >= short_in else "SHORT"
 
             in_rate, avg_move_in, avg_pnl_in, _ = calc_direction_stats(in_returns, direction, notional, commission_per_trade)
+            validation_rate, _, avg_pnl_validation, _ = calc_direction_stats(validation_returns, direction, notional, commission_per_trade)
             out_rate, avg_move_out, avg_pnl_out, total_pnl_out = calc_direction_stats(out_returns, direction, notional, commission_per_trade)
-            all_rate, _, _, _ = calc_direction_stats(in_returns + out_returns, direction, notional, commission_per_trade)
+            all_rate, _, _, _ = calc_direction_stats(in_returns + validation_returns + out_returns, direction, notional, commission_per_trade)
             ev_in = avg_pnl_in
             ev_oos = avg_pnl_out
-            if ev_in <= 0.0 or ev_oos <= 0.0:
-                continue
 
             curve_points = []
             cumulative = 0.0
@@ -1176,10 +1927,9 @@ def analyze_symbol(
                     }
                 )
 
-            stability = min(in_rate, out_rate) - 50.0
-            score = stability * math.sqrt(max(1, len(out_returns))) + ev_oos
-            rows.append(
-                {
+            stability = min(in_rate, validation_rate) - 50.0
+            score = stability * math.sqrt(max(1, len(validation_returns))) + avg_pnl_validation
+            row = {
                     "symbol": symbol,
                     "source": source_label,
                     "timeframe": timeframe,
@@ -1195,6 +1945,9 @@ def analyze_symbol(
                     "all_rate": round(all_rate, 2),
                     "in_obs": len(in_returns),
                     "out_obs": len(out_returns),
+                    "validation_rate": round(validation_rate, 2),
+                    "ev_validation_usd": round(avg_pnl_validation, 2),
+                    "validation_obs": len(validation_returns),
                     "avg_move_in_pct": round(avg_move_in, 5),
                     "avg_move_out_pct": round(avg_move_out, 5),
                     "ev_in_usd": round(ev_in, 2),
@@ -1204,14 +1957,25 @@ def analyze_symbol(
                     "total_pnl_out_usd": round(total_pnl_out, 2),
                     "score": round(score, 4),
                     "_curve_points": curve_points,
+                    "analysis_mode": "time_windows",
+                    "pattern_key": f"time_{start_min}_{duration}",
+                    "feature_suffix": "base",
+                    "horizon_bars": "",
+                    "start_minute": start_min,
+                    "duration_minutes": duration,
+                    "backtest_sl_atr": "",
+                    "backtest_tp_atr": "",
+                    "backtest_ev_usd": "",
                 }
-            )
+            row.update(reliability_fields(in_returns, validation_returns, out_returns, direction, notional, commission_per_trade))
+            rows.append(row)
 
     progress(progress_end, f"Анализ окон готов: {symbol}")
 
     first_dt = datetime.fromtimestamp(bars[0]["time"] / 1000, tz=timezone.utc).strftime("%Y-%m-%d")
     last_dt = datetime.fromtimestamp(bars[-1]["time"] / 1000, tz=timezone.utc).strftime("%Y-%m-%d")
-    summary = f"{symbol}: свечей {len(bars)}, дней {len(days)}, split {days[0]}..{days[split_idx - 1]} / {days[split_idx]}..{days[-1]}, период свечей {first_dt}..{last_dt}."
+    summary = f"{symbol}: свечей {len(bars)}, дней {len(days)}, Train {days[0]}..{days[split_idx - 1]}, Validation {days[split_idx]}..{days[validation_idx - 1]}, Test {days[validation_idx]}..{days[-1]}, период свечей {first_dt}..{last_dt}."
+    attach_provenance(rows, days, (split_idx, validation_idx), bars)
     return rows, summary
 
 
@@ -1228,15 +1992,12 @@ def analyze_local_symbol(
     split = float(settings["split_in_sample"])
     min_observations = int(settings["min_observations"])
     min_in_trades = int(settings.get("min_in_sample_trades", max(5, min_observations // 3)))
-    min_oos_trades = int(settings.get("min_oos_trades", max(5, min_observations // 4)))
     min_bars = int(settings["local_min_bars"])
     max_bars = int(settings["local_max_bars"])
     min_horizon = int(settings.get("local_horizon_min_bars", settings.get("local_horizon_bars", 3)))
     max_horizon = int(settings.get("local_horizon_max_bars", settings.get("local_horizon_bars", min_horizon)))
     notional = float(settings["margin_usd"]) * float(settings["leverage"])
-    lot_notional = max(1.0, float(settings.get("lot_notional_usd", 100000.0)))
-    commission_per_lot = float(settings.get("commission_per_lot_usd", 7.0))
-    commission_per_trade = commission_per_lot * (notional / lot_notional)
+    commission_per_trade = estimated_round_trip_cost(settings, notional)
 
     bars = normalize_bars(sorted(bars, key=lambda b: b["time"]))
     if len(bars) < max_bars + max_horizon + 2:
@@ -1250,15 +2011,13 @@ def analyze_local_symbol(
         minute_by_index.append(minute)
 
     days = sorted(set(day_by_index))
-    if len(days) < 2:
-        return [], f"{symbol}: слишком мало дней для 60/40 split."
+    if len(days) < 3:
+        return [], f"{symbol}: слишком мало дней для Train/Validation/Test."
 
-    split_idx = int(math.floor(len(days) * split))
-    split_idx = max(1, min(split_idx, len(days) - 1))
-    in_days = set(days[:split_idx])
-    out_days = set(days[split_idx:])
+    in_days, validation_days, out_days, (split_idx, validation_idx) = chronological_day_split(days, settings)
     day_period = {day: 1 for day in in_days}
-    day_period.update({day: 2 for day in out_days})
+    day_period.update({day: 2 for day in validation_days})
+    day_period.update({day: 3 for day in out_days})
     period_by_index = [day_period.get(day, 0) for day in day_by_index]
 
     open_prices = [float(bar["open"]) for bar in bars]
@@ -1266,13 +2025,15 @@ def analyze_local_symbol(
     win_threshold = commission_per_trade / notional if notional > 0.0 else math.inf
 
     progress(progress_start, f"Локальный N-bar {symbol}: подготовка признаков")
-    local_features = build_local_features(bars, tf_minutes)
+    train_bar_end = next((i for i, day in enumerate(day_by_index) if day not in in_days), len(bars))
+    local_features, feature_atr_bounds = build_local_features(bars, tf_minutes, calibration_end=train_bar_end)
     feature_variants_by_index = [local_feature_variants(feature) for feature in local_features]
 
     prep_end = progress_start + (progress_end - progress_start) * 0.20
     scan_start = prep_end
     max_pattern_end = len(bars) - min_horizon - 1
     pattern_entries_by_n: dict[int, list[tuple[int, list[tuple[str, str]]]]] = {}
+    thresholds_by_n: dict[int, tuple[float, float, float]] = {}
     n_total = max(1, max_bars - min_bars + 1)
     for n_bars in range(min_bars, max_bars + 1):
         n_index = n_bars - min_bars
@@ -1280,7 +2041,8 @@ def analyze_local_symbol(
             progress_start + (prep_end - progress_start) * n_index / n_total,
             f"Локальный N-bar {symbol}: кэш паттернов N={n_bars}",
         )
-        thresholds = local_thresholds(bars, n_bars)
+        thresholds = local_thresholds(bars[:train_bar_end], n_bars)
+        thresholds_by_n[n_bars] = thresholds
         entries: list[tuple[int, list[tuple[str, str]]]] = []
         if max_pattern_end >= n_bars - 1:
             for end_idx in range(n_bars - 1, max_pattern_end + 1):
@@ -1315,7 +2077,7 @@ def analyze_local_symbol(
                     continue
 
                 period_code = period_by_index[entry_idx]
-                if period_code == 0:
+                if period_code == 0 or period_by_index[exit_idx] != period_code:
                     continue
 
                 future_return = (close_prices[exit_idx] - entry_open) / entry_open
@@ -1331,6 +2093,7 @@ def analyze_local_symbol(
                             candidates[candidate_key] = candidate
 
                         if period_code == 1:
+                            candidate.in_returns.append(future_return)
                             candidate.in_count += 1
                             candidate.in_sum += future_return
                             if future_return > 0.0:
@@ -1341,7 +2104,10 @@ def analyze_local_symbol(
                                 candidate.in_long_wins += 1
                             if short_win:
                                 candidate.in_short_wins += 1
+                        elif period_code == 2:
+                            candidate.validation_returns.append(future_return)
                         else:
+                            candidate.out_returns.append(future_return)
                             candidate.out_count += 1
                             candidate.out_sum += future_return
                             if long_win:
@@ -1353,8 +2119,8 @@ def analyze_local_symbol(
 
     rows = []
     for candidate_key, candidate in candidates.items():
-        total_obs = candidate.in_count + candidate.out_count
-        if total_obs < min_observations or candidate.in_count < min_in_trades or candidate.out_count < min_oos_trades:
+        total_obs = len(candidate.in_returns) + len(candidate.validation_returns) + len(candidate.out_returns)
+        if total_obs < min_observations or len(candidate.in_returns) < min_in_trades or not candidate.validation_returns or not candidate.out_returns:
             continue
 
         direction = "LONG" if candidate.in_long_votes >= candidate.in_short_votes else "SHORT"
@@ -1376,16 +2142,20 @@ def analyze_local_symbol(
             avg_pnl_out = -candidate.out_sum * notional / candidate.out_count - commission_per_trade
             total_pnl_out = -candidate.out_sum * notional - candidate.out_count * commission_per_trade
 
-        if avg_pnl_in <= 0.0 or avg_pnl_out <= 0.0:
-            continue
-
         in_rate = in_wins * 100.0 / candidate.in_count
         out_rate = out_wins * 100.0 / candidate.out_count
-        all_rate = (in_wins + out_wins) * 100.0 / total_obs
-        stability = min(in_rate, out_rate) - 50.0
-        score = stability * math.sqrt(max(1, candidate.out_count)) + avg_pnl_out
-        rows.append(
-            {
+        all_rate = sample_metrics(candidate.in_returns + candidate.validation_returns + candidate.out_returns, direction, notional, commission_per_trade)["rate"]
+
+        validation_stats = sample_metrics(candidate.validation_returns, direction, notional, commission_per_trade)
+        reliability = reliability_fields(candidate.in_returns, candidate.validation_returns, candidate.out_returns, direction, notional, commission_per_trade)
+        stability = min(in_rate, validation_stats["rate"]) - 50.0
+        score = stability * math.sqrt(max(1, validation_stats["count"])) + validation_stats["ev"]
+        try:
+            candidate_n_bars = int(str(candidate_key[0]).rsplit("_", 1)[1])
+        except (ValueError, IndexError):
+            candidate_n_bars = min_bars
+        impulse_threshold, squeeze_threshold, wide_threshold = thresholds_by_n.get(candidate_n_bars, (0.0, 0.0, 0.0))
+        row = {
                 "symbol": symbol,
                 "source": source_label,
                 "timeframe": timeframe,
@@ -1401,6 +2171,9 @@ def analyze_local_symbol(
                 "all_rate": round(all_rate, 2),
                 "in_obs": candidate.in_count,
                 "out_obs": candidate.out_count,
+                "validation_rate": round(validation_stats["rate"], 2),
+                "ev_validation_usd": round(validation_stats["ev"], 2),
+                "validation_obs": validation_stats["count"],
                 "avg_move_in_pct": round(avg_move_in, 5),
                 "avg_move_out_pct": round(avg_move_out, 5),
                 "ev_in_usd": round(avg_pnl_in, 2),
@@ -1411,10 +2184,26 @@ def analyze_local_symbol(
                 "score": round(score, 4),
                 "_candidate_key": candidate_key,
                 "_curve_points": [],
+                "analysis_mode": "local_nbar",
+                "pattern_key": candidate_key[0],
+                "feature_suffix": candidate_key[2],
+                "horizon_bars": candidate.horizon,
+                "pattern_impulse_threshold": impulse_threshold,
+                "pattern_squeeze_threshold": squeeze_threshold,
+                "pattern_wide_threshold": wide_threshold,
+                "feature_atr_low_bound": feature_atr_bounds[0] if feature_atr_bounds[0] is not None else "",
+                "feature_atr_high_bound": feature_atr_bounds[1] if feature_atr_bounds[1] is not None else "",
+                "start_minute": "",
+                "duration_minutes": "",
+                "backtest_sl_atr": "",
+                "backtest_tp_atr": "",
+                "backtest_ev_usd": "",
             }
-        )
+        row.update(reliability)
+        rows.append(row)
 
-    rows.sort(key=lambda r: (r["score"], r["out_rate"], r["out_obs"], r["ev_oos_usd"]), reverse=True)
+    rows = filter_display_rows(rows, settings)
+    rows.sort(key=lambda r: (r["score"], r.get("validation_rate", 0), r.get("validation_obs", 0), r.get("ev_validation_usd", 0)), reverse=True)
     rows = rows[: int(settings["row_limit"])]
 
     selected_keys = {row["_candidate_key"] for row in rows}
@@ -1437,11 +2226,11 @@ def analyze_local_symbol(
                     if tf_minutes < 1440 and not is_liquid_window(minute_by_index[entry_idx], holding_minutes):
                         continue
                     period_code = period_by_index[entry_idx]
-                    if period_code == 0:
+                    if period_code == 0 or period_by_index[end_idx + horizon] != period_code:
                         continue
 
                     future_return = (close_prices[end_idx + horizon] - entry_open) / entry_open
-                    point_period = "IN" if period_code == 1 else "OOS"
+                    point_period = "IN" if period_code == 1 else ("VALIDATION" if period_code == 2 else "OOS")
                     point_day = day_by_index[entry_idx]
                     for key, _ in matches:
                         for variant in feature_variants_by_index[end_idx]:
@@ -1468,10 +2257,457 @@ def analyze_local_symbol(
     last_dt = datetime.fromtimestamp(bars[-1]["time"] / 1000, tz=timezone.utc).strftime("%Y-%m-%d")
     summary = (
         f"{symbol}: локальный N-bar анализ, свечей {len(bars)}, дней {len(days)}, "
-        f"N={min_bars}..{max_bars}, горизонт +{min_horizon}..+{max_horizon} бар., split {days[0]}..{days[split_idx - 1]} / {days[split_idx]}..{days[-1]}, "
+        f"N={min_bars}..{max_bars}, горизонт +{min_horizon}..+{max_horizon} бар., Train {days[0]}..{days[split_idx - 1]}, Validation {days[split_idx]}..{days[validation_idx - 1]}, Test {days[validation_idx]}..{days[-1]}, "
         f"период свечей {first_dt}..{last_dt}."
     )
+    attach_provenance(rows, days, (split_idx, validation_idx), bars)
     return rows, summary
+
+
+def analyze_streak_reversal_symbol(
+    symbol: str,
+    source_label: str,
+    timeframe: str,
+    bars: list[dict],
+    settings: dict,
+    progress_start: float = 40.0,
+    progress_end: float = 95.0,
+) -> tuple[list[dict], str]:
+    tf_minutes = TF_MINUTES[timeframe]
+    split = float(settings["split_in_sample"])
+    min_observations = int(settings["min_observations"])
+    min_in_trades = int(settings.get("min_in_sample_trades", max(5, min_observations // 3)))
+    min_bars = int(settings["local_min_bars"])
+    max_bars = int(settings["local_max_bars"])
+    notional = float(settings["margin_usd"]) * float(settings["leverage"])
+    commission_per_trade = estimated_round_trip_cost(settings, notional)
+
+    bars = normalize_bars(sorted(bars, key=lambda b: b["time"]))
+    if len(bars) < max_bars + 2:
+        return [], f"{symbol}: мало свечей для анализа серий свечей."
+
+    day_by_index: list[str] = []
+    minute_by_index: list[int] = []
+    for bar in bars:
+        day, minute = bar_day_minute(bar)
+        day_by_index.append(day)
+        minute_by_index.append(minute)
+
+    days = sorted(set(day_by_index))
+    if len(days) < 3:
+        return [], f"{symbol}: слишком мало дней для Train/Validation/Test."
+
+    in_days, validation_days, out_days, (split_idx, validation_idx) = chronological_day_split(days, settings)
+    day_period = {day: 1 for day in in_days}
+    day_period.update({day: 2 for day in validation_days})
+    day_period.update({day: 3 for day in out_days})
+    period_by_index = [day_period.get(day, 0) for day in day_by_index]
+
+    open_prices = [float(bar["open"]) for bar in bars]
+    close_prices = [float(bar["close"]) for bar in bars]
+    atr24_values = fixed_atr_price_values(bars, 24)
+    candidates: dict[tuple[str, str, str], StreakReversalStats] = {}
+
+    n_total = max(1, max_bars - min_bars + 1)
+    for n_bars in range(min_bars, max_bars + 1):
+        n_index = n_bars - min_bars + 1
+        progress(
+            progress_start + (progress_end - progress_start) * (n_index - 1) / n_total,
+            f"Серии свечей {symbol}: N={n_bars} ({n_index}/{n_total})",
+        )
+        last_end = len(bars) - 2
+        for end_idx in range(n_bars - 1, last_end + 1):
+            match = streak_reversal_match(bars, end_idx, n_bars)
+            if match is None:
+                continue
+
+            signal_key, label, streak_side = match
+            entry_idx = end_idx + 1
+            entry_open = open_prices[entry_idx]
+            if entry_open <= 0.0:
+                continue
+            if tf_minutes < 1440 and not is_liquid_window(minute_by_index[entry_idx], tf_minutes):
+                continue
+
+            period_code = period_by_index[entry_idx]
+            if period_code == 0:
+                continue
+
+            future_return = (close_prices[entry_idx] - entry_open) / entry_open
+            variants = streak_atr_variants(bars, end_idx, n_bars, atr24_values)
+            for feature_suffix, atr_label in variants:
+                for outcome_key, outcome_label, direction in streak_outcome_specs(streak_side):
+                    pattern_key = f"{signal_key}_{outcome_key}"
+                    candidate_key = (pattern_key, outcome_key, feature_suffix)
+                    candidate = candidates.get(candidate_key)
+                    if candidate is None:
+                        candidate = StreakReversalStats(label, outcome_label, n_bars + 1, direction, atr_label)
+                        candidates[candidate_key] = candidate
+
+                    directional_return, _ = trade_pnl_usd(future_return, direction, notional, commission_per_trade)
+                    is_directional_bar = directional_return > 0.0
+                    if period_code == 1:
+                        candidate.in_returns.append(future_return)
+                        candidate.in_count += 1
+                        candidate.in_sum += future_return
+                        if is_directional_bar:
+                            candidate.in_wins += 1
+                    elif period_code == 2:
+                        candidate.validation_returns.append(future_return)
+                    else:
+                        candidate.out_returns.append(future_return)
+                        candidate.out_count += 1
+                        candidate.out_sum += future_return
+                        if is_directional_bar:
+                            candidate.out_wins += 1
+
+    progress(progress_end, f"Анализ серий свечей готов: {symbol}")
+
+    rows = []
+    for candidate_key, candidate in candidates.items():
+        total_obs = len(candidate.in_returns) + len(candidate.validation_returns) + len(candidate.out_returns)
+        if total_obs < min_observations or len(candidate.in_returns) < min_in_trades or not candidate.validation_returns or not candidate.out_returns:
+            continue
+
+        if candidate.direction == "LONG":
+            avg_move_in = candidate.in_sum * 100.0 / candidate.in_count
+            avg_move_out = candidate.out_sum * 100.0 / candidate.out_count
+            avg_pnl_in = candidate.in_sum * notional / candidate.in_count - commission_per_trade
+            avg_pnl_out = candidate.out_sum * notional / candidate.out_count - commission_per_trade
+            total_pnl_out = candidate.out_sum * notional - candidate.out_count * commission_per_trade
+        else:
+            avg_move_in = -candidate.in_sum * 100.0 / candidate.in_count
+            avg_move_out = -candidate.out_sum * 100.0 / candidate.out_count
+            avg_pnl_in = -candidate.in_sum * notional / candidate.in_count - commission_per_trade
+            avg_pnl_out = -candidate.out_sum * notional / candidate.out_count - commission_per_trade
+            total_pnl_out = -candidate.out_sum * notional - candidate.out_count * commission_per_trade
+
+        in_rate = candidate.in_wins * 100.0 / candidate.in_count
+        out_rate = candidate.out_wins * 100.0 / candidate.out_count
+        all_rate = sample_metrics(candidate.in_returns + candidate.validation_returns + candidate.out_returns, candidate.direction, notional, commission_per_trade)["rate"]
+        validation_stats = sample_metrics(candidate.validation_returns, candidate.direction, notional, commission_per_trade)
+        reliability = reliability_fields(candidate.in_returns, candidate.validation_returns, candidate.out_returns, candidate.direction, notional, commission_per_trade)
+        stability = min(in_rate, validation_stats["rate"]) - 50.0
+        score = stability * math.sqrt(max(1, validation_stats["count"])) + validation_stats["ev"]
+        row = {
+                "symbol": symbol,
+                "source": source_label,
+                "timeframe": timeframe,
+                "window": f"После {candidate.label}: {candidate.next_bar_number}-я свеча, {candidate.outcome_label}",
+                "direction": candidate.direction,
+                "atr24_regime": candidate.atr24_regime,
+                "adx_regime": "Любой",
+                "di_bias": "Любой",
+                "candle_shape": "Любая",
+                "wick_profile": "Любой",
+                "in_rate": round(in_rate, 2),
+                "out_rate": round(out_rate, 2),
+                "all_rate": round(all_rate, 2),
+                "in_obs": candidate.in_count,
+                "out_obs": candidate.out_count,
+                "validation_rate": round(validation_stats["rate"], 2),
+                "ev_validation_usd": round(validation_stats["ev"], 2),
+                "validation_obs": validation_stats["count"],
+                "avg_move_in_pct": round(avg_move_in, 5),
+                "avg_move_out_pct": round(avg_move_out, 5),
+                "ev_in_usd": round(avg_pnl_in, 2),
+                "ev_oos_usd": round(avg_pnl_out, 2),
+                "avg_pnl_in_usd": round(avg_pnl_in, 2),
+                "avg_pnl_out_usd": round(avg_pnl_out, 2),
+                "total_pnl_out_usd": round(total_pnl_out, 2),
+                "score": round(score, 4),
+                "_candidate_key": candidate_key,
+                "_curve_points": [],
+                "analysis_mode": "streak_reversal",
+                "pattern_key": candidate_key[0],
+                "feature_suffix": candidate_key[2],
+                "horizon_bars": 1,
+                "start_minute": "",
+                "duration_minutes": "",
+                "backtest_sl_atr": "",
+                "backtest_tp_atr": "",
+                "backtest_ev_usd": "",
+            }
+        row.update(reliability)
+        rows.append(row)
+
+    rows = filter_display_rows(rows, settings)
+    rows.sort(key=lambda r: (r["score"], r.get("validation_rate", 0), r.get("validation_obs", 0), r.get("ev_validation_usd", 0)), reverse=True)
+    rows = rows[: int(settings["row_limit"])]
+
+    selected_keys = {row["_candidate_key"] for row in rows}
+    if selected_keys:
+        direction_by_key = {row["_candidate_key"]: row["direction"] for row in rows}
+        curves_by_key: dict[tuple[str, str, str], list[dict]] = {key: [] for key in selected_keys}
+        cumulative_by_key = {key: 0.0 for key in selected_keys}
+        for n_bars in range(min_bars, max_bars + 1):
+            last_end = len(bars) - 2
+            for end_idx in range(n_bars - 1, last_end + 1):
+                match = streak_reversal_match(bars, end_idx, n_bars)
+                if match is None:
+                    continue
+                signal_key, _, streak_side = match
+                entry_idx = end_idx + 1
+                entry_open = open_prices[entry_idx]
+                if entry_open <= 0.0:
+                    continue
+                if tf_minutes < 1440 and not is_liquid_window(minute_by_index[entry_idx], tf_minutes):
+                    continue
+                period_code = period_by_index[entry_idx]
+                if period_code == 0:
+                    continue
+
+                future_return = (close_prices[entry_idx] - entry_open) / entry_open
+                point_period = "IN" if period_code == 1 else ("VALIDATION" if period_code == 2 else "OOS")
+                point_day = day_by_index[entry_idx]
+                variants = streak_atr_variants(bars, end_idx, n_bars, atr24_values)
+                for feature_suffix, _ in variants:
+                    for outcome_key, _, _ in streak_outcome_specs(streak_side):
+                        candidate_key = (f"{signal_key}_{outcome_key}", outcome_key, feature_suffix)
+                        if candidate_key not in selected_keys:
+                            continue
+                        direction = direction_by_key[candidate_key]
+                        directional_return, pnl = trade_pnl_usd(future_return, direction, notional, commission_per_trade)
+                        cumulative_by_key[candidate_key] += pnl
+                        curves_by_key[candidate_key].append(
+                            {
+                                "date": point_day,
+                                "period": point_period,
+                                "return_pct": round(directional_return * 100.0, 6),
+                                "pnl_usd": round(pnl, 4),
+                                "cum_pnl_usd": round(cumulative_by_key[candidate_key], 4),
+                            }
+                        )
+
+        for row in rows:
+            row["_curve_points"] = curves_by_key.get(row["_candidate_key"], [])
+
+    first_dt = datetime.fromtimestamp(bars[0]["time"] / 1000, tz=timezone.utc).strftime("%Y-%m-%d")
+    last_dt = datetime.fromtimestamp(bars[-1]["time"] / 1000, tz=timezone.utc).strftime("%Y-%m-%d")
+    summary = (
+        f"{symbol}: анализ серий свечей без look-forward, свечей {len(bars)}, дней {len(days)}, "
+        f"N={min_bars}..{max_bars}, результат = следующая свеча, ATR24 = 24 бара выбранного ТФ, "
+        f"Train {days[0]}..{days[split_idx - 1]}, Validation {days[split_idx]}..{days[validation_idx - 1]}, Test {days[validation_idx]}..{days[-1]}, "
+        f"период свечей {first_dt}..{last_dt}."
+    )
+    attach_provenance(rows, days, (split_idx, validation_idx), bars)
+    return rows, summary
+
+
+def analyze_level_symbol(
+    symbol: str,
+    source_label: str,
+    timeframe: str,
+    bars: list[dict],
+    settings: dict,
+    progress_start: float = 40.0,
+    progress_end: float = 95.0,
+) -> tuple[list[dict], str]:
+    split = float(settings["split_in_sample"])
+    min_observations = int(settings["min_observations"])
+    min_in_trades = int(settings.get("min_in_sample_trades", max(5, min_observations // 3)))
+    notional = float(settings["margin_usd"]) * float(settings["leverage"])
+    commission_per_trade = estimated_round_trip_cost(settings, notional)
+
+    bars = normalize_bars(sorted(bars, key=lambda b: b["time"]))
+    if len(bars) < 80:
+        return [], f"{symbol}: мало свечей для уровневого анализа."
+
+    day_by_index: list[str] = []
+    for bar in bars:
+        day, _ = bar_day_minute(bar)
+        day_by_index.append(day)
+
+    days = sorted(set(day_by_index))
+    if len(days) < 3:
+        return [], f"{symbol}: слишком мало дней для Train/Validation/Test."
+
+    in_days, validation_days, out_days, (split_idx, validation_idx) = chronological_day_split(days, settings)
+
+    progress(progress_start, f"Уровневый анализ {symbol}: построение уровней")
+    events, level_tf, level_count = level_trade_events(bars, timeframe, settings)
+    progress(progress_end, f"Уровневый анализ готов: {symbol}")
+    if not events:
+        return [], f"{symbol}: уровневый анализ, уровней {level_count}, сигналов не найдено."
+
+    stats: dict[tuple[str, int, str], dict] = {}
+    ordered_events: list[dict] = []
+    for event in events:
+        entry_day = str(event["entry_day"])
+        exit_idx = int(event.get("exit_idx", -1))
+        if exit_idx < 0 or exit_idx >= len(day_by_index):
+            continue
+        exit_day = day_by_index[exit_idx]
+        if entry_day in in_days:
+            period_code = 1
+            period_label = "IN"
+            if exit_day not in in_days:
+                continue
+        elif entry_day in validation_days:
+            period_code = 2
+            period_label = "VALIDATION"
+            if exit_day not in validation_days:
+                continue
+        elif entry_day in out_days:
+            period_code = 3
+            period_label = "OOS"
+            if exit_day not in out_days:
+                continue
+        else:
+            continue
+
+        direction = str(event["direction"])
+        directional_return, pnl = trade_pnl_usd(float(event["future_return"]), direction, notional, commission_per_trade)
+        key = event["candidate_key"]
+        item = stats.get(key)
+        if item is None:
+            item = {
+                "direction": direction,
+                "side_label": event["side_label"],
+                "confirmation_label": event["confirmation_label"],
+                "strength_label": event["strength_label"],
+                "zone_label": event["zone_label"],
+                "horizon": int(event["horizon"]),
+                "in_count": 0,
+                "out_count": 0,
+                "in_sum": 0.0,
+                "out_sum": 0.0,
+                "in_wins": 0,
+                "out_wins": 0,
+                "in_returns": [],
+                "validation_returns": [],
+                "out_returns": [],
+            }
+            stats[key] = item
+
+        if period_code == 1:
+            item["in_returns"].append(float(event["future_return"]))
+            item["in_count"] += 1
+            item["in_sum"] += float(event["future_return"])
+            if pnl > 0.0:
+                item["in_wins"] += 1
+        elif period_code == 2:
+            item["validation_returns"].append(float(event["future_return"]))
+        else:
+            item["out_returns"].append(float(event["future_return"]))
+            item["out_count"] += 1
+            item["out_sum"] += float(event["future_return"])
+            if pnl > 0.0:
+                item["out_wins"] += 1
+
+        enriched = dict(event)
+        enriched["period_label"] = period_label
+        enriched["directional_return"] = directional_return
+        enriched["pnl"] = pnl
+        ordered_events.append(enriched)
+
+    rows = []
+    for key, item in stats.items():
+        in_count = int(item["in_count"])
+        out_count = int(item["out_count"])
+        total_obs = len(item["in_returns"]) + len(item["validation_returns"]) + len(item["out_returns"])
+        if total_obs < min_observations or len(item["in_returns"]) < min_in_trades or not item["validation_returns"] or not item["out_returns"]:
+            continue
+
+        direction = str(item["direction"])
+        if direction == "LONG":
+            avg_move_in = item["in_sum"] * 100.0 / in_count
+            avg_move_out = item["out_sum"] * 100.0 / out_count
+            avg_pnl_in = item["in_sum"] * notional / in_count - commission_per_trade
+            avg_pnl_out = item["out_sum"] * notional / out_count - commission_per_trade
+            total_pnl_out = item["out_sum"] * notional - out_count * commission_per_trade
+        else:
+            avg_move_in = -item["in_sum"] * 100.0 / in_count
+            avg_move_out = -item["out_sum"] * 100.0 / out_count
+            avg_pnl_in = -item["in_sum"] * notional / in_count - commission_per_trade
+            avg_pnl_out = -item["out_sum"] * notional / out_count - commission_per_trade
+            total_pnl_out = -item["out_sum"] * notional - out_count * commission_per_trade
+
+        in_rate = item["in_wins"] * 100.0 / in_count
+        out_rate = item["out_wins"] * 100.0 / out_count
+        all_rate = sample_metrics(item["in_returns"] + item["validation_returns"] + item["out_returns"], direction, notional, commission_per_trade)["rate"]
+        validation_stats = sample_metrics(item["validation_returns"], direction, notional, commission_per_trade)
+        reliability = reliability_fields(item["in_returns"], item["validation_returns"], item["out_returns"], direction, notional, commission_per_trade)
+        stability = min(in_rate, validation_stats["rate"]) - 50.0
+        score = stability * math.sqrt(max(1, validation_stats["count"])) + validation_stats["ev"]
+        pattern_key, horizon, feature_suffix = key
+        row = {
+                "symbol": symbol,
+                "source": source_label,
+                "timeframe": timeframe,
+                "window": f"{level_tf} {item['side_label']}: {item['confirmation_label']}, {item['strength_label']} -> +{horizon} бар.",
+                "direction": direction,
+                "atr24_regime": item["zone_label"],
+                "adx_regime": item["strength_label"],
+                "di_bias": item["side_label"],
+                "candle_shape": item["confirmation_label"],
+                "wick_profile": "зона уровня",
+                "in_rate": round(in_rate, 2),
+                "out_rate": round(out_rate, 2),
+                "all_rate": round(all_rate, 2),
+                "in_obs": in_count,
+                "out_obs": out_count,
+                "validation_rate": round(validation_stats["rate"], 2),
+                "ev_validation_usd": round(validation_stats["ev"], 2),
+                "validation_obs": validation_stats["count"],
+                "avg_move_in_pct": round(avg_move_in, 5),
+                "avg_move_out_pct": round(avg_move_out, 5),
+                "ev_in_usd": round(avg_pnl_in, 2),
+                "ev_oos_usd": round(avg_pnl_out, 2),
+                "avg_pnl_in_usd": round(avg_pnl_in, 2),
+                "avg_pnl_out_usd": round(avg_pnl_out, 2),
+                "total_pnl_out_usd": round(total_pnl_out, 2),
+                "score": round(score, 4),
+                "_candidate_key": key,
+                "_curve_points": [],
+                "analysis_mode": "level_rebound",
+                "pattern_key": pattern_key,
+                "feature_suffix": feature_suffix,
+                "horizon_bars": horizon,
+                "start_minute": "",
+                "duration_minutes": "",
+                "backtest_sl_atr": "",
+                "backtest_tp_atr": "",
+                "backtest_ev_usd": "",
+            }
+        row.update(reliability)
+        rows.append(row)
+
+    rows = filter_display_rows(rows, settings)
+    rows.sort(key=lambda r: (r["score"], r.get("validation_rate", 0), r.get("validation_obs", 0), r.get("ev_validation_usd", 0)), reverse=True)
+    rows = rows[: int(settings["row_limit"])]
+
+    selected_keys = {row["_candidate_key"] for row in rows}
+    if selected_keys:
+        curves_by_key: dict[tuple[str, int, str], list[dict]] = {key: [] for key in selected_keys}
+        cumulative_by_key = {key: 0.0 for key in selected_keys}
+        for event in ordered_events:
+            key = event["candidate_key"]
+            if key not in selected_keys:
+                continue
+            cumulative_by_key[key] += float(event["pnl"])
+            curves_by_key[key].append(
+                {
+                    "date": event["entry_day"],
+                    "period": event["period_label"],
+                    "return_pct": round(float(event["directional_return"]) * 100.0, 6),
+                    "pnl_usd": round(float(event["pnl"]), 4),
+                    "cum_pnl_usd": round(cumulative_by_key[key], 4),
+                }
+            )
+        for row in rows:
+            row["_curve_points"] = curves_by_key.get(row["_candidate_key"], [])
+
+    first_dt = datetime.fromtimestamp(bars[0]["time"] / 1000, tz=timezone.utc).strftime("%Y-%m-%d")
+    last_dt = datetime.fromtimestamp(bars[-1]["time"] / 1000, tz=timezone.utc).strftime("%Y-%m-%d")
+    summary = (
+        f"{symbol}: уровневый анализ, вход {timeframe}, уровни {level_tf}, уровней {level_count}, "
+        f"сигналов {len(events)}, Train {days[0]}..{days[split_idx - 1]}, Validation {days[split_idx]}..{days[validation_idx - 1]}, Test {days[validation_idx]}..{days[-1]}, "
+        f"период свечей {first_dt}..{last_dt}."
+    )
+    attach_provenance(rows, days, (split_idx, validation_idx), bars)
+    return rows, summary
+
 
 def write_results(path: Path, rows: list[dict]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -1520,7 +2756,7 @@ def write_summary(path: Path, settings: dict, messages: list[str], rows: list[di
     with path.open("w", encoding="utf-8-sig") as f:
         f.write("Time Pattern Lab\n")
         f.write(f"Дата запуска: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
-        f.write(f"Источник: {settings['source']}, таймфрейм: {settings['timeframe']}, split: {settings['split_in_sample']:.0%}/{settings['split_out_sample']:.0%}\n")
+        f.write(f"Источник: {settings['source']}, таймфрейм: {settings['timeframe']}, Train/Validation/Test: {settings['split_in_sample']:.0%}/{settings['split_validation']:.0%}/{settings['split_test']:.0%}\n")
         if str(settings.get("history_from", "")).strip() or str(settings.get("history_to", "")).strip():
             f.write(f"Период истории: {settings.get('history_from') or 'начало'}..{settings.get('history_to') or 'сегодня'}\n")
         f.write(f"Маржа: ${float(settings['margin_usd']):.2f}, плечо: {float(settings['leverage']):.2f}, расчетный объем: ${float(settings['margin_usd']) * float(settings['leverage']):.2f}\n")
@@ -1542,74 +2778,1436 @@ def write_summary(path: Path, settings: dict, messages: list[str], rows: list[di
             f.write(
                 f"- {symbol}: {row['window']} чаще дает {direction}; "
                 f"in-sample {row['in_rate']}% ({row['in_obs']} сделок), "
-                f"out-of-sample {row['out_rate']}% ({row['out_obs']} сделок), "
-                f"EV OOS ${row['ev_oos_usd']}.\n"
+                f"validation {row.get('validation_rate', 0)}% ({row.get('validation_obs', 0)} сделок), "
+                f"final Test {row['out_rate']}% ({row['out_obs']} сделок), EV Test ${row['ev_oos_usd']}.\n"
             )
 
-        f.write("\nВажно: EV и PnL здесь модельные: notional = margin * leverage, комиссия учтена, проскальзывание и swap не учтены.\n")
+        f.write("\nВажно: основной EV модельный: notional = margin * leverage и комиссия учтена. В SL/TP-бэктесте дополнительно применяется стресс спреда и проскальзывания; swap без точной истории не моделируется.\n")
+
+
+def source_for_timeframe(timeframe: str) -> str:
+    return "ticks" if str(timeframe).upper() == "TICK" else "mt5"
+
+
+def source_label(source: str) -> str:
+    return {"mt5": "MT5", "ticks": "Ticks->M1", "mt5_ticks": "MT5+Ticks->M1"}.get(source, source)
+
+
+def resolve_max_workers(settings: dict, task_count: int) -> int:
+    if task_count <= 1:
+        return 1
+    cpu_count = os.cpu_count() or 1
+    requested = int(settings.get("max_workers", 0) or 0)
+    if requested <= 0:
+        requested = cpu_count
+    return max(1, min(task_count, requested, cpu_count))
+
+
+def analysis_function_for(mode: str):
+    if mode == "local_nbar":
+        return analyze_local_symbol
+    if mode == "streak_reversal":
+        return analyze_streak_reversal_symbol
+    if mode == "level_rebound":
+        return analyze_level_symbol
+    return analyze_symbol
+
+
+def analyze_worker(payload: tuple[str, str, str, list[dict], dict, str]) -> tuple[str, str, list[dict], str]:
+    global SUPPRESS_PROGRESS
+    SUPPRESS_PROGRESS = True
+    symbol, source_name, timeframe, bars, settings, analysis_mode = payload
+    worker_settings = dict(settings)
+    worker_settings["timeframe"] = timeframe
+    worker_settings["source"] = source_name
+    label = source_label(source_name)
+    rows, summary = analysis_function_for(analysis_mode)(symbol, label, timeframe, bars, worker_settings, 0.0, 100.0)
+    return symbol, timeframe, rows, summary
+
+
+def analyze_loaded_symbols(
+    tasks: list[tuple[str, str, str, list[dict], dict, str]],
+    settings: dict,
+    progress_start: float,
+    progress_end: float,
+) -> tuple[list[dict], list[str]]:
+    if not tasks:
+        return [], []
+
+    rows: list[dict] = []
+    summaries: list[str] = []
+    max_workers = resolve_max_workers(settings, len(tasks))
+
+    if max_workers <= 1:
+        total = len(tasks)
+        for index, task in enumerate(tasks, start=1):
+            symbol, _, timeframe, _, _, _ = task
+            task_start = progress_start + (progress_end - progress_start) * (index - 1) / total
+            task_end = progress_start + (progress_end - progress_start) * index / total
+            progress(task_start, f"Анализ {index}/{total}: {symbol} {timeframe}")
+            task_rows, summary = analysis_function_for(task[5])(
+                task[0],
+                source_label(task[1]),
+                task[2],
+                task[3],
+                task[4],
+                task_start,
+                task_end,
+            )
+            rows.extend(task_rows)
+            summaries.append(summary)
+            log(f"Анализ {summary} Найдено строк: {len(task_rows)}.")
+        return rows, summaries
+
+    progress(progress_start, f"Параллельный анализ: задач {len(tasks)}, процессов {max_workers}")
+    completed = 0
+    with ProcessPoolExecutor(max_workers=max_workers) as executor:
+        futures = [executor.submit(analyze_worker, task) for task in tasks]
+        total = len(futures)
+        for future in as_completed(futures):
+            completed += 1
+            try:
+                symbol, timeframe, task_rows, summary = future.result()
+            except Exception as exc:
+                log(f"Анализ: ошибка в задаче {completed}/{total}: {exc}")
+                progress(progress_start + (progress_end - progress_start) * completed / total, f"Анализ {completed}/{total}: ошибка")
+                continue
+            rows.extend(task_rows)
+            summaries.append(summary)
+            log(f"Анализ {summary} Найдено строк: {len(task_rows)}.")
+            progress(
+                progress_start + (progress_end - progress_start) * completed / total,
+                f"Анализ {completed}/{total}: {symbol} {timeframe}",
+            )
+
+    return rows, summaries
+
+
+def read_basket(path: Path) -> list[dict]:
+    if not path.is_file():
+        return []
+    with path.open("r", encoding="utf-8-sig") as f:
+        data = json.load(f)
+    if isinstance(data, dict):
+        candidates = data.get("candidates", [])
+    else:
+        candidates = data
+    return [item for item in candidates if isinstance(item, dict)]
+
+
+def atomic_write_json(path: Path, payload: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(path.suffix + f".tmp.{os.getpid()}")
+    with temporary.open("w", encoding="utf-8-sig") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+        f.flush()
+        os.fsync(f.fileno())
+    temporary.replace(path)
+
+
+def write_basket(path: Path, candidates: list[dict]) -> None:
+    atomic_write_json(path, {"candidates": candidates})
+
+
+def compute_atr_price_values(bars: list[dict], tf_minutes: int) -> list[float | None]:
+    true_ranges: list[float | None] = []
+    for i, bar in enumerate(bars):
+        high = float(bar["high"])
+        low = float(bar["low"])
+        close = float(bar["close"])
+        previous_close = close if i == 0 else float(bars[i - 1]["close"])
+        true_ranges.append(max(high - low, abs(high - previous_close), abs(low - previous_close)))
+    period = max(2, min(1440, int(round(1440 / max(1, tf_minutes)))))
+    return rolling_mean_optional(true_ranges, period)
+
+
+def atr_before_entry(atr_values: list[float | None], entry_idx: int) -> float | None:
+    """ATR known at the entry open; the entry candle itself is not yet complete."""
+    previous_idx = int(entry_idx) - 1
+    if previous_idx < 0 or previous_idx >= len(atr_values):
+        return None
+    return atr_values[previous_idx]
+
+
+def candidate_identity(candidate: dict) -> str:
+    keys = [
+        "symbol",
+        "timeframe",
+        "window",
+        "direction",
+        "analysis_mode",
+        "pattern_key",
+        "feature_suffix",
+        "horizon_bars",
+        "start_minute",
+        "duration_minutes",
+    ]
+    return "|".join(str(candidate.get(key, "")) for key in keys)
+
+
+def candidate_comment(candidate: dict) -> str:
+    digest = hashlib.sha1(candidate_identity(candidate).encode("utf-8", errors="ignore")).hexdigest()[:8]
+    return f"TimeLab {digest}"[:31]
+
+
+def live_signal_key(candidate: dict, signal_time_ms: int) -> str:
+    value = f"{candidate_identity(candidate)}|{int(signal_time_ms)}"
+    return hashlib.sha256(value.encode("utf-8", errors="ignore")).hexdigest()
+
+
+def read_processed_signals(path: Path) -> set[str]:
+    if not path.is_file():
+        return set()
+    try:
+        with path.open("r", encoding="utf-8-sig", newline="") as f:
+            return {str(row.get("signal_key", "")) for row in csv.DictReader(f, delimiter=";") if row.get("signal_key")}
+    except Exception:
+        return set()
+
+
+def read_processed_signal_metadata(path: Path) -> dict[str, dict]:
+    if not path.is_file():
+        return {}
+    out: dict[str, dict] = {}
+    try:
+        with path.open("r", encoding="utf-8-sig", newline="") as f:
+            for row in csv.DictReader(f, delimiter=";"):
+                comment = str(row.get("comment", "")).strip()
+                if comment:
+                    out[comment] = row
+    except Exception:
+        return {}
+    return out
+
+
+def append_processed_signal(path: Path, signal_key: str, candidate: dict, signal_time_ms: int, ticket: int) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    exists = path.is_file() and path.stat().st_size > 0
+    fields = ["signal_key", "recorded_at", "signal_time_ms", "symbol", "timeframe", "candidate", "ticket", "comment", "holding_minutes"]
+    if exists:
+        with path.open("r", encoding="utf-8-sig", newline="") as source:
+            reader = csv.DictReader(source, delimiter=";")
+            old_fields = list(reader.fieldnames or [])
+            old_rows = list(reader)
+        if any(field not in old_fields for field in fields):
+            temporary = path.with_suffix(path.suffix + f".tmp.{os.getpid()}")
+            with temporary.open("w", encoding="utf-8-sig", newline="") as target:
+                writer = csv.DictWriter(target, fieldnames=fields, delimiter=";", extrasaction="ignore")
+                writer.writeheader()
+                writer.writerows(old_rows)
+            temporary.replace(path)
+    with path.open("a", encoding="utf-8-sig", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=fields, delimiter=";")
+        if not exists:
+            writer.writeheader()
+        writer.writerow({
+            "signal_key": signal_key,
+            "recorded_at": datetime.now(timezone.utc).isoformat(),
+            "signal_time_ms": int(signal_time_ms),
+            "symbol": candidate.get("symbol", ""),
+            "timeframe": candidate.get("timeframe", ""),
+            "candidate": candidate.get("window", ""),
+            "ticket": int(ticket),
+            "comment": candidate_comment(candidate),
+            "holding_minutes": candidate_holding_minutes(candidate),
+        })
+
+
+def local_candidate_trades(candidate: dict, bars: list[dict], settings: dict) -> list[tuple[int, int]]:
+    timeframe = str(candidate.get("timeframe") or settings.get("timeframe", "H1")).upper()
+    tf_minutes = TF_MINUTES.get(timeframe, 60)
+    pattern_key = str(candidate.get("pattern_key", ""))
+    feature_suffix = str(candidate.get("feature_suffix", "base"))
+    horizon = int(float(candidate.get("horizon_bars") or settings.get("local_horizon_bars", 3)))
+    try:
+        n_bars = int(pattern_key.rsplit("_", 1)[1])
+    except Exception:
+        return []
+
+    bars = normalize_bars(sorted(bars, key=lambda b: b["time"]))
+    if len(bars) < n_bars + horizon + 2:
+        return []
+
+    minute_by_index = [bar_day_minute(bar)[1] for bar in bars]
+    day_by_index = [bar_day_minute(bar)[0] for bar in bars]
+    days = sorted(set(day_by_index))
+    train_days, _, _, _ = chronological_day_split(days, settings)
+    train_bar_end = next((i for i, day in enumerate(day_by_index) if day not in train_days), len(bars))
+    atr_low = optional_float(candidate, "feature_atr_low_bound")
+    atr_high = optional_float(candidate, "feature_atr_high_bound")
+    frozen_atr_bounds = (atr_low, atr_high) if atr_low is not None and atr_high is not None else None
+    features, _ = build_local_features(
+        bars,
+        tf_minutes,
+        calibration_end=train_bar_end,
+        frozen_atr_bounds=frozen_atr_bounds,
+    )
+    variants_by_index = [local_feature_variants(feature) for feature in features]
+    frozen_thresholds = (
+        optional_float(candidate, "pattern_impulse_threshold"),
+        optional_float(candidate, "pattern_squeeze_threshold"),
+        optional_float(candidate, "pattern_wide_threshold"),
+    )
+    thresholds = (
+        (float(frozen_thresholds[0]), float(frozen_thresholds[1]), float(frozen_thresholds[2]))
+        if all(value is not None for value in frozen_thresholds)
+        else local_thresholds(bars[:train_bar_end], n_bars)
+    )
+    trades: list[tuple[int, int]] = []
+    last_end = len(bars) - horizon - 1
+    holding_minutes = max(tf_minutes, horizon * tf_minutes)
+    for end_idx in range(n_bars - 1, last_end + 1):
+        entry_idx = end_idx + 1
+        if bars[entry_idx]["open"] <= 0.0:
+            continue
+        if tf_minutes < 1440 and not is_liquid_window(minute_by_index[entry_idx], holding_minutes):
+            continue
+        matches = local_pattern_matches(bars, end_idx, n_bars, thresholds)
+        if not any(key == pattern_key for key, _ in matches):
+            continue
+        if not any(variant["suffix"] == feature_suffix for variant in variants_by_index[end_idx]):
+            continue
+        trades.append((entry_idx, end_idx + horizon))
+    return trades
+
+
+def streak_reversal_candidate_trades(candidate: dict, bars: list[dict], settings: dict) -> list[tuple[int, int]]:
+    timeframe = str(candidate.get("timeframe") or settings.get("timeframe", "H1")).upper()
+    tf_minutes = TF_MINUTES.get(timeframe, 60)
+    pattern_key = str(candidate.get("pattern_key", ""))
+    feature_suffix = str(candidate.get("feature_suffix", "base"))
+    parsed = parse_streak_reversal_key(pattern_key)
+    if parsed is None:
+        return []
+    n_bars, streak_side, _ = parsed
+    signal_key = f"{streak_side}_streak_{n_bars}"
+    horizon = 1
+
+    bars = normalize_bars(sorted(bars, key=lambda b: b["time"]))
+    if len(bars) < n_bars + 1:
+        return []
+
+    minute_by_index = [bar_day_minute(bar)[1] for bar in bars]
+    atr24_values = fixed_atr_price_values(bars, 24)
+    trades: list[tuple[int, int]] = []
+    last_end = len(bars) - horizon - 1
+    for end_idx in range(n_bars - 1, last_end + 1):
+        entry_idx = end_idx + 1
+        if bars[entry_idx]["open"] <= 0.0:
+            continue
+        if tf_minutes < 1440 and not is_liquid_window(minute_by_index[entry_idx], tf_minutes):
+            continue
+        match = streak_reversal_match(bars, end_idx, n_bars)
+        if match is None or match[0] != signal_key:
+            continue
+        variants = streak_atr_variants(bars, end_idx, n_bars, atr24_values)
+        if not any(suffix == feature_suffix for suffix, _ in variants):
+            continue
+        trades.append((entry_idx, entry_idx))
+    return trades
+
+
+def level_candidate_trades(candidate: dict, bars: list[dict], settings: dict) -> list[tuple[int, int]]:
+    timeframe = str(candidate.get("timeframe") or settings.get("timeframe", "H1")).upper()
+    pattern_key = str(candidate.get("pattern_key", ""))
+    feature_suffix = str(candidate.get("feature_suffix", ""))
+    parsed = parse_level_pattern_key(pattern_key)
+    if parsed is None:
+        return []
+    try:
+        horizon = int(float(candidate.get("horizon_bars") or settings.get("local_horizon_bars", 3)))
+    except Exception:
+        horizon = 1
+
+    events, _, _ = level_trade_events(
+        bars,
+        timeframe,
+        settings,
+        horizon_values=[horizon],
+    )
+    trades: list[tuple[int, int]] = []
+    for event in events:
+        if event["pattern_key"] != pattern_key:
+            continue
+        if feature_suffix and event["feature_suffix"] != feature_suffix:
+            continue
+        trades.append((int(event["entry_idx"]), int(event["exit_idx"])))
+    return trades
+
+
+def time_window_candidate_trades(candidate: dict, bars: list[dict], settings: dict) -> list[tuple[int, int]]:
+    timeframe = str(candidate.get("timeframe") or settings.get("timeframe", "H1")).upper()
+    tf_minutes = TF_MINUTES.get(timeframe, 60)
+    try:
+        start_minute = int(float(candidate.get("start_minute")))
+        duration = int(float(candidate.get("duration_minutes")))
+    except Exception:
+        return []
+    if tf_minutes < 1440 and not is_liquid_window(start_minute, duration):
+        return []
+    end_minute = start_minute + duration - tf_minutes
+
+    bars = normalize_bars(sorted(bars, key=lambda b: b["time"]))
+    day_bars: dict[str, dict[int, int]] = defaultdict(dict)
+    for index, bar in enumerate(bars):
+        day, minute = bar_day_minute(bar)
+        day_bars[day][minute] = index
+
+    trades: list[tuple[int, int]] = []
+    for day in sorted(day_bars):
+        entry_idx = day_bars[day].get(start_minute)
+        exit_idx = day_bars[day].get(end_minute)
+        if entry_idx is None or exit_idx is None or exit_idx < entry_idx:
+            continue
+        trades.append((entry_idx, exit_idx))
+    return trades
+
+
+def candidate_trades(candidate: dict, bars: list[dict], settings: dict) -> list[tuple[int, int]]:
+    mode = str(candidate.get("analysis_mode", "")).lower()
+    if mode == "local_nbar":
+        return local_candidate_trades(candidate, bars, settings)
+    if mode == "streak_reversal":
+        return streak_reversal_candidate_trades(candidate, bars, settings)
+    if mode == "level_rebound":
+        return level_candidate_trades(candidate, bars, settings)
+    if mode == "time_windows":
+        return time_window_candidate_trades(candidate, bars, settings)
+    return []
+
+
+def simulate_sl_tp_trade(
+    bars: list[dict],
+    entry_idx: int,
+    exit_idx: int,
+    direction: str,
+    sl_mult: float,
+    tp_mult: float,
+    atr_price: float,
+    notional: float,
+    commission_per_trade: float,
+) -> tuple[float | None, bool]:
+    entry = float(bars[entry_idx]["open"])
+    if entry <= 0.0 or atr_price <= 0.0:
+        return None, False
+    if direction == "LONG":
+        sl_price = entry - atr_price * sl_mult
+        tp_price = entry + atr_price * tp_mult
+    else:
+        sl_price = entry + atr_price * sl_mult
+        tp_price = entry - atr_price * tp_mult
+
+    exit_price = float(bars[exit_idx]["close"])
+    ambiguous = False
+    for bar in bars[entry_idx : exit_idx + 1]:
+        bar_open = float(bar["open"])
+        high = float(bar["high"])
+        low = float(bar["low"])
+        if direction == "LONG":
+            if bar_open <= sl_price:
+                exit_price = bar_open
+                break
+            if bar_open >= tp_price:
+                exit_price = bar_open
+                break
+            if low <= sl_price and high >= tp_price:
+                ambiguous = True
+            if low <= sl_price:
+                exit_price = sl_price
+                break
+            if high >= tp_price:
+                exit_price = tp_price
+                break
+        else:
+            if bar_open >= sl_price:
+                exit_price = bar_open
+                break
+            if bar_open <= tp_price:
+                exit_price = bar_open
+                break
+            if high >= sl_price and low <= tp_price:
+                ambiguous = True
+            if high >= sl_price:
+                exit_price = sl_price
+                break
+            if low <= tp_price:
+                exit_price = tp_price
+                break
+
+    raw_return = (exit_price - entry) / entry
+    _, pnl = trade_pnl_usd(raw_return, direction, notional, commission_per_trade)
+    return pnl, ambiguous
+
+
+def load_bars_for_candidate(candidate: dict, settings: dict, data_dir: Path) -> list[dict]:
+    symbol = str(candidate.get("symbol", "")).upper()
+    timeframe = str(candidate.get("timeframe") or settings.get("timeframe", "H1")).upper()
+    source = "ticks" if timeframe == "TICK" else "mt5"
+    if source == "mt5":
+        cached = read_mt5_cache(data_dir / "mt5_cache", symbol, timeframe)
+        if cached:
+            return cached
+        fetched, _ = fetch_mt5_bars([symbol], timeframe, None, None, data_dir / "mt5_cache", 5.0, 10.0)
+        return fetched.get(symbol, [])
+    tick_data, _ = fetch_tick_bars([symbol], timeframe, settings["tick_store_path"], None, None, 5.0, 10.0)
+    return tick_data.get(symbol, [])
+
+
+BACKTEST_RESULT_FIELDS = (
+    "backtest_sl_atr",
+    "backtest_tp_atr",
+    "backtest_ev_usd",
+    "backtest_win_rate",
+    "backtest_trades",
+    "backtest_total_pnl_usd",
+    "backtest_validation_ev_usd",
+    "backtest_validation_win_rate",
+    "backtest_validation_trades",
+    "backtest_test_ev_usd",
+    "backtest_test_win_rate",
+    "backtest_test_trades",
+    "backtest_ambiguous_trades",
+    "backtest_signature",
+)
+
+
+def clear_candidate_backtest(candidate: dict) -> None:
+    for field in BACKTEST_RESULT_FIELDS:
+        candidate.pop(field, None)
+    candidate["backtest_status"] = "stale"
+    candidate["strategy_schema_version"] = STRATEGY_SCHEMA_VERSION
+
+
+def candidate_backtest_signature(candidate: dict, settings: dict, bars: list[dict]) -> str:
+    payload = {
+        "schema": STRATEGY_SCHEMA_VERSION,
+        "candidate": candidate_identity(candidate),
+        "first": int(bars[0]["time"]) if bars else 0,
+        "last": int(bars[-1]["time"]) if bars else 0,
+        "count": len(bars),
+        "train_last": candidate.get("split_train_last_day", ""),
+        "validation_last": candidate.get("split_validation_last_day", ""),
+        "commission": settings.get("commission_per_lot_usd", 7.0),
+        "spread": settings.get("backtest_spread_bps", 0.8),
+        "slippage": settings.get("backtest_slippage_bps", 0.2),
+    }
+    encoded = json.dumps(payload, sort_keys=True, ensure_ascii=True).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def pnl_summary(pnls: list[float]) -> tuple[float, float, float]:
+    if not pnls:
+        return 0.0, 0.0, 0.0
+    return (
+        sum(pnls) / len(pnls),
+        sum(value > 0.0 for value in pnls) * 100.0 / len(pnls),
+        sum(pnls),
+    )
+
+
+def simulate_candidate_period(
+    trades: list[tuple[int, int]],
+    bars: list[dict],
+    atr_values: list[float | None],
+    days: set[str],
+    direction: str,
+    sl_mult: float,
+    tp_mult: float,
+    notional: float,
+    cost: float,
+) -> tuple[list[float], int]:
+    pnls: list[float] = []
+    ambiguous_count = 0
+    for entry_idx, exit_idx in trades:
+        if entry_idx >= len(atr_values) or exit_idx >= len(bars):
+            continue
+        if bar_day_minute(bars[entry_idx])[0] not in days:
+            continue
+        atr_price = atr_before_entry(atr_values, entry_idx)
+        if atr_price is None or atr_price <= 0.0:
+            continue
+        pnl, ambiguous = simulate_sl_tp_trade(
+            bars, entry_idx, exit_idx, direction, sl_mult, tp_mult, atr_price, notional, cost
+        )
+        if pnl is not None:
+            pnls.append(pnl)
+            ambiguous_count += int(ambiguous)
+    return pnls, ambiguous_count
+
+
+def backtest_basket(settings_path: Path, basket_path: Path, output_path: Path) -> int:
+    settings = read_settings(settings_path)
+    candidates = read_basket(basket_path)
+    if not candidates:
+        log("Корзина пуста.")
+        return 2
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    data_dir = settings_path.parent
+    notional = float(settings["margin_usd"]) * float(settings["leverage"])
+    lot_notional = max(1.0, float(settings.get("lot_notional_usd", 100000.0)))
+    commission_per_lot = float(settings.get("commission_per_lot_usd", 7.0))
+    commission_per_trade = commission_per_lot * (notional / lot_notional)
+    spread_bps = max(0.0, float(settings.get("backtest_spread_bps", 0.8)))
+    slippage_bps = max(0.0, float(settings.get("backtest_slippage_bps", 0.2)))
+    stressed_cost = commission_per_trade + notional * (spread_bps + slippage_bps) * 0.0001
+    grid = [0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0]
+    rows = []
+
+    for index, candidate in enumerate(candidates, start=1):
+        clear_candidate_backtest(candidate)
+        symbol = str(candidate.get("symbol", ""))
+        timeframe = str(candidate.get("timeframe") or settings.get("timeframe", "H1")).upper()
+        progress(5 + 90 * (index - 1) / max(1, len(candidates)), f"Бэктест SL/TP {index}/{len(candidates)}: {symbol}")
+        bars = load_bars_for_candidate(candidate, settings, data_dir)
+        tf_minutes = TF_MINUTES.get(timeframe, 60)
+        trades = candidate_trades(candidate, bars, settings)
+        train_days, validation_days, test_days = candidate_day_split(candidate, bars, settings)
+        atr_values = compute_atr_price_values(bars, tf_minutes) if bars else []
+        direction = str(candidate.get("direction", "LONG")).upper()
+        signature = candidate_backtest_signature(candidate, settings, bars)
+
+        if not bars or not trades or not train_days or not validation_days or not test_days:
+            candidate["backtest_status"] = "insufficient_data"
+            continue
+
+        best = None
+        for sl_mult in grid:
+            for tp_mult in grid:
+                pnls, ambiguous_count = simulate_candidate_period(
+                    trades, bars, atr_values, train_days, direction, sl_mult, tp_mult, notional, stressed_cost
+                )
+                if not pnls:
+                    continue
+                ev = sum(pnls) / len(pnls)
+                win_rate = sum(1 for value in pnls if value > 0.0) * 100.0 / len(pnls)
+                total_pnl = sum(pnls)
+                score = ev
+                if best is None or (score, win_rate) > (best["score"], best["win_rate"]):
+                    best = {
+                        "sl": sl_mult,
+                        "tp": tp_mult,
+                        "ev": ev,
+                        "win_rate": win_rate,
+                        "total_pnl": total_pnl,
+                        "trades": len(pnls),
+                        "score": score,
+                        "ambiguous": ambiguous_count,
+                    }
+
+        if best is not None and best["ev"] > 0.0:
+            validation_pnls, _ = simulate_candidate_period(
+                trades, bars, atr_values, validation_days, direction, best["sl"], best["tp"], notional, stressed_cost
+            )
+            validation_ev, validation_win_rate, _ = pnl_summary(validation_pnls)
+            if not validation_pnls or validation_ev <= 0.0:
+                candidate["backtest_status"] = "validation_failed"
+                continue
+
+            test_pnls, test_ambiguous = simulate_candidate_period(
+                trades, bars, atr_values, test_days, direction, best["sl"], best["tp"], notional, stressed_cost
+            )
+            test_ev, test_win_rate, _ = pnl_summary(test_pnls)
+            if not test_pnls or test_ev <= 0.0:
+                candidate["backtest_status"] = "test_failed"
+                candidate["backtest_test_ev_usd"] = round(test_ev, 2)
+                candidate["backtest_test_win_rate"] = round(test_win_rate, 2)
+                candidate["backtest_test_trades"] = len(test_pnls)
+                candidate["backtest_ambiguous_trades"] = test_ambiguous
+                continue
+            candidate["backtest_sl_atr"] = round(best["sl"], 4)
+            candidate["backtest_tp_atr"] = round(best["tp"], 4)
+            candidate["backtest_ev_usd"] = round(best["ev"], 2)
+            candidate["backtest_win_rate"] = round(best["win_rate"], 2)
+            candidate["backtest_trades"] = int(best["trades"])
+            candidate["backtest_total_pnl_usd"] = round(best["total_pnl"], 2)
+            candidate["backtest_validation_ev_usd"] = round(validation_ev, 2)
+            candidate["backtest_validation_win_rate"] = round(validation_win_rate, 2)
+            candidate["backtest_validation_trades"] = len(validation_pnls)
+            candidate["backtest_test_ev_usd"] = round(test_ev, 2)
+            candidate["backtest_test_win_rate"] = round(test_win_rate, 2)
+            candidate["backtest_test_trades"] = len(test_pnls)
+            candidate["backtest_ambiguous_trades"] = test_ambiguous
+            candidate["backtest_signature"] = signature
+            candidate["backtest_status"] = "valid"
+            rows.append(
+                {
+                    "symbol": symbol,
+                    "timeframe": timeframe,
+                    "window": candidate.get("window", ""),
+                    "direction": direction,
+                    "trades": best["trades"],
+                    "sl_atr": best["sl"],
+                    "tp_atr": best["tp"],
+                    "ev_usd": round(best["ev"], 2),
+                    "win_rate": round(best["win_rate"], 2),
+                    "total_pnl_usd": round(best["total_pnl"], 2),
+                    "validation_trades": len(validation_pnls),
+                    "validation_ev_usd": round(validation_ev, 2),
+                    "validation_win_rate": round(validation_win_rate, 2),
+                    "test_trades": len(test_pnls),
+                    "test_ev_usd": round(test_ev, 2),
+                    "test_win_rate": round(test_win_rate, 2),
+                    "ambiguous_test_trades": test_ambiguous,
+                }
+            )
+        elif best is None:
+            candidate["backtest_status"] = "no_trades"
+        else:
+            candidate["backtest_status"] = "train_failed"
+
+    with output_path.open("w", encoding="utf-8-sig", newline="") as f:
+        fieldnames = ["symbol", "timeframe", "window", "direction", "trades", "sl_atr", "tp_atr", "ev_usd", "win_rate", "total_pnl_usd", "validation_trades", "validation_ev_usd", "validation_win_rate", "test_trades", "test_ev_usd", "test_win_rate", "ambiguous_test_trades"]
+        writer = csv.DictWriter(f, fieldnames=fieldnames, delimiter=";")
+        writer.writeheader()
+        writer.writerows(rows)
+
+    write_basket(basket_path, candidates)
+    progress(100, "Бэктест корзины готов")
+    log(f"Бэктест готов. Кандидатов: {len(candidates)}, рассчитано: {len(rows)}.")
+    log(f"CSV: {output_path}")
+    return 0 if rows else 2
+
+
+def round_volume_down_or_none(volume: float, info) -> float | None:
+    volume_min = float(getattr(info, "volume_min", 0.01) or 0.01)
+    volume_max = float(getattr(info, "volume_max", 100.0) or 100.0)
+    volume_step = float(getattr(info, "volume_step", 0.01) or 0.01)
+    if not math.isfinite(volume) or volume < volume_min:
+        return None
+    steps = math.floor(min(volume, volume_max) / volume_step + 1e-12)
+    rounded = steps * volume_step
+    return round(rounded, 8) if rounded >= volume_min else None
+
+
+def demo_ic_markets_guard() -> tuple[bool, str]:
+    account = mt5.account_info()
+    terminal = mt5.terminal_info()
+    if account is None or terminal is None:
+        return False, f"нет account_info/terminal_info: {mt5.last_error()}"
+    broker_text = normalize_base(f"{getattr(account, 'server', '')} {getattr(account, 'company', '')}")
+    if "ICMARKET" not in broker_text:
+        return False, f"счет не принадлежит IC Markets: server={getattr(account, 'server', '')}, company={getattr(account, 'company', '')}"
+    demo_mode = getattr(mt5, "ACCOUNT_TRADE_MODE_DEMO", 0)
+    if int(getattr(account, "trade_mode", -1)) != int(demo_mode):
+        return False, f"разрешен только DEMO-счет IC Markets; текущий trade_mode={getattr(account, 'trade_mode', None)}"
+    if not bool(getattr(account, "trade_allowed", False)):
+        return False, "торговля запрещена настройками demo-счета"
+    if not bool(getattr(terminal, "trade_allowed", False)):
+        return False, "AutoTrading запрещен в терминале IC Markets"
+    return True, f"IC Markets DEMO подтвержден: {getattr(account, 'login', '')}, {getattr(account, 'server', '')}"
+
+
+def symbol_filling_type(info):
+    filling_mode = int(getattr(info, "filling_mode", 0) or 0)
+    symbol_ioc = int(getattr(mt5, "SYMBOL_FILLING_IOC", 2))
+    symbol_fok = int(getattr(mt5, "SYMBOL_FILLING_FOK", 1))
+    if filling_mode & symbol_ioc:
+        return mt5.ORDER_FILLING_IOC
+    if filling_mode & symbol_fok:
+        return mt5.ORDER_FILLING_FOK
+    return mt5.ORDER_FILLING_RETURN
+
+
+def normalize_trade_price(price: float, info) -> float:
+    digits = int(getattr(info, "digits", 5) or 5)
+    tick_size = float(getattr(info, "trade_tick_size", 0.0) or 0.0)
+    if tick_size > 0.0:
+        price = round(price / tick_size) * tick_size
+    return round(price, digits)
+
+
+def spread_bps(tick) -> float:
+    bid = float(getattr(tick, "bid", 0.0) or 0.0)
+    ask = float(getattr(tick, "ask", 0.0) or 0.0)
+    mid = (bid + ask) * 0.5
+    return (ask - bid) * 10000.0 / mid if bid > 0.0 and ask >= bid and mid > 0.0 else math.inf
+
+
+def candidate_holding_minutes(candidate: dict) -> int:
+    timeframe = str(candidate.get("timeframe", "H1")).upper()
+    tf_minutes = TF_MINUTES.get(timeframe, 60)
+    mode = str(candidate.get("analysis_mode", "")).lower()
+    if mode == "time_windows":
+        return max(tf_minutes, int(float(candidate.get("duration_minutes") or tf_minutes)))
+    if mode == "streak_reversal":
+        return tf_minutes
+    horizon = max(1, int(float(candidate.get("horizon_bars") or 1)))
+    return max(tf_minutes, horizon * tf_minutes)
+
+
+def position_risk_usd(position, info, tick) -> float:
+    sl = float(getattr(position, "sl", 0.0) or 0.0)
+    if sl <= 0.0:
+        return math.inf
+    position_type = int(getattr(position, "type", 0))
+    order_type = mt5.ORDER_TYPE_BUY if position_type == getattr(mt5, "POSITION_TYPE_BUY", 0) else mt5.ORDER_TYPE_SELL
+    current = float(tick.bid if order_type == mt5.ORDER_TYPE_BUY else tick.ask)
+    value = mt5.order_calc_profit(order_type, str(getattr(position, "symbol", "")), float(position.volume), current, sl)
+    return abs(float(value)) if value is not None else math.inf
+
+
+def close_position(position, info, tick) -> tuple[bool, str]:
+    is_buy = int(getattr(position, "type", 0)) == int(getattr(mt5, "POSITION_TYPE_BUY", 0))
+    order_type = mt5.ORDER_TYPE_SELL if is_buy else mt5.ORDER_TYPE_BUY
+    price = float(tick.bid if is_buy else tick.ask)
+    request = {
+        "action": mt5.TRADE_ACTION_DEAL,
+        "position": int(position.ticket),
+        "symbol": str(position.symbol),
+        "volume": float(position.volume),
+        "type": order_type,
+        "price": normalize_trade_price(price, info),
+        "deviation": 20,
+        "magic": 260707,
+        "comment": str(getattr(position, "comment", ""))[:31],
+        "type_time": mt5.ORDER_TIME_GTC,
+        "type_filling": symbol_filling_type(info),
+    }
+    checked = mt5.order_check(request)
+    if checked is None or int(getattr(checked, "retcode", -1)) not in (0, int(getattr(mt5, "TRADE_RETCODE_DONE", 10009))):
+        return False, f"order_check close: {getattr(checked, 'comment', mt5.last_error())}"
+    result = mt5.order_send(request)
+    if result is None or int(result.retcode) not in (
+        int(mt5.TRADE_RETCODE_DONE),
+        int(getattr(mt5, "TRADE_RETCODE_DONE_PARTIAL", mt5.TRADE_RETCODE_DONE)),
+    ):
+        return False, f"order_send close: {getattr(result, 'comment', mt5.last_error())}"
+    return True, f"position {position.ticket} closed"
+
+
+def mt5_money_value(item, name: str) -> float:
+    try:
+        return float(getattr(item, name, 0.0) or 0.0)
+    except Exception:
+        return 0.0
+
+
+def trade_net_value(item) -> float:
+    return mt5_money_value(item, "profit") + mt5_money_value(item, "swap") + mt5_money_value(item, "commission")
+
+
+def write_autotrade_status(path: Path, rows: list[dict]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fieldnames = ["type", "type_label", "symbol", "timeframe", "candidate", "direction", "net_usd", "open_positions", "comment"]
+    with path.open("w", encoding="utf-8-sig", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=fieldnames, delimiter=";")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def autotrade_status_rows(settings: dict, candidates: list[dict], all_symbols) -> list[dict]:
+    history_days = max(1, int(float(settings.get("autotrade_history_days", 365))))
+    history_from = datetime.now() - timedelta(days=history_days)
+    history_to = datetime.now() + timedelta(days=1)
+    try:
+        deals = mt5.history_deals_get(history_from, history_to) or []
+    except Exception:
+        deals = []
+
+    rows: list[dict] = []
+    for candidate in candidates:
+        symbol = str(candidate.get("symbol", "")).upper()
+        timeframe = str(candidate.get("timeframe") or settings.get("timeframe", "H1")).upper()
+        window = str(candidate.get("window", ""))
+        direction = str(candidate.get("direction", "LONG")).upper()
+        comment = candidate_comment(candidate)
+        resolved = find_mt5_symbol(symbol, all_symbols)
+
+        open_positions = []
+        if resolved:
+            try:
+                open_positions = list(mt5.positions_get(symbol=resolved) or [])
+            except Exception:
+                open_positions = []
+        open_positions = [pos for pos in open_positions if str(getattr(pos, "comment", "")) == comment]
+
+        open_net = sum(trade_net_value(pos) for pos in open_positions)
+        realized_net = 0.0
+        for deal in deals:
+            if str(getattr(deal, "comment", "")) != comment:
+                continue
+            deal_symbol = str(getattr(deal, "symbol", "")).upper()
+            if resolved and deal_symbol and deal_symbol != str(resolved).upper():
+                continue
+            realized_net += trade_net_value(deal)
+
+        rows.append(
+            {
+                "type": candidate_type(candidate),
+                "type_label": candidate_type_label(candidate),
+                "symbol": symbol,
+                "timeframe": timeframe,
+                "candidate": window,
+                "direction": direction,
+                "net_usd": round(realized_net + open_net, 2),
+                "open_positions": len(open_positions),
+                "comment": comment,
+            }
+        )
+    return rows
+
+
+def candidate_type(candidate: dict) -> str:
+    mode = str(candidate.get("analysis_mode", "")).lower()
+    if mode == "level_rebound":
+        return "level"
+    return "bar" if mode in ("local_nbar", "streak_reversal") else "time"
+
+
+def candidate_type_label(candidate: dict) -> str:
+    kind = candidate_type(candidate)
+    if kind == "level":
+        return "Уровневые"
+    return "Барные" if kind == "bar" else "Временные"
+
+
+def write_autotrade_pnl(path: Path, candidates: list[dict], settings: dict, all_symbols) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    comments = {candidate_comment(candidate): candidate for candidate in candidates}
+    history_days = max(1, int(float(settings.get("autotrade_history_days", 365))))
+    history_from = datetime.now() - timedelta(days=history_days)
+    history_to = datetime.now() + timedelta(days=1)
+    try:
+        deals = list(mt5.history_deals_get(history_from, history_to) or [])
+    except Exception:
+        deals = []
+
+    rows = []
+    for deal in deals:
+        comment = str(getattr(deal, "comment", ""))
+        candidate = comments.get(comment)
+        if candidate is None:
+            continue
+        timestamp = datetime.fromtimestamp(int(getattr(deal, "time", 0)), tz=timezone.utc)
+        rows.append(
+            {
+                "time": timestamp.strftime("%Y-%m-%d %H:%M:%S"),
+                "type": candidate_type(candidate),
+                "type_label": candidate_type_label(candidate),
+                "symbol": str(candidate.get("symbol", "")).upper(),
+                "timeframe": str(candidate.get("timeframe", "")).upper(),
+                "candidate": str(candidate.get("window", "")),
+                "net_usd": trade_net_value(deal),
+            }
+        )
+
+    all_symbols = all_symbols or []
+    for candidate in candidates:
+        comment = candidate_comment(candidate)
+        resolved = find_mt5_symbol(str(candidate.get("symbol", "")).upper(), all_symbols)
+        positions = []
+        if resolved:
+            try:
+                positions = list(mt5.positions_get(symbol=resolved) or [])
+            except Exception:
+                positions = []
+        floating_net = sum(trade_net_value(pos) for pos in positions if str(getattr(pos, "comment", "")) == comment)
+        if abs(floating_net) > 1e-9:
+            rows.append(
+                {
+                    "time": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S"),
+                    "type": candidate_type(candidate),
+                    "type_label": candidate_type_label(candidate),
+                    "symbol": str(candidate.get("symbol", "")).upper(),
+                    "timeframe": str(candidate.get("timeframe", "")).upper(),
+                    "candidate": str(candidate.get("window", "")),
+                    "net_usd": floating_net,
+                }
+            )
+
+    rows.sort(key=lambda row: row["time"])
+    cum_total = 0.0
+    cum_time = 0.0
+    cum_bar = 0.0
+    output_rows = []
+    for row in rows:
+        net = float(row["net_usd"])
+        cum_total += net
+        if row["type"] == "bar":
+            cum_bar += net
+        else:
+            cum_time += net
+        out = dict(row)
+        out["net_usd"] = round(net, 2)
+        out["cum_total"] = round(cum_total, 2)
+        out["cum_time"] = round(cum_time, 2)
+        out["cum_bar"] = round(cum_bar, 2)
+        output_rows.append(out)
+
+    fieldnames = ["time", "type", "type_label", "symbol", "timeframe", "candidate", "net_usd", "cum_total", "cum_time", "cum_bar"]
+    with path.open("w", encoding="utf-8-sig", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=fieldnames, delimiter=";")
+        writer.writeheader()
+        writer.writerows(output_rows)
+
+
+def latest_local_signal(candidate: dict, bars: list[dict], settings: dict) -> tuple[bool, int | None]:
+    timeframe = str(candidate.get("timeframe") or settings.get("timeframe", "H1")).upper()
+    tf_minutes = TF_MINUTES.get(timeframe, 60)
+    pattern_key = str(candidate.get("pattern_key", ""))
+    feature_suffix = str(candidate.get("feature_suffix", "base"))
+    horizon = int(float(candidate.get("horizon_bars") or settings.get("local_horizon_bars", 3)))
+    try:
+        n_bars = int(pattern_key.rsplit("_", 1)[1])
+    except Exception:
+        return False, None
+    bars = normalize_bars(bars)
+    end_idx = len(bars) - 2
+    if end_idx < n_bars - 1:
+        return False, None
+    entry_idx = end_idx + 1
+    _, entry_minute = bar_day_minute(bars[entry_idx])
+    if tf_minutes < 1440 and not is_liquid_window(entry_minute, max(tf_minutes, horizon * tf_minutes)):
+        return False, None
+    frozen_thresholds = (
+        optional_float(candidate, "pattern_impulse_threshold"),
+        optional_float(candidate, "pattern_squeeze_threshold"),
+        optional_float(candidate, "pattern_wide_threshold"),
+    )
+    thresholds = (
+        (float(frozen_thresholds[0]), float(frozen_thresholds[1]), float(frozen_thresholds[2]))
+        if all(value is not None for value in frozen_thresholds)
+        else local_thresholds(bars[:-1], n_bars)
+    )
+    matches = local_pattern_matches(bars, end_idx, n_bars, thresholds)
+    if not any(key == pattern_key for key, _ in matches):
+        return False, None
+    atr_low = optional_float(candidate, "feature_atr_low_bound")
+    atr_high = optional_float(candidate, "feature_atr_high_bound")
+    frozen_atr_bounds = (atr_low, atr_high) if atr_low is not None and atr_high is not None else None
+    features, _ = build_local_features(bars, tf_minutes, frozen_atr_bounds=frozen_atr_bounds)
+    variants = local_feature_variants(features[end_idx])
+    return any(variant["suffix"] == feature_suffix for variant in variants), entry_idx
+
+
+def latest_streak_reversal_signal(candidate: dict, bars: list[dict], settings: dict) -> tuple[bool, int | None]:
+    timeframe = str(candidate.get("timeframe") or settings.get("timeframe", "H1")).upper()
+    tf_minutes = TF_MINUTES.get(timeframe, 60)
+    pattern_key = str(candidate.get("pattern_key", ""))
+    feature_suffix = str(candidate.get("feature_suffix", "base"))
+    parsed = parse_streak_reversal_key(pattern_key)
+    if parsed is None:
+        return False, None
+    n_bars, streak_side, _ = parsed
+    signal_key = f"{streak_side}_streak_{n_bars}"
+    horizon = 1
+
+    bars = normalize_bars(bars)
+    end_idx = len(bars) - 2
+    if end_idx < n_bars - 1:
+        return False, None
+    entry_idx = end_idx + 1
+    _, entry_minute = bar_day_minute(bars[entry_idx])
+    if tf_minutes < 1440 and not is_liquid_window(entry_minute, max(tf_minutes, horizon * tf_minutes)):
+        return False, None
+
+    match = streak_reversal_match(bars, end_idx, n_bars)
+    if match is None or match[0] != signal_key:
+        return False, None
+    variants = streak_atr_variants(bars, end_idx, n_bars, fixed_atr_price_values(bars, 24))
+    return any(suffix == feature_suffix for suffix, _ in variants), entry_idx
+
+
+def latest_level_signal(candidate: dict, bars: list[dict], settings: dict) -> tuple[bool, int | None]:
+    timeframe = str(candidate.get("timeframe") or settings.get("timeframe", "H1")).upper()
+    pattern_key = str(candidate.get("pattern_key", ""))
+    feature_suffix = str(candidate.get("feature_suffix", ""))
+    parsed = parse_level_pattern_key(pattern_key)
+    if parsed is None:
+        return False, None
+    try:
+        horizon = int(float(candidate.get("horizon_bars") or settings.get("local_horizon_bars", 3)))
+    except Exception:
+        horizon = 1
+
+    clean_bars = normalize_bars(bars)
+    if len(clean_bars) < 3:
+        return False, None
+    events, _, _ = level_trade_events(
+        clean_bars,
+        timeframe,
+        settings,
+        horizon_values=[horizon],
+        latest_signal_only=True,
+    )
+    entry_idx = len(clean_bars) - 1
+    for event in events:
+        if event["pattern_key"] != pattern_key:
+            continue
+        if feature_suffix and event["feature_suffix"] != feature_suffix:
+            continue
+        if int(event["entry_idx"]) == entry_idx:
+            return True, entry_idx
+    return False, None
+
+
+def latest_time_window_signal(candidate: dict, bars: list[dict], settings: dict) -> tuple[bool, int | None]:
+    timeframe = str(candidate.get("timeframe") or settings.get("timeframe", "H1")).upper()
+    tf_minutes = TF_MINUTES.get(timeframe, 60)
+    try:
+        start_minute = int(float(candidate.get("start_minute")))
+    except Exception:
+        return False, None
+    bars = normalize_bars(bars)
+    if len(bars) < 2:
+        return False, None
+    current_idx = len(bars) - 1
+    _, minute = bar_day_minute(bars[current_idx])
+    return start_minute <= minute < start_minute + max(1, tf_minutes), current_idx
+
+
+def autotrade_basket(settings_path: Path, basket_path: Path, status_path: Path | None = None, pnl_path: Path | None = None) -> int:
+    settings = read_settings(settings_path)
+    candidates = read_basket(basket_path)
+    candidates = [
+        item
+        for item in candidates
+        if str(item.get("backtest_status", "")) == "valid"
+        and int(float(item.get("strategy_schema_version", 0) or 0)) == STRATEGY_SCHEMA_VERSION
+        and str(item.get("backtest_signature", "")).strip()
+        and str(item.get("backtest_sl_atr", "")).strip()
+        and str(item.get("backtest_tp_atr", "")).strip()
+    ]
+    if not candidates:
+        log("Автотрейд: нет кандидатов с актуальным успешным бэктестом. Повторно запусти бэктест корзины.")
+        if status_path is not None:
+            write_autotrade_status(status_path, [])
+        if pnl_path is not None:
+            pnl_path.parent.mkdir(parents=True, exist_ok=True)
+            with pnl_path.open("w", encoding="utf-8-sig", newline="") as f:
+                writer = csv.DictWriter(f, fieldnames=["time", "type", "type_label", "symbol", "timeframe", "candidate", "net_usd", "cum_total", "cum_time", "cum_bar"], delimiter=";")
+                writer.writeheader()
+        return 2
+
+    initialized, messages = initialize_ic_markets_mt5()
+    for message in messages:
+        log(message)
+    if not initialized:
+        return 1
+
+    demo_ok, demo_message = demo_ic_markets_guard()
+    log(f"Автотрейд: {demo_message}.")
+    if not demo_ok:
+        mt5.shutdown()
+        return 1
+
+    sent = 0
+    closed = 0
+    signal_journal_path = settings_path.parent / "autotrade_processed_signals.csv"
+    processed_signals = read_processed_signals(signal_journal_path)
+    signal_metadata = read_processed_signal_metadata(signal_journal_path)
+    try:
+        all_symbols = mt5.symbols_get() or []
+        account = mt5.account_info()
+        if account is None:
+            log(f"Автотрейд: account_info недоступен: {mt5.last_error()}")
+            return 1
+        equity = max(0.0, float(getattr(account, "equity", 0.0) or 0.0))
+        if equity <= 0.0:
+            log("Автотрейд: equity demo-счета равен нулю.")
+            return 1
+
+        comments = {candidate_comment(candidate): candidate for candidate in candidates}
+        candidates.sort(key=lambda item: row_float(item, "backtest_validation_ev_usd"), reverse=True)
+        now_utc = datetime.now(timezone.utc)
+        strategy_positions = [
+            position
+            for position in list(mt5.positions_get() or [])
+            if int(getattr(position, "magic", 0) or 0) == 260707
+        ]
+
+        # Historical backtest exits at the end of the candidate horizon; live trading must do the same.
+        for position in strategy_positions:
+            candidate = comments.get(str(getattr(position, "comment", "")))
+            metadata = signal_metadata.get(str(getattr(position, "comment", "")), {})
+            if candidate is not None:
+                holding_minutes = candidate_holding_minutes(candidate)
+            else:
+                try:
+                    holding_minutes = int(float(metadata.get("holding_minutes", 0) or 0))
+                except (TypeError, ValueError):
+                    holding_minutes = 0
+            if holding_minutes <= 0:
+                log(f"Автотрейд: позиция {position.ticket} имеет magic TimeLab, но для нее нет горизонта; действует защитный SL/TP.")
+                continue
+            close_at = int(getattr(position, "time", 0) or 0) + holding_minutes * 60
+            if int(now_utc.timestamp()) < close_at:
+                continue
+            info = mt5.symbol_info(str(position.symbol))
+            tick = mt5.symbol_info_tick(str(position.symbol))
+            if info is None or tick is None:
+                log(f"Автотрейд: не удалось закрыть {position.symbol} по горизонту, нет info/tick.")
+                continue
+            ok, message = close_position(position, info, tick)
+            log(f"Автотрейд: закрытие по горизонту: {message}.")
+            closed += int(ok)
+
+        strategy_positions = [
+            position
+            for position in list(mt5.positions_get() or [])
+            if int(getattr(position, "magic", 0) or 0) == 260707
+        ]
+        max_open_positions = int(settings["max_open_positions"])
+        max_positions_per_symbol = int(settings["max_positions_per_symbol"])
+        risk_per_trade = equity * float(settings["risk_per_trade_pct"]) / 100.0
+        max_total_risk = equity * float(settings["max_total_risk_pct"]) / 100.0
+
+        total_open_risk = 0.0
+        for position in strategy_positions:
+            info = mt5.symbol_info(str(position.symbol))
+            tick = mt5.symbol_info_tick(str(position.symbol))
+            if info is None or tick is None:
+                total_open_risk = math.inf
+                break
+            total_open_risk += position_risk_usd(position, info, tick)
+
+        day_start = datetime(now_utc.year, now_utc.month, now_utc.day, tzinfo=timezone.utc)
+        deals_today = list(mt5.history_deals_get(day_start, now_utc + timedelta(seconds=1)) or [])
+        daily_net = sum(
+            trade_net_value(deal)
+            for deal in deals_today
+            if int(getattr(deal, "magic", 0) or 0) == 260707
+        )
+        daily_loss_limit = equity * float(settings["max_daily_loss_pct"]) / 100.0
+        if daily_net <= -daily_loss_limit:
+            log(f"Автотрейд: дневной лимит убытка достигнут: ${daily_net:.2f} <= -${daily_loss_limit:.2f}. Новые сделки запрещены.")
+            candidates = []
+
+        for candidate in candidates:
+            symbol = str(candidate.get("symbol", "")).upper()
+            timeframe = str(candidate.get("timeframe") or settings.get("timeframe", "H1")).upper()
+            tf_const = timeframe_to_mt5(timeframe)
+            if tf_const is None:
+                log(f"Автотрейд: таймфрейм {timeframe} не поддержан для live MT5.")
+                continue
+            resolved = find_mt5_symbol(symbol, all_symbols)
+            if not resolved or not mt5.symbol_select(resolved, True):
+                log(f"Автотрейд: символ {symbol} не найден/не выбран.")
+                continue
+            rates = mt5.copy_rates_from_pos(resolved, tf_const, 0, 2500)
+            bars = rates_to_bars(rates)
+            if len(bars) < 100:
+                log(f"Автотрейд: мало live-свечей для {symbol}.")
+                continue
+            mode = str(candidate.get("analysis_mode", "")).lower()
+            if mode == "local_nbar":
+                has_signal, entry_idx = latest_local_signal(candidate, bars, settings)
+            elif mode == "streak_reversal":
+                has_signal, entry_idx = latest_streak_reversal_signal(candidate, bars, settings)
+            elif mode == "level_rebound":
+                has_signal, entry_idx = latest_level_signal(candidate, bars, settings)
+            else:
+                has_signal, entry_idx = latest_time_window_signal(candidate, bars, settings)
+            if not has_signal or entry_idx is None:
+                continue
+
+            comment = candidate_comment(candidate)
+            signal_time_ms = int(bars[entry_idx]["time"])
+            signal_key = live_signal_key(candidate, signal_time_ms)
+            if signal_key in processed_signals:
+                log(f"Автотрейд: сигнал уже обработан {symbol} {candidate.get('window', '')}.")
+                continue
+            existing = mt5.positions_get(symbol=resolved)
+            if existing and any(str(getattr(pos, "comment", "")) == comment for pos in existing):
+                log(f"Автотрейд: позиция уже есть для {symbol} {candidate.get('window', '')}.")
+                continue
+
+            info = mt5.symbol_info(resolved)
+            tick = mt5.symbol_info_tick(resolved)
+            if info is None or tick is None:
+                log(f"Автотрейд: нет info/tick для {symbol}.")
+                continue
+
+            strategy_positions = [
+                position
+                for position in list(mt5.positions_get() or [])
+                if int(getattr(position, "magic", 0) or 0) == 260707
+            ]
+            if len(strategy_positions) >= max_open_positions:
+                log(f"Автотрейд: достигнут лимит открытых позиций {max_open_positions}.")
+                break
+            symbol_positions = [position for position in strategy_positions if str(position.symbol).upper() == str(resolved).upper()]
+            if len(symbol_positions) >= max_positions_per_symbol:
+                log(f"Автотрейд: достигнут лимит позиций по {resolved}: {max_positions_per_symbol}.")
+                continue
+            current_spread_bps = spread_bps(tick)
+            if current_spread_bps > float(settings["max_entry_spread_bps"]):
+                log(f"Автотрейд: {resolved}, spread {current_spread_bps:.2f} bps выше лимита {settings['max_entry_spread_bps']:.2f}.")
+                continue
+
+            direction = str(candidate.get("direction", "LONG")).upper()
+            price = float(tick.ask if direction == "LONG" else tick.bid)
+            atr_values = compute_atr_price_values(bars, TF_MINUTES.get(timeframe, 60))
+            atr_price = atr_before_entry(atr_values, entry_idx)
+            if atr_price is None or atr_price <= 0.0:
+                log(f"Автотрейд: ATR недоступен для {symbol}.")
+                continue
+            sl_mult = float(candidate.get("backtest_sl_atr"))
+            tp_mult = float(candidate.get("backtest_tp_atr"))
+            if direction == "LONG":
+                order_type = mt5.ORDER_TYPE_BUY
+                sl = price - atr_price * sl_mult
+                tp = price + atr_price * tp_mult
+            else:
+                order_type = mt5.ORDER_TYPE_SELL
+                sl = price + atr_price * sl_mult
+                tp = price - atr_price * tp_mult
+
+            price = normalize_trade_price(price, info)
+            sl = normalize_trade_price(sl, info)
+            tp = normalize_trade_price(tp, info)
+            point = float(getattr(info, "point", 0.0) or 0.0)
+            min_stop_distance = int(getattr(info, "trade_stops_level", 0) or 0) * point
+            if min_stop_distance > 0.0 and (abs(price - sl) < min_stop_distance or abs(price - tp) < min_stop_distance):
+                log(f"Автотрейд: {resolved}, SL/TP ближе минимального stops_level брокера.")
+                continue
+
+            loss_per_lot = mt5.order_calc_profit(order_type, resolved, 1.0, price, sl)
+            if loss_per_lot is None or abs(float(loss_per_lot)) <= 1e-9:
+                log(f"Автотрейд: не удалось рассчитать риск 1 лота {resolved}: {mt5.last_error()}")
+                continue
+            remaining_total_risk = max_total_risk - total_open_risk
+            allowed_risk = min(risk_per_trade, remaining_total_risk)
+            if not math.isfinite(allowed_risk) or allowed_risk <= 0.0:
+                log(f"Автотрейд: лимит общего риска ${max_total_risk:.2f} исчерпан.")
+                break
+            volume = round_volume_down_or_none(allowed_risk / abs(float(loss_per_lot)), info)
+            if volume is None:
+                log(f"Автотрейд: минимальный лот {resolved} превышает допустимый риск ${allowed_risk:.2f}.")
+                continue
+            actual_risk = abs(float(loss_per_lot)) * volume
+            margin_required = mt5.order_calc_margin(order_type, resolved, volume, price)
+            free_margin = float(getattr(mt5.account_info(), "margin_free", 0.0) or 0.0)
+            if margin_required is None or float(margin_required) > free_margin:
+                log(f"Автотрейд: недостаточно свободной маржи для {resolved}, требуется {margin_required}.")
+                continue
+
+            request = {
+                "action": mt5.TRADE_ACTION_DEAL,
+                "symbol": resolved,
+                "volume": volume,
+                "type": order_type,
+                "price": price,
+                "sl": sl,
+                "tp": tp,
+                "deviation": 20,
+                "magic": 260707,
+                "comment": comment,
+                "type_time": mt5.ORDER_TIME_GTC,
+                "type_filling": symbol_filling_type(info),
+            }
+            checked = mt5.order_check(request)
+            if checked is None or int(getattr(checked, "retcode", -1)) != 0:
+                log(f"Автотрейд: order_check отклонил {resolved}: {getattr(checked, 'comment', mt5.last_error())}")
+                continue
+            result = mt5.order_send(request)
+            if result is None:
+                log(f"Автотрейд: order_send вернул None для {symbol}: {mt5.last_error()}")
+                continue
+            if int(result.retcode) in (
+                int(mt5.TRADE_RETCODE_DONE),
+                int(getattr(mt5, "TRADE_RETCODE_DONE_PARTIAL", mt5.TRADE_RETCODE_DONE)),
+            ):
+                sent += 1
+                total_open_risk += actual_risk
+                append_processed_signal(signal_journal_path, signal_key, candidate, signal_time_ms, int(getattr(result, "order", 0) or 0))
+                processed_signals.add(signal_key)
+                log(f"Автотрейд: DEMO-сделка {symbol} {direction}, volume {volume}, риск ${actual_risk:.2f}, SL ATR {sl_mult}, TP ATR {tp_mult}.")
+            else:
+                log(f"Автотрейд: сделка не открыта {symbol}, retcode {result.retcode}, comment {getattr(result, 'comment', '')}.")
+
+        if status_path is not None:
+            write_autotrade_status(status_path, autotrade_status_rows(settings, candidates, all_symbols))
+        if pnl_path is not None:
+            write_autotrade_pnl(pnl_path, candidates, settings, all_symbols)
+    finally:
+        mt5.shutdown()
+
+    log(f"Автотрейд IC Markets DEMO: открыто {sent}, закрыто по горизонту {closed}.")
+    return 0 if sent or closed else 2
 
 
 def run_analysis(settings_path: Path, results_path: Path, summary_path: Path) -> int:
     settings = read_settings(settings_path)
     symbols = [s.strip().upper() for s in settings["symbols"] if str(s).strip()]
-    timeframe = str(settings["timeframe"]).upper()
+    timeframes = [str(tf).upper() for tf in settings.get("timeframes", [settings.get("timeframe", "H1")])]
     analysis_mode = str(settings.get("analysis_mode", "time_windows")).lower()
-    source = "ticks" if timeframe == "TICK" else "mt5"
-    settings["source"] = source
     start_dt = parse_date_bound(settings.get("history_from"), is_end=False)
     end_dt = parse_date_bound(settings.get("history_to"), is_end=True)
 
-    if timeframe not in TF_MINUTES:
-        raise ValueError(f"Неподдерживаемый таймфрейм: {timeframe}")
+    invalid_timeframes = [tf for tf in timeframes if tf not in TF_MINUTES]
+    if invalid_timeframes:
+        raise ValueError(f"Неподдерживаемые таймфреймы: {', '.join(invalid_timeframes)}")
+
+    if not timeframes:
+        raise ValueError("Не выбран ни один таймфрейм.")
+
+    settings["timeframes"] = timeframes
+    settings["timeframe"] = ", ".join(timeframes)
+    used_sources = sorted({source_for_timeframe(tf) for tf in timeframes})
+    settings["source"] = "mt5_ticks" if len(used_sources) > 1 else used_sources[0]
+    total_jobs = max(1, len(timeframes) * len(symbols))
+    planned_workers = resolve_max_workers(settings, total_jobs)
 
     progress(1, "Старт анализа")
-    log(f"Старт анализа: {len(symbols)} символов, {timeframe}, режим {analysis_mode}, источник {source}.")
+    log(f"Старт анализа: {len(symbols)} символов, таймфреймы {', '.join(timeframes)}, режим {analysis_mode}, процессы анализа {planned_workers}.")
     if start_dt or end_dt:
         start_text = start_dt.strftime("%Y-%m-%d") if start_dt else "начало истории"
         end_text = (end_dt - timedelta(days=1)).strftime("%Y-%m-%d") if end_dt else "сегодня"
         log(f"Период истории: {start_text}..{end_text}.")
-    elif source == "ticks":
-        log("Используется вся доступная локальная tick history из tick_store_v2 и его read-only индекса.")
+    elif "ticks" in used_sources:
+        log("Для TICK используется вся доступная локальная tick history из tick_store_v2 и его read-only индекса.")
     else:
-        log("История MT5 загружается чанками напрямую из терминала и сохраняется в кэш программы.")
+        log("История MT5 загружается чанками напрямую из терминала IC Markets и сохраняется в кэш программы.")
+    if "mt5" in used_sources:
+        log("MT5-загрузка выполняется последовательно через один терминал; расчет кандидатов распараллелен на CPU.")
 
     all_messages: list[str] = []
     all_messages.append(f"Фильтр ликвидности: окна, пересекающие {EXCLUDED_LIQUIDITY_TEXT}, исключены из подбора паттернов.")
-    mt5_data: dict[str, list[dict]] = {}
-    tick_data: dict[str, list[dict]] = {}
     cache_root = results_path.parent / "mt5_cache"
-
-    if source == "mt5":
-        mt5_data, messages = fetch_mt5_bars(symbols, timeframe, start_dt, end_dt, cache_root, 5.0, 35.0)
-        all_messages.extend(messages)
-
-    if source == "ticks":
-        tick_data, messages = fetch_tick_bars(symbols, timeframe, settings["tick_store_path"], start_dt, end_dt, 5.0, 35.0)
-        all_messages.extend(messages)
 
     rows: list[dict] = []
     symbol_summaries: list[str] = []
-    source_label = {"mt5": "MT5", "ticks": "Ticks", "mt5_ticks": "MT5+Ticks"}.get(source, source)
 
-    total_symbols = max(1, len(symbols))
-    for symbol_index, symbol in enumerate(symbols, start=1):
+    total_timeframes = max(1, len(timeframes))
+    for tf_index, timeframe in enumerate(timeframes, start=1):
+        source = source_for_timeframe(timeframe)
+        tf_settings = dict(settings)
+        tf_settings["timeframe"] = timeframe
+        tf_settings["source"] = source
+
+        tf_start = 5.0 + 90.0 * (tf_index - 1) / total_timeframes
+        tf_end = 5.0 + 90.0 * tf_index / total_timeframes
+        load_end = tf_start + (tf_end - tf_start) * 0.35
+        analyze_start = load_end
+        analyze_end = tf_end
+
+        log(f"Таймфрейм {tf_index}/{total_timeframes}: {timeframe}, источник {source_label(source)}.")
         if source == "mt5":
-            bars = mt5_data.get(symbol, [])
+            bars_by_symbol, messages = fetch_mt5_bars(symbols, timeframe, start_dt, end_dt, cache_root, tf_start, load_end)
         else:
-            bars = tick_data.get(symbol, [])
+            bars_by_symbol, messages = fetch_tick_bars(symbols, timeframe, settings["tick_store_path"], start_dt, end_dt, tf_start, load_end)
+        all_messages.extend(messages)
 
-        symbol_start = 35.0 + 60.0 * (symbol_index - 1) / total_symbols
-        symbol_end = 35.0 + 60.0 * symbol_index / total_symbols
-        progress(symbol_start, f"Анализ {symbol_index}/{total_symbols}: {symbol}")
-        if analysis_mode == "local_nbar":
-            symbol_rows, summary = analyze_local_symbol(symbol, source_label, timeframe, bars, settings, symbol_start, symbol_end)
-        else:
-            symbol_rows, summary = analyze_symbol(symbol, source_label, timeframe, bars, settings, symbol_start, symbol_end)
-        rows.extend(symbol_rows)
-        symbol_summaries.append(summary)
-        log(f"Анализ {summary} Найдено строк: {len(symbol_rows)}.")
+        tasks: list[tuple[str, str, str, list[dict], dict, str]] = []
+        for symbol in symbols:
+            tasks.append((symbol, source, timeframe, bars_by_symbol.get(symbol, []), tf_settings, analysis_mode))
+        tf_rows, tf_summaries = analyze_loaded_symbols(tasks, tf_settings, analyze_start, analyze_end)
+        rows.extend(tf_rows)
+        symbol_summaries.extend(tf_summaries)
 
-    rows.sort(key=lambda r: (r["score"], r["out_rate"], r["out_obs"], r["ev_oos_usd"]), reverse=True)
+    raw_row_count = len(rows)
+    rows = filter_display_rows(rows, settings)
+    filtered_row_count = raw_row_count - len(rows)
+    if filtered_row_count:
+        min_trades = int(settings.get("min_display_trades_each_sample", 150))
+        log(
+            f"Фильтр результатов: скрыто {filtered_row_count} строк с отрицательным EV Train/Validation "
+            f"или общим числом сделок меньше {min_trades}."
+        )
+
+    rows.sort(key=lambda r: (r["score"], r.get("validation_rate", 0), r.get("validation_obs", 0), r.get("ev_validation_usd", 0)), reverse=True)
     rows = rows[: int(settings["row_limit"])]
 
     progress(96, "Запись графиков и CSV")
@@ -1632,10 +4230,30 @@ def main() -> int:
     analyze.add_argument("--results", required=True)
     analyze.add_argument("--summary", required=True)
 
+    backtest = sub.add_parser("backtest-basket")
+    backtest.add_argument("--settings", required=True)
+    backtest.add_argument("--basket", required=True)
+    backtest.add_argument("--output", required=True)
+
+    autotrade = sub.add_parser("autotrade")
+    autotrade.add_argument("--settings", required=True)
+    autotrade.add_argument("--basket", required=True)
+    autotrade.add_argument("--status")
+    autotrade.add_argument("--pnl")
+
     args = parser.parse_args()
     try:
         if args.command == "analyze":
             return run_analysis(Path(args.settings), Path(args.results), Path(args.summary))
+        if args.command == "backtest-basket":
+            return backtest_basket(Path(args.settings), Path(args.basket), Path(args.output))
+        if args.command == "autotrade":
+            return autotrade_basket(
+                Path(args.settings),
+                Path(args.basket),
+                Path(args.status) if args.status else None,
+                Path(args.pnl) if args.pnl else None,
+            )
     except Exception:
         traceback.print_exc()
         return 1
