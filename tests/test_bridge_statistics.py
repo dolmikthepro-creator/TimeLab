@@ -129,6 +129,33 @@ class StatisticsTests(unittest.TestCase):
         ]
         self.assertEqual(bridge.effective_nonoverlapping_count(outcomes), 2)
 
+    def test_pretest_duplicate_detection_keeps_stronger_validation_candidate(self):
+        candidates = [
+            {
+                "symbol": "USDJPY", "timeframe": "H4", "direction": "LONG",
+                "ev_in_usd": 1.0, "ev_validation_usd": 1.0, "validation_obs": 100,
+            },
+            {
+                "symbol": "USDJPY", "timeframe": "H4", "direction": "LONG",
+                "ev_in_usd": 2.0, "ev_validation_usd": 2.0, "validation_obs": 100,
+            },
+        ]
+        duplicates = bridge.pretest_duplicate_map(
+            candidates, [{1, 2, 3, 4}, {1, 2, 3, 4}], 0.80, 0.95
+        )
+        self.assertEqual(duplicates[0][0], 1)
+        self.assertNotIn(1, duplicates)
+
+    def test_pretest_duplicate_score_ignores_final_test(self):
+        candidate = {
+            "ev_in_usd": 2.0,
+            "ev_validation_usd": 1.0,
+            "validation_obs": 25,
+            "ev_oos_usd": -1000.0,
+            "backtest_test_avg_r": -1000.0,
+        }
+        self.assertEqual(bridge.pretest_candidate_score(candidate), 5.0)
+
     def test_block_bootstrap_is_deterministic(self):
         first = bridge.block_bootstrap_mean_ci([1.0, -1.0, 1.0, -1.0], 2, 500, 42)
         second = bridge.block_bootstrap_mean_ci([1.0, -1.0, 1.0, -1.0], 2, 500, 42)

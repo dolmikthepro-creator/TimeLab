@@ -42,7 +42,7 @@ TF_MINUTES = {
 
 GLOBAL_TIMEFRAMES = ["TICK", "M1", "M2", "M5", "M15", "M30", "H1", "H4", "D1"]
 SUPPRESS_PROGRESS = False
-STRATEGY_SCHEMA_VERSION = 4
+STRATEGY_SCHEMA_VERSION = 5
 
 LIQUID_START_MINUTE = 2 * 60
 LIQUID_END_MINUTE = 23 * 60
@@ -260,6 +260,8 @@ def read_settings(path: Path) -> dict:
     settings.setdefault("backtest_min_validation_positive_folds_pct", 60.0)
     settings.setdefault("backtest_min_test_positive_folds_pct", 60.0)
     settings.setdefault("backtest_min_test_profit_factor", 1.10)
+    settings.setdefault("backtest_max_pretest_jaccard", 0.80)
+    settings.setdefault("backtest_max_pretest_containment", 0.95)
     if "split_in_sample_pct" in settings or "split_out_sample_pct" in settings:
         in_pct = max(0.0, float(settings.get("split_in_sample_pct", 60.0)))
         out_pct = max(0.0, float(settings.get("split_out_sample_pct", 40.0)))
@@ -325,6 +327,8 @@ def read_settings(path: Path) -> dict:
     settings["backtest_min_validation_positive_folds_pct"] = min(100.0, max(0.0, float(settings.get("backtest_min_validation_positive_folds_pct", 60.0))))
     settings["backtest_min_test_positive_folds_pct"] = min(100.0, max(0.0, float(settings.get("backtest_min_test_positive_folds_pct", 60.0))))
     settings["backtest_min_test_profit_factor"] = max(1.0, float(settings.get("backtest_min_test_profit_factor", 1.10)))
+    settings["backtest_max_pretest_jaccard"] = min(1.0, max(0.0, float(settings.get("backtest_max_pretest_jaccard", 0.80))))
+    settings["backtest_max_pretest_containment"] = min(1.0, max(0.0, float(settings.get("backtest_max_pretest_containment", 0.95))))
     settings["time_shift_hours"] = 0.0
     settings["history_from"] = ""
     settings["history_to"] = ""
@@ -3211,6 +3215,69 @@ def candidate_trades(candidate: dict, bars: list[dict], settings: dict) -> list[
     return []
 
 
+def pretest_candidate_score(candidate: dict) -> float:
+    """Ranks duplicates without reading any final-test statistic."""
+    train_ev = max(0.0, row_float(candidate, "ev_in_usd"))
+    validation_ev = max(0.0, row_float(candidate, "ev_validation_usd"))
+    validation_observations = max(1, row_int(candidate, "validation_obs"))
+    return min(train_ev, validation_ev) * math.sqrt(validation_observations)
+
+
+def pretest_signal_times(
+    trades: list[tuple[int, int]],
+    bars: list[dict],
+    train_days: set[str],
+    validation_days: set[str],
+) -> set[int]:
+    allowed_days = train_days | validation_days
+    return {
+        int(bars[entry_idx]["time"])
+        for entry_idx, exit_idx in trades
+        if bar_day_minute(bars[entry_idx])[0] in allowed_days
+        and bar_day_minute(bars[exit_idx])[0] in allowed_days
+    }
+
+
+def pretest_duplicate_map(
+    candidates: list[dict],
+    signal_sets: list[set[int]],
+    max_jaccard: float = 0.80,
+    max_containment: float = 0.95,
+) -> dict[int, tuple[int, float, float]]:
+    """Finds correlated candidates using Train and Validation entry times only."""
+    ranked_indices = sorted(
+        range(len(candidates)),
+        key=lambda index: (pretest_candidate_score(candidates[index]), -index),
+        reverse=True,
+    )
+    kept_indices: list[int] = []
+    duplicates: dict[int, tuple[int, float, float]] = {}
+    for index in ranked_indices:
+        candidate = candidates[index]
+        signals = signal_sets[index]
+        for kept_index in kept_indices:
+            kept = candidates[kept_index]
+            if (
+                str(candidate.get("symbol", "")).upper() != str(kept.get("symbol", "")).upper()
+                or str(candidate.get("timeframe", "")).upper() != str(kept.get("timeframe", "")).upper()
+                or str(candidate.get("direction", "")).upper() != str(kept.get("direction", "")).upper()
+            ):
+                continue
+            kept_signals = signal_sets[kept_index]
+            if not signals or not kept_signals:
+                continue
+            intersection = len(signals & kept_signals)
+            union = len(signals | kept_signals)
+            jaccard = intersection / union if union else 0.0
+            containment = intersection / min(len(signals), len(kept_signals))
+            if jaccard >= max_jaccard or containment >= max_containment:
+                duplicates[index] = (kept_index, jaccard, containment)
+                break
+        else:
+            kept_indices.append(index)
+    return duplicates
+
+
 def simulate_sl_tp_trade(
     bars: list[dict],
     entry_idx: int,
@@ -3358,6 +3425,9 @@ BACKTEST_RESULT_FIELDS = (
     "backtest_test_stress_avg_r",
     "backtest_strength",
     "backtest_signature",
+    "backtest_duplicate_of",
+    "backtest_duplicate_jaccard",
+    "backtest_duplicate_containment",
 )
 
 
@@ -3380,6 +3450,8 @@ def candidate_backtest_signature(candidate: dict, settings: dict, bars: list[dic
         "commission": settings.get("commission_per_lot_usd", 7.0),
         "spread": settings.get("backtest_spread_bps", 0.8),
         "slippage": settings.get("backtest_slippage_bps", 0.2),
+        "max_pretest_jaccard": settings.get("backtest_max_pretest_jaccard", 0.80),
+        "max_pretest_containment": settings.get("backtest_max_pretest_containment", 0.95),
     }
     encoded = json.dumps(payload, sort_keys=True, ensure_ascii=True).encode("utf-8")
     return hashlib.sha256(encoded).hexdigest()
@@ -3852,15 +3924,67 @@ def backtest_basket(settings_path: Path, basket_path: Path, output_path: Path) -
     rows = []
     portfolio_events: list[dict] = []
 
+    prepared: list[dict] = []
+    bars_cache: dict[tuple[str, str, str], list[dict]] = {}
     for index, candidate in enumerate(candidates, start=1):
         clear_candidate_backtest(candidate)
         symbol = str(candidate.get("symbol", ""))
         timeframe = str(candidate.get("timeframe") or settings.get("timeframe", "H1")).upper()
-        progress(5 + 90 * (index - 1) / max(1, len(candidates)), f"Бэктест SL/TP {index}/{len(candidates)}: {symbol}")
-        bars = load_bars_for_candidate(candidate, settings, data_dir)
-        tf_minutes = TF_MINUTES.get(timeframe, 60)
+        progress(2 + 10 * (index - 1) / max(1, len(candidates)), f"Подготовка сигналов {index}/{len(candidates)}: {symbol}")
+        history_key = (symbol.upper(), timeframe, str(candidate.get("source", "")).upper())
+        if history_key not in bars_cache:
+            bars_cache[history_key] = load_bars_for_candidate(candidate, settings, data_dir)
+        bars = bars_cache[history_key]
         trades = candidate_trades(candidate, bars, settings)
         train_days, validation_days, test_days = candidate_day_split(candidate, bars, settings)
+        prepared.append(
+            {
+                "candidate": candidate,
+                "symbol": symbol,
+                "timeframe": timeframe,
+                "bars": bars,
+                "trades": trades,
+                "train_days": train_days,
+                "validation_days": validation_days,
+                "test_days": test_days,
+            }
+        )
+
+    signal_sets = [
+        pretest_signal_times(
+            item["trades"], item["bars"], item["train_days"], item["validation_days"]
+        ) if item["bars"] else set()
+        for item in prepared
+    ]
+    duplicate_map = pretest_duplicate_map(
+        candidates,
+        signal_sets,
+        float(settings["backtest_max_pretest_jaccard"]),
+        float(settings["backtest_max_pretest_containment"]),
+    )
+
+    for prepared_index, item in enumerate(prepared):
+        candidate = item["candidate"]
+        symbol = item["symbol"]
+        timeframe = item["timeframe"]
+        bars = item["bars"]
+        trades = item["trades"]
+        train_days = item["train_days"]
+        validation_days = item["validation_days"]
+        test_days = item["test_days"]
+        if prepared_index in duplicate_map:
+            kept_index, jaccard, containment = duplicate_map[prepared_index]
+            candidate["backtest_status"] = "pretest_duplicate"
+            candidate["backtest_duplicate_of"] = candidate_identity(candidates[kept_index])
+            candidate["backtest_duplicate_jaccard"] = round(jaccard, 4)
+            candidate["backtest_duplicate_containment"] = round(containment, 4)
+            continue
+
+        progress(
+            12 + 83 * prepared_index / max(1, len(prepared)),
+            f"Бэктест SL/TP {prepared_index + 1}/{len(prepared)}: {symbol}",
+        )
+        tf_minutes = TF_MINUTES.get(timeframe, 60)
         atr_values = compute_atr_price_values(bars, tf_minutes) if bars else []
         direction = str(candidate.get("direction", "LONG")).upper()
         signature = candidate_backtest_signature(candidate, settings, bars)
@@ -4129,6 +4253,7 @@ def backtest_basket(settings_path: Path, basket_path: Path, output_path: Path) -
     confirmed_count = sum(candidate.get("backtest_strength") == "confirmed" for candidate in candidates)
     log(
         f"Бэктест готов. Кандидатов: {len(candidates)}, исследовательских положительных: {len(rows)}, "
+        f"предтестовых дублей исключено: {len(duplicate_map)}, "
         f"подтвержденных для автотрейда: {confirmed_count}."
     )
     log(f"CSV: {output_path}")
