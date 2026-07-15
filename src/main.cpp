@@ -483,8 +483,8 @@ std::wstring BuildSettingsJson() {
         analysis_mode = L"local_nbar";
     } else if (mode_text.find(L"Серии") != std::wstring::npos || mode_text.find(L"Развороты") != std::wstring::npos) {
         analysis_mode = L"streak_reversal";
-    } else if (mode_text.find(L"Уровневый") != std::wstring::npos) {
-        analysis_mode = L"level_rebound";
+    } else if (mode_text.find(L"Уровни") != std::wstring::npos) {
+        analysis_mode = L"level_structure";
     }
     json << L"  \"analysis_mode\": \"" << JsonEscape(analysis_mode) << L"\",\n";
     json << L"  \"timeframe\": \"" << JsonEscape(timeframe) << L"\",\n";
@@ -526,6 +526,8 @@ std::wstring BuildSettingsJson() {
     json << L"  \"local_horizon_bars\": " << NumberTextOrDefault(g_local_horizon_max, L"3") << L",\n";
     json << L"  \"level_zone_atr_mult\": 0.25,\n";
     json << L"  \"level_swing_bars\": 3,\n";
+    json << L"  \"level_cluster_atr_mult\": 0.35,\n";
+    json << L"  \"level_max_role_flips\": 1,\n";
     json << L"  \"min_observations\": 20,\n";
     json << L"  \"min_in_sample_trades\": 30,\n";
     json << L"  \"min_oos_trades\": 0,\n";
@@ -1527,8 +1529,11 @@ constexpr int kBasketCloseId = 5005;
 
 std::wstring CandidateTypeText(const ResultRow& row) {
     std::wstring mode = ToLower(FieldValue(row, L"analysis_mode"));
+    if (mode == L"level_structure") {
+        return L"Уровни v2";
+    }
     if (mode == L"level_rebound") {
-        return L"Уровневый";
+        return L"Устаревший уровень";
     }
     if (mode == L"local_nbar" || mode == L"streak_reversal") {
         return L"Барный";
@@ -2780,7 +2785,7 @@ void CreateControls(HWND hwnd) {
     SendMessageW(g_analysis_mode, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(L"Временные окна"));
     SendMessageW(g_analysis_mode, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(L"Локальные N-bar"));
     SendMessageW(g_analysis_mode, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(L"Серии свечей"));
-    SendMessageW(g_analysis_mode, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(L"Уровневый"));
+    SendMessageW(g_analysis_mode, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(L"Уровни: структура и ретест"));
     SendMessageW(g_analysis_mode, CB_SETCURSEL, 0, 0);
 
     g_timeframe = CreateWindowExW(0, WC_COMBOBOXW, L"", WS_CHILD | WS_VISIBLE | WS_TABSTOP | CBS_DROPDOWNLIST, 0, 0, 100, 260, hwnd, reinterpret_cast<HMENU>(IDC_TIMEFRAME), g_instance, nullptr);

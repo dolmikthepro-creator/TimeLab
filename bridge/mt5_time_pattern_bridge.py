@@ -10,6 +10,7 @@ import os
 import sqlite3
 import sys
 import traceback
+from array import array
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
@@ -42,7 +43,7 @@ TF_MINUTES = {
 
 GLOBAL_TIMEFRAMES = ["TICK", "M1", "M2", "M5", "M15", "M30", "H1", "H4", "D1"]
 SUPPRESS_PROGRESS = False
-STRATEGY_SCHEMA_VERSION = 5
+STRATEGY_SCHEMA_VERSION = 7
 
 LIQUID_START_MINUTE = 2 * 60
 LIQUID_END_MINUTE = 23 * 60
@@ -262,6 +263,8 @@ def read_settings(path: Path) -> dict:
     settings.setdefault("backtest_min_test_profit_factor", 1.10)
     settings.setdefault("backtest_max_pretest_jaccard", 0.80)
     settings.setdefault("backtest_max_pretest_containment", 0.95)
+    settings.setdefault("analysis_lookback_days", 0)
+    settings.setdefault("backtest_exit_mode", "fixed_tp")
     if "split_in_sample_pct" in settings or "split_out_sample_pct" in settings:
         in_pct = max(0.0, float(settings.get("split_in_sample_pct", 60.0)))
         out_pct = max(0.0, float(settings.get("split_out_sample_pct", 40.0)))
@@ -298,6 +301,8 @@ def read_settings(path: Path) -> dict:
     settings["level_zone_atr_mult"] = max(0.05, min(2.0, float(settings.get("level_zone_atr_mult", 0.25))))
     settings["level_swing_bars"] = max(2, min(12, int(float(settings.get("level_swing_bars", 3)))))
     settings["level_max_age_bars"] = max(100, min(10000, int(float(settings.get("level_max_age_bars", 2000)))))
+    settings["level_cluster_atr_mult"] = max(0.05, min(2.0, float(settings.get("level_cluster_atr_mult", 0.35))))
+    settings["level_max_role_flips"] = max(0, min(4, int(float(settings.get("level_max_role_flips", 1)))))
     settings.setdefault("row_limit", 600)
     requested_timeframes = settings.get("timeframes")
     if settings.get("global_timeframes"):
@@ -329,6 +334,10 @@ def read_settings(path: Path) -> dict:
     settings["backtest_min_test_profit_factor"] = max(1.0, float(settings.get("backtest_min_test_profit_factor", 1.10)))
     settings["backtest_max_pretest_jaccard"] = min(1.0, max(0.0, float(settings.get("backtest_max_pretest_jaccard", 0.80))))
     settings["backtest_max_pretest_containment"] = min(1.0, max(0.0, float(settings.get("backtest_max_pretest_containment", 0.95))))
+    settings["analysis_lookback_days"] = max(0, int(float(settings.get("analysis_lookback_days", 0) or 0)))
+    settings["backtest_exit_mode"] = str(settings.get("backtest_exit_mode", "fixed_tp")).strip().lower()
+    if settings["backtest_exit_mode"] not in ("fixed_tp", "atr_trailing"):
+        settings["backtest_exit_mode"] = "fixed_tp"
     settings["time_shift_hours"] = 0.0
     settings["history_from"] = ""
     settings["history_to"] = ""
@@ -899,18 +908,24 @@ def candidate_day_split(candidate: dict, bars: list[dict], settings: dict) -> tu
 
 
 def sample_metrics(raw_returns: list[float], direction: str, notional: float, commission: float) -> dict:
-    pnls = [trade_pnl_usd(value, direction, notional, commission)[1] for value in raw_returns]
-    if not pnls:
+    if not raw_returns:
         return {"count": 0, "rate": 0.0, "ev": 0.0, "total": 0.0, "pf": 0.0, "drawdown": 0.0, "ci_low": 0.0, "ci_high": 0.0}
-    wins = sum(value > 0.0 for value in pnls)
-    losses = -sum(value for value in pnls if value < 0.0)
-    gross_profit = sum(value for value in pnls if value > 0.0)
+    direction_multiplier = 1.0 if direction == "LONG" else -1.0
+    wins = 0
+    losses = gross_profit = total = 0.0
     cumulative = peak = drawdown = 0.0
-    for value in pnls:
-        cumulative += value
+    for raw_return in raw_returns:
+        pnl = raw_return * direction_multiplier * notional - commission
+        total += pnl
+        if pnl > 0.0:
+            wins += 1
+            gross_profit += pnl
+        elif pnl < 0.0:
+            losses -= pnl
+        cumulative += pnl
         peak = max(peak, cumulative)
         drawdown = max(drawdown, peak - cumulative)
-    n = len(pnls)
+    n = len(raw_returns)
     probability = wins / n
     # Wilson 95% interval is stable for both small and large samples.
     z = 1.959963984540054
@@ -920,8 +935,8 @@ def sample_metrics(raw_returns: list[float], direction: str, notional: float, co
     return {
         "count": n,
         "rate": probability * 100.0,
-        "ev": sum(pnls) / n,
-        "total": sum(pnls),
+        "ev": total / n,
+        "total": total,
         "pf": gross_profit / losses if losses > 1e-12 else (999.0 if gross_profit > 0.0 else 0.0),
         "drawdown": drawdown,
         "ci_low": max(0.0, center - margin) * 100.0,
@@ -929,10 +944,20 @@ def sample_metrics(raw_returns: list[float], direction: str, notional: float, co
     }
 
 
-def reliability_fields(train_returns: list[float], validation_returns: list[float], test_returns: list[float], direction: str, notional: float, commission: float) -> dict:
-    train = sample_metrics(train_returns, direction, notional, commission)
-    validation = sample_metrics(validation_returns, direction, notional, commission)
-    test = sample_metrics(test_returns, direction, notional, commission)
+def reliability_fields(
+    train_returns: list[float],
+    validation_returns: list[float],
+    test_returns: list[float],
+    direction: str,
+    notional: float,
+    commission: float,
+    train_metrics: dict | None = None,
+    validation_metrics: dict | None = None,
+    test_metrics: dict | None = None,
+) -> dict:
+    train = train_metrics or sample_metrics(train_returns, direction, notional, commission)
+    validation = validation_metrics or sample_metrics(validation_returns, direction, notional, commission)
+    test = test_metrics or sample_metrics(test_returns, direction, notional, commission)
     positive_samples = sum(item["ev"] > 0.0 for item in (train, validation, test))
     stability = 100.0 * positive_samples / 3.0
     combined = train_returns + validation_returns + test_returns
@@ -943,7 +968,11 @@ def reliability_fields(train_returns: list[float], validation_returns: list[floa
             start = fold * len(combined) // fold_count
             end = (fold + 1) * len(combined) // fold_count
             if end > start:
-                fold_evs.append(sample_metrics(combined[start:end], direction, notional, commission)["ev"])
+                fold_total = 0.0
+                direction_multiplier = 1.0 if direction == "LONG" else -1.0
+                for index in range(start, end):
+                    fold_total += combined[index] * direction_multiplier * notional - commission
+                fold_evs.append(fold_total / (end - start))
     walk_forward_positive = 100.0 * sum(value > 0.0 for value in fold_evs) / len(fold_evs) if fold_evs else 0.0
     return {
         "validation_rate": round(validation["rate"], 2),
@@ -999,6 +1028,41 @@ def row_passes_display_gate(row: dict, settings: dict) -> bool:
 
 def filter_display_rows(rows: list[dict], settings: dict) -> list[dict]:
     return [row for row in rows if row_passes_display_gate(row, settings)]
+
+
+def result_rank_key(row: dict) -> tuple[float, float, int, float]:
+    return (
+        row_float(row, "score"),
+        row_float(row, "validation_rate"),
+        row_int(row, "validation_obs"),
+        row_float(row, "ev_validation_usd"),
+    )
+
+
+def select_balanced_result_rows(rows: list[dict], row_limit: int) -> list[dict]:
+    """Keeps Train/Validation leaders from every symbol/timeframe group."""
+    limit = max(0, int(row_limit))
+    if limit <= 0 or not rows:
+        return []
+    ordered = sorted(rows, key=result_rank_key, reverse=True)
+    if len(ordered) <= limit:
+        return ordered
+
+    groups: dict[tuple[str, str], list[dict]] = defaultdict(list)
+    for row in ordered:
+        groups[(str(row.get("symbol", "")), str(row.get("timeframe", "")))].append(row)
+
+    balanced_budget = max(1, limit // 2)
+    quota = max(1, balanced_budget // len(groups))
+    selected_ids: set[int] = set()
+    for group_rows in groups.values():
+        selected_ids.update(id(row) for row in group_rows[:quota])
+
+    for row in ordered:
+        if len(selected_ids) >= limit:
+            break
+        selected_ids.add(id(row))
+    return [row for row in ordered if id(row) in selected_ids][:limit]
 
 
 def bar_day_minute(bar: dict) -> tuple[str, int]:
@@ -1287,18 +1351,20 @@ class LocalCandidateStats:
         "candle_shape",
         "wick_profile",
         "in_count",
+        "validation_count",
         "out_count",
         "in_sum",
+        "validation_long_pnl_sum",
+        "validation_short_pnl_sum",
         "out_sum",
         "in_long_votes",
         "in_short_votes",
         "in_long_wins",
+        "validation_long_wins",
         "out_long_wins",
         "in_short_wins",
+        "validation_short_wins",
         "out_short_wins",
-        "in_returns",
-        "validation_returns",
-        "out_returns",
     )
 
     def __init__(self, label: str, horizon: int, variant: dict):
@@ -1310,18 +1376,20 @@ class LocalCandidateStats:
         self.candle_shape = variant["candle_shape"]
         self.wick_profile = variant["wick_profile"]
         self.in_count = 0
+        self.validation_count = 0
         self.out_count = 0
         self.in_sum = 0.0
+        self.validation_long_pnl_sum = 0.0
+        self.validation_short_pnl_sum = 0.0
         self.out_sum = 0.0
         self.in_long_votes = 0
         self.in_short_votes = 0
         self.in_long_wins = 0
+        self.validation_long_wins = 0
         self.out_long_wins = 0
         self.in_short_wins = 0
+        self.validation_short_wins = 0
         self.out_short_wins = 0
-        self.in_returns = []
-        self.validation_returns = []
-        self.out_returns = []
 
 
 class StreakReversalStats:
@@ -1354,9 +1422,9 @@ class StreakReversalStats:
         self.out_sum = 0.0
         self.in_wins = 0
         self.out_wins = 0
-        self.in_returns = []
-        self.validation_returns = []
-        self.out_returns = []
+        self.in_returns = array("d")
+        self.validation_returns = array("d")
+        self.out_returns = array("d")
 
 
 def local_thresholds(bars: list[dict], n_bars: int) -> tuple[float, float, float]:
@@ -1552,8 +1620,8 @@ def aggregate_bars_to_timeframe(bars: list[dict], timeframe: str) -> list[dict]:
     return [merged[key] for key in sorted(merged)]
 
 
-def level_feature_suffix(zone_mult: float) -> str:
-    return f"zone_{zone_mult:.2f}".replace(".", "p")
+def level_feature_suffix(zone_mult: float, cluster_mult: float) -> str:
+    return f"zone_{zone_mult:.2f}_cluster_{cluster_mult:.2f}".replace(".", "p")
 
 
 def level_strength_bucket(touches: int) -> tuple[str, str]:
@@ -1566,14 +1634,12 @@ def level_strength_bucket(touches: int) -> tuple[str, str]:
 
 def level_confirmation_label(key: str) -> str:
     return {
-        "touch": "касание зоны",
-        "wick": "отбой хвостом",
+        "touch": "чистое касание без подтверждения",
+        "wick": "отбой длинным хвостом",
         "falsebreak": "ложный пробой + возврат",
-        "closeback": "закрытие обратно за зону",
-        "reaction": "любой отбой/возврат",
+        "closeback": "закрытие за дальней границей зоны",
         "breakdown": "пробой поддержки вниз",
         "breakout": "пробой сопротивления вверх",
-        "continuation": "любой пробой уровня",
     }.get(key, key)
 
 
@@ -1586,28 +1652,37 @@ def level_strength_label(key: str) -> str:
     }.get(key, key)
 
 
-def parse_level_pattern_key(pattern_key: str) -> tuple[str, str, str, str] | None:
+def level_role_label(key: str) -> str:
+    return {
+        "original": "исходная роль",
+        "flipped": "ретест после смены роли",
+    }.get(key, key)
+
+
+def parse_level_pattern_key(pattern_key: str) -> tuple[str, str, str, str, str] | None:
     parts = str(pattern_key).split(":")
-    if len(parts) != 5 or parts[0] != "level":
+    if len(parts) != 6 or parts[0] != "level2":
         return None
-    level_tf, side, confirmation, strength_key = parts[1], parts[2], parts[3], parts[4]
+    level_tf, side, confirmation, strength_key, role_key = parts[1], parts[2], parts[3], parts[4], parts[5]
     if level_tf not in TF_MINUTES or side not in ("support", "resistance"):
         return None
-    if confirmation not in ("touch", "wick", "falsebreak", "closeback", "reaction", "breakdown", "breakout", "continuation"):
+    if confirmation not in ("touch", "wick", "falsebreak", "closeback", "breakdown", "breakout"):
         return None
     if strength_key not in ("s1", "s2", "s3p", "all"):
         return None
-    return level_tf, side, confirmation, strength_key
+    if role_key not in ("original", "flipped"):
+        return None
+    return level_tf, side, confirmation, strength_key, role_key
 
 
-def build_swing_levels(level_bars: list[dict], level_timeframe: str, settings: dict) -> list[dict]:
+def build_confirmed_level_pivots(level_bars: list[dict], level_timeframe: str, settings: dict) -> list[dict]:
     swing = int(settings.get("level_swing_bars", 3))
     zone_mult = float(settings.get("level_zone_atr_mult", 0.25))
     tf_minutes = TF_MINUTES.get(level_timeframe, 60)
     atr_values = fixed_atr_price_values(level_bars, 24)
-    levels: list[dict] = []
+    pivots: list[dict] = []
     if len(level_bars) < swing * 2 + 3:
-        return levels
+        return pivots
 
     for i in range(swing, len(level_bars) - swing - 1):
         left = level_bars[i - swing : i]
@@ -1625,28 +1700,84 @@ def build_swing_levels(level_bars: list[dict], level_timeframe: str, settings: d
             available_time = int(level_bars[confirm_idx]["time"]) + tf_minutes * 60 * 1000
 
         if all(high > float(item["high"]) for item in left) and all(high >= float(item["high"]) for item in right):
-            levels.append(
+            pivots.append(
                 {
                     "side": "resistance",
                     "price": high,
-                    "low": high - half_width,
-                    "high": high + half_width,
+                    "half_width": half_width,
+                    "atr": float(atr_value or fallback_width),
+                    "pivot_time": int(bar["time"]),
                     "available_time": available_time,
-                    "touch_count": 0,
                 }
             )
         if all(low < float(item["low"]) for item in left) and all(low <= float(item["low"]) for item in right):
-            levels.append(
+            pivots.append(
                 {
                     "side": "support",
                     "price": low,
-                    "low": low - half_width,
-                    "high": low + half_width,
+                    "half_width": half_width,
+                    "atr": float(atr_value or fallback_width),
+                    "pivot_time": int(bar["time"]),
                     "available_time": available_time,
-                    "touch_count": 0,
                 }
             )
-    return levels
+    return pivots
+
+
+def merge_level_pivot(zones: list[dict], pivot: dict, cluster_mult: float, next_zone_id: int) -> int:
+    side = str(pivot["side"])
+    price = float(pivot["price"])
+    half_width = float(pivot["half_width"])
+    atr_value = max(float(pivot.get("atr", half_width)), 1e-12)
+    candidates: list[tuple[float, dict]] = []
+    for zone in zones:
+        if not zone.get("active", True) or zone["side"] != side:
+            continue
+        merge_distance = max(
+            float(zone["half_width"]) + half_width,
+            atr_value * cluster_mult,
+        )
+        distance = abs(float(zone["price"]) - price)
+        if distance <= merge_distance:
+            candidates.append((distance / max(merge_distance, 1e-12), zone))
+
+    if not candidates:
+        zones.append(
+            {
+                "zone_id": next_zone_id,
+                "side": side,
+                "price": price,
+                "half_width": half_width,
+                "low": price - half_width,
+                "high": price + half_width,
+                "pivot_count": 1,
+                "reaction_count": 0,
+                "touch_count": 0,
+                "engaged": False,
+                "role_key": "original",
+                "role_flips": 0,
+                "active": True,
+                "next_active_time": int(pivot["available_time"]),
+                "last_evidence_time": int(pivot["available_time"]),
+            }
+        )
+        return next_zone_id + 1
+
+    _, zone = min(candidates, key=lambda item: item[0])
+    old_count = int(zone["pivot_count"])
+    new_count = old_count + 1
+    old_low = float(zone["low"])
+    old_high = float(zone["high"])
+    new_price = (float(zone["price"]) * old_count + price) / new_count
+    union_low = min(old_low, price - half_width)
+    union_high = max(old_high, price + half_width)
+    zone["price"] = new_price
+    zone["half_width"] = max(new_price - union_low, union_high - new_price)
+    zone["low"] = new_price - float(zone["half_width"])
+    zone["high"] = new_price + float(zone["half_width"])
+    zone["pivot_count"] = new_count
+    zone["last_evidence_time"] = int(pivot["available_time"])
+    return next_zone_id
 
 
 def level_touch_distance(bar: dict, level: dict) -> float | None:
@@ -1658,7 +1789,7 @@ def level_touch_distance(bar: dict, level: dict) -> float | None:
     return None
 
 
-def level_confirmation_matches(bar: dict, level: dict) -> list[tuple[str, str, str]]:
+def classify_level_confirmation(bar: dict, level: dict) -> tuple[str, str, str] | None:
     open_price = float(bar["open"])
     high = float(bar["high"])
     low = float(bar["low"])
@@ -1671,44 +1802,96 @@ def level_confirmation_matches(bar: dict, level: dict) -> list[tuple[str, str, s
     zone_high = float(level["high"])
 
     if low > zone_high or high < zone_low:
-        return []
+        return None
 
     rebound_direction = "LONG" if level["side"] == "support" else "SHORT"
-    matches = [("touch", "касание зоны", rebound_direction)]
     if level["side"] == "support":
-        if lower_wick >= body * 1.5 and close > open_price:
-            matches.append(("wick", "отбой нижним хвостом", "LONG"))
+        if close < zone_low:
+            return "breakdown", level_confirmation_label("breakdown"), "SHORT"
         if low < zone_low and close >= zone_low:
-            matches.append(("falsebreak", "ложный пробой + возврат", "LONG"))
+            return "falsebreak", level_confirmation_label("falsebreak"), "LONG"
         if low <= zone_high and close > zone_high:
-            matches.append(("closeback", "закрытие выше зоны", "LONG"))
-        if low <= zone_low and close < zone_low:
-            matches.append(("breakdown", "пробой поддержки вниз", "SHORT"))
+            return "closeback", level_confirmation_label("closeback"), "LONG"
+        if lower_wick >= body * 1.5 and close > open_price:
+            return "wick", "отбой нижним хвостом", "LONG"
     else:
-        if upper_wick >= body * 1.5 and close < open_price:
-            matches.append(("wick", "отбой верхним хвостом", "SHORT"))
+        if close > zone_high:
+            return "breakout", level_confirmation_label("breakout"), "LONG"
         if high > zone_high and close <= zone_high:
-            matches.append(("falsebreak", "ложный пробой + возврат", "SHORT"))
+            return "falsebreak", level_confirmation_label("falsebreak"), "SHORT"
         if high >= zone_low and close < zone_low:
-            matches.append(("closeback", "закрытие ниже зоны", "SHORT"))
-        if high >= zone_high and close > zone_high:
-            matches.append(("breakout", "пробой сопротивления вверх", "LONG"))
-    return matches
+            return "closeback", level_confirmation_label("closeback"), "SHORT"
+        if upper_wick >= body * 1.5 and close < open_price:
+            return "wick", "отбой верхним хвостом", "SHORT"
+    return "touch", level_confirmation_label("touch"), rebound_direction
 
 
 def select_touched_level(levels: list[dict], side: str, bar: dict, signal_time: int) -> dict | None:
     candidates = []
     for level in levels:
-        if level["side"] != side or int(level["available_time"]) > signal_time:
+        if (
+            not level.get("active", True)
+            or level["side"] != side
+            or int(level.get("next_active_time", 0)) > signal_time
+        ):
             continue
         distance = level_touch_distance(bar, level)
         if distance is None:
             continue
-        candidates.append((-int(level.get("touch_count", 0)), distance, level))
+        decisive_break = (
+            (side == "support" and float(bar["close"]) < float(level["low"]))
+            or (side == "resistance" and float(bar["close"]) > float(level["high"]))
+        )
+        if level.get("engaged", False) and not decisive_break:
+            continue
+        evidence = int(level.get("pivot_count", 1)) + int(level.get("reaction_count", 0))
+        candidates.append((-evidence, distance, level))
     if not candidates:
         return None
     candidates.sort(key=lambda item: (item[0], item[1]))
     return candidates[0][2]
+
+
+def rearm_level_zones(levels: list[dict], bar: dict) -> None:
+    high = float(bar["high"])
+    low = float(bar["low"])
+    for level in levels:
+        if not level.get("active", True) or not level.get("engaged", False):
+            continue
+        rearm_distance = float(level.get("half_width", 0.0)) * 0.25
+        if level["side"] == "support" and low > float(level["high"]) + rearm_distance:
+            level["engaged"] = False
+        elif level["side"] == "resistance" and high < float(level["low"]) - rearm_distance:
+            level["engaged"] = False
+
+
+def apply_level_break_transition(
+    level: dict,
+    confirmation_key: str,
+    signal_time: int,
+    next_time: int,
+    max_role_flips: int,
+) -> None:
+    if confirmation_key not in ("breakdown", "breakout"):
+        level["touch_count"] = int(level.get("touch_count", 0)) + 1
+        level["engaged"] = True
+        if confirmation_key in ("wick", "falsebreak", "closeback"):
+            level["reaction_count"] = int(level.get("reaction_count", 0)) + 1
+        return
+
+    level["active"] = False
+    if int(level.get("role_flips", 0)) >= max_role_flips:
+        return
+
+    level["side"] = "resistance" if level["side"] == "support" else "support"
+    level["role_key"] = "flipped"
+    level["role_flips"] = int(level.get("role_flips", 0)) + 1
+    level["touch_count"] = 0
+    level["reaction_count"] = 0
+    level["engaged"] = False
+    level["next_active_time"] = max(signal_time + 1, next_time)
+    level["last_evidence_time"] = signal_time
+    level["active"] = True
 
 
 def level_trade_events(
@@ -1724,8 +1907,8 @@ def level_trade_events(
 
     level_tf = level_timeframe_for(timeframe, settings)
     level_bars = aggregate_bars_to_timeframe(entry_bars, level_tf)
-    levels = build_swing_levels(level_bars, level_tf, settings)
-    if not levels:
+    pivots = build_confirmed_level_pivots(level_bars, level_tf, settings)
+    if not pivots:
         return [], level_tf, 0
 
     tf_minutes = TF_MINUTES.get(timeframe, 60)
@@ -1736,50 +1919,58 @@ def level_trade_events(
     horizon_values = [max(1, int(value)) for value in horizon_values]
     max_horizon = max(horizon_values) if horizon_values else 1
     zone_mult = float(settings.get("level_zone_atr_mult", 0.25))
-    feature_suffix = level_feature_suffix(zone_mult)
+    cluster_mult = float(settings.get("level_cluster_atr_mult", 0.35))
+    feature_suffix = level_feature_suffix(zone_mult, cluster_mult)
     level_tf_minutes = TF_MINUTES.get(level_tf, 60)
     max_age_ms = int(settings.get("level_max_age_bars", 2000)) * level_tf_minutes * 60 * 1000
-    levels_by_side = {
-        "support": sorted((level for level in levels if level["side"] == "support"), key=lambda item: int(item["available_time"])),
-        "resistance": sorted((level for level in levels if level["side"] == "resistance"), key=lambda item: int(item["available_time"])),
-    }
-    active_by_side: dict[str, list[dict]] = {"support": [], "resistance": []}
-    next_level_index = {"support": 0, "resistance": 0}
+    max_role_flips = int(settings.get("level_max_role_flips", 1))
+    pivots.sort(key=lambda item: int(item["available_time"]))
+    zones: list[dict] = []
+    pivot_index = 0
+    next_zone_id = 1
 
     events: list[dict] = []
     last_signal_idx = len(entry_bars) - 2 if latest_signal_only else len(entry_bars) - max_horizon - 1
     if last_signal_idx < 0:
-        return [], level_tf, len(levels)
+        return [], level_tf, 0
 
     for signal_idx in range(0, last_signal_idx + 1):
         signal_bar = entry_bars[signal_idx]
         signal_time = int(signal_bar["time"])
-        for active_side in ("support", "resistance"):
-            side_levels = levels_by_side[active_side]
-            cursor = next_level_index[active_side]
-            while cursor < len(side_levels) and int(side_levels[cursor]["available_time"]) <= signal_time:
-                active_by_side[active_side].append(side_levels[cursor])
-                cursor += 1
-            next_level_index[active_side] = cursor
-            if active_by_side[active_side]:
-                oldest_allowed = signal_time - max_age_ms
-                active_by_side[active_side] = [
-                    level for level in active_by_side[active_side] if int(level["available_time"]) >= oldest_allowed
-                ]
+        rearm_level_zones(zones, signal_bar)
+        oldest_allowed = signal_time - max_age_ms
+        for zone in zones:
+            if zone.get("active", True) and int(zone.get("last_evidence_time", 0)) < oldest_allowed:
+                zone["active"] = False
+        while pivot_index < len(pivots) and int(pivots[pivot_index]["available_time"]) <= signal_time:
+            next_zone_id = merge_level_pivot(zones, pivots[pivot_index], cluster_mult, next_zone_id)
+            pivot_index += 1
 
-        for side, side_label in (
-            ("support", "поддержка"),
-            ("resistance", "сопротивление"),
-        ):
-            level = select_touched_level(active_by_side[side], side, signal_bar, signal_time)
+        selected_levels = [
+            (side, side_label, select_touched_level(zones, side, signal_bar, signal_time))
+            for side, side_label in (
+                ("support", "поддержка"),
+                ("resistance", "сопротивление"),
+            )
+        ]
+
+        for side, side_label, level in selected_levels:
             if level is None:
                 continue
-            confirmations = level_confirmation_matches(signal_bar, level)
-            strength_count = 1 + int(level.get("touch_count", 0))
-            strength_key, strength_label = level_strength_bucket(strength_count)
-            level["touch_count"] = int(level.get("touch_count", 0)) + 1
-            if not confirmations:
+            confirmation = classify_level_confirmation(signal_bar, level)
+            if confirmation is None:
                 continue
+            confirmation_key, confirmation_label, direction = confirmation
+            strength_count = int(level.get("pivot_count", 1)) + int(level.get("reaction_count", 0))
+            strength_key, strength_label = level_strength_bucket(strength_count)
+            role_key = str(level.get("role_key", "original"))
+            role_label = level_role_label(role_key)
+            next_time = (
+                int(entry_bars[signal_idx + 1]["time"])
+                if signal_idx + 1 < len(entry_bars)
+                else signal_time + tf_minutes * 60 * 1000
+            )
+            apply_level_break_transition(level, confirmation_key, signal_time, next_time, max_role_flips)
 
             entry_idx = signal_idx + 1
             if entry_idx >= len(entry_bars) or float(entry_bars[entry_idx]["open"]) <= 0.0:
@@ -1800,56 +1991,31 @@ def level_trade_events(
                     future_return = 0.0
                 else:
                     future_return = (float(entry_bars[exit_idx]["close"]) - float(entry_bars[entry_idx]["open"])) / float(entry_bars[entry_idx]["open"])
-                variant_specs: list[tuple[str, str, str, str, str]] = []
-                seen_variants: set[tuple[str, str]] = set()
-                for confirmation_key, confirmation_label, direction in confirmations:
-                    for variant_confirmation, variant_confirmation_label, variant_strength, variant_strength_label in (
-                        (confirmation_key, confirmation_label, strength_key, strength_label),
-                        (confirmation_key, confirmation_label, "all", level_strength_label("all")),
-                    ):
-                        marker = (variant_confirmation, variant_strength)
-                        if marker not in seen_variants:
-                            seen_variants.add(marker)
-                            variant_specs.append((variant_confirmation, variant_confirmation_label, variant_strength, variant_strength_label, direction))
-                    if confirmation_key in ("wick", "falsebreak", "closeback"):
-                        for variant_strength, variant_strength_label in (
-                            (strength_key, strength_label),
-                            ("all", level_strength_label("all")),
-                        ):
-                            marker = ("reaction", variant_strength)
-                            if marker not in seen_variants:
-                                seen_variants.add(marker)
-                                variant_specs.append(("reaction", level_confirmation_label("reaction"), variant_strength, variant_strength_label, direction))
-                    elif confirmation_key in ("breakdown", "breakout"):
-                        for variant_strength, variant_strength_label in (
-                            (strength_key, strength_label),
-                            ("all", level_strength_label("all")),
-                        ):
-                            marker = ("continuation", variant_strength)
-                            if marker not in seen_variants:
-                                seen_variants.add(marker)
-                                variant_specs.append(("continuation", level_confirmation_label("continuation"), variant_strength, variant_strength_label, direction))
-
-                for confirmation_key, confirmation_label, variant_strength_key, variant_strength_label, variant_direction in variant_specs:
-                    pattern_key = f"level:{level_tf}:{side}:{confirmation_key}:{variant_strength_key}"
+                for variant_strength_key, variant_strength_label in (
+                    (strength_key, strength_label),
+                    ("all", level_strength_label("all")),
+                ):
+                    pattern_key = f"level2:{level_tf}:{side}:{confirmation_key}:{variant_strength_key}:{role_key}"
                     events.append(
                         {
                             "candidate_key": (pattern_key, horizon, feature_suffix),
                             "pattern_key": pattern_key,
                             "feature_suffix": feature_suffix,
                             "horizon": horizon,
-                            "direction": variant_direction,
+                            "direction": direction,
                             "side_label": side_label,
                             "confirmation_label": confirmation_label,
                             "strength_label": variant_strength_label,
-                            "zone_label": f"{level_tf} зона {zone_mult:.2f} ATR24",
+                            "role_label": role_label,
+                            "zone_label": f"{level_tf} кластер {zone_mult:.2f} ATR24, объединение {cluster_mult:.2f} ATR24",
+                            "zone_id": int(level["zone_id"]),
                             "entry_idx": entry_idx,
                             "exit_idx": exit_idx,
                             "entry_day": entry_day,
                             "future_return": future_return,
                         }
                     )
-    return events, level_tf, len(levels)
+    return events, level_tf, next_zone_id - 1
 
 
 def analyze_symbol(
@@ -2130,7 +2296,6 @@ def analyze_local_symbol(
                             candidates[candidate_key] = candidate
 
                         if period_code == 1:
-                            candidate.in_returns.append(future_return)
                             candidate.in_count += 1
                             candidate.in_sum += future_return
                             if future_return > 0.0:
@@ -2142,9 +2307,14 @@ def analyze_local_symbol(
                             if short_win:
                                 candidate.in_short_wins += 1
                         elif period_code == 2:
-                            candidate.validation_returns.append(future_return)
+                            candidate.validation_count += 1
+                            candidate.validation_long_pnl_sum += future_return * notional - commission_per_trade
+                            candidate.validation_short_pnl_sum += -future_return * notional - commission_per_trade
+                            if long_win:
+                                candidate.validation_long_wins += 1
+                            if short_win:
+                                candidate.validation_short_wins += 1
                         else:
-                            candidate.out_returns.append(future_return)
                             candidate.out_count += 1
                             candidate.out_sum += future_return
                             if long_win:
@@ -2156,15 +2326,17 @@ def analyze_local_symbol(
 
     rows = []
     for candidate_key, candidate in candidates.items():
-        total_obs = len(candidate.in_returns) + len(candidate.validation_returns) + len(candidate.out_returns)
-        if total_obs < min_observations or len(candidate.in_returns) < min_in_trades or not candidate.validation_returns or not candidate.out_returns:
+        total_obs = candidate.in_count + candidate.validation_count + candidate.out_count
+        if total_obs < min_observations or candidate.in_count < min_in_trades or candidate.validation_count <= 0 or candidate.out_count <= 0:
             continue
 
         direction = "LONG" if candidate.in_long_votes >= candidate.in_short_votes else "SHORT"
 
         if direction == "LONG":
             in_wins = candidate.in_long_wins
+            validation_wins = candidate.validation_long_wins
             out_wins = candidate.out_long_wins
+            validation_total_pnl = candidate.validation_long_pnl_sum
             avg_move_in = candidate.in_sum * 100.0 / candidate.in_count
             avg_move_out = candidate.out_sum * 100.0 / candidate.out_count
             avg_pnl_in = candidate.in_sum * notional / candidate.in_count - commission_per_trade
@@ -2172,21 +2344,33 @@ def analyze_local_symbol(
             total_pnl_out = candidate.out_sum * notional - candidate.out_count * commission_per_trade
         else:
             in_wins = candidate.in_short_wins
+            validation_wins = candidate.validation_short_wins
             out_wins = candidate.out_short_wins
+            validation_total_pnl = candidate.validation_short_pnl_sum
             avg_move_in = -candidate.in_sum * 100.0 / candidate.in_count
             avg_move_out = -candidate.out_sum * 100.0 / candidate.out_count
             avg_pnl_in = -candidate.in_sum * notional / candidate.in_count - commission_per_trade
             avg_pnl_out = -candidate.out_sum * notional / candidate.out_count - commission_per_trade
             total_pnl_out = -candidate.out_sum * notional - candidate.out_count * commission_per_trade
 
-        in_rate = in_wins * 100.0 / candidate.in_count
-        out_rate = out_wins * 100.0 / candidate.out_count
-        all_rate = sample_metrics(candidate.in_returns + candidate.validation_returns + candidate.out_returns, direction, notional, commission_per_trade)["rate"]
+        validation_ev = validation_total_pnl / candidate.validation_count
+        if not row_passes_display_gate(
+            {
+                "ev_in_usd": round(avg_pnl_in, 2),
+                "ev_validation_usd": round(validation_ev, 2),
+                "in_obs": candidate.in_count,
+                "validation_obs": candidate.validation_count,
+            },
+            settings,
+        ):
+            continue
 
-        validation_stats = sample_metrics(candidate.validation_returns, direction, notional, commission_per_trade)
-        reliability = reliability_fields(candidate.in_returns, candidate.validation_returns, candidate.out_returns, direction, notional, commission_per_trade)
-        stability = min(in_rate, validation_stats["rate"]) - 50.0
-        score = stability * math.sqrt(max(1, validation_stats["count"])) + validation_stats["ev"]
+        in_rate = in_wins * 100.0 / candidate.in_count
+        validation_rate = validation_wins * 100.0 / candidate.validation_count
+        out_rate = out_wins * 100.0 / candidate.out_count
+        all_rate = (in_wins + validation_wins + out_wins) * 100.0 / total_obs
+        stability = min(in_rate, validation_rate) - 50.0
+        score = stability * math.sqrt(max(1, candidate.validation_count)) + validation_ev
         try:
             candidate_n_bars = int(str(candidate_key[0]).rsplit("_", 1)[1])
         except (ValueError, IndexError):
@@ -2208,9 +2392,9 @@ def analyze_local_symbol(
                 "all_rate": round(all_rate, 2),
                 "in_obs": candidate.in_count,
                 "out_obs": candidate.out_count,
-                "validation_rate": round(validation_stats["rate"], 2),
-                "ev_validation_usd": round(validation_stats["ev"], 2),
-                "validation_obs": validation_stats["count"],
+                "validation_rate": round(validation_rate, 2),
+                "ev_validation_usd": round(validation_ev, 2),
+                "validation_obs": candidate.validation_count,
                 "avg_move_in_pct": round(avg_move_in, 5),
                 "avg_move_out_pct": round(avg_move_out, 5),
                 "ev_in_usd": round(avg_pnl_in, 2),
@@ -2236,17 +2420,19 @@ def analyze_local_symbol(
                 "backtest_tp_atr": "",
                 "backtest_ev_usd": "",
             }
-        row.update(reliability)
         rows.append(row)
 
     rows = filter_display_rows(rows, settings)
-    rows.sort(key=lambda r: (r["score"], r.get("validation_rate", 0), r.get("validation_obs", 0), r.get("ev_validation_usd", 0)), reverse=True)
-    rows = rows[: int(settings["row_limit"])]
+    rows = select_balanced_result_rows(rows, int(settings["row_limit"]))
 
     selected_keys = {row["_candidate_key"] for row in rows}
     if selected_keys:
         direction_by_key = {row["_candidate_key"]: row["direction"] for row in rows}
         curves_by_key: dict[tuple[str, int, str], list[dict]] = {key: [] for key in selected_keys}
+        returns_by_key = {
+            key: (array("d"), array("d"), array("d"))
+            for key in selected_keys
+        }
         cumulative_by_key = {key: 0.0 for key in selected_keys}
         for n_bars in range(min_bars, max_bars + 1):
             matched_entries = pattern_entries_by_n.get(n_bars, [])
@@ -2274,6 +2460,7 @@ def analyze_local_symbol(
                             candidate_key = (key, horizon, variant["suffix"])
                             if candidate_key not in selected_keys:
                                 continue
+                            returns_by_key[candidate_key][period_code - 1].append(future_return)
                             direction = direction_by_key[candidate_key]
                             directional_return, pnl = trade_pnl_usd(future_return, direction, notional, commission_per_trade)
                             cumulative_by_key[candidate_key] += pnl
@@ -2288,7 +2475,28 @@ def analyze_local_symbol(
                             )
 
         for row in rows:
-            row["_curve_points"] = curves_by_key.get(row["_candidate_key"], [])
+            candidate_key = row["_candidate_key"]
+            row["_curve_points"] = curves_by_key.get(candidate_key, [])
+            train_returns, validation_returns, test_returns = returns_by_key[candidate_key]
+            row["all_rate"] = round(
+                sample_metrics(
+                    train_returns + validation_returns + test_returns,
+                    row["direction"],
+                    notional,
+                    commission_per_trade,
+                )["rate"],
+                2,
+            )
+            row.update(
+                reliability_fields(
+                    train_returns,
+                    validation_returns,
+                    test_returns,
+                    row["direction"],
+                    notional,
+                    commission_per_trade,
+                )
+            )
 
     first_dt = datetime.fromtimestamp(bars[0]["time"] / 1000, tz=timezone.utc).strftime("%Y-%m-%d")
     last_dt = datetime.fromtimestamp(bars[-1]["time"] / 1000, tz=timezone.utc).strftime("%Y-%m-%d")
@@ -2603,6 +2811,7 @@ def analyze_level_symbol(
                 "side_label": event["side_label"],
                 "confirmation_label": event["confirmation_label"],
                 "strength_label": event["strength_label"],
+                "role_label": event["role_label"],
                 "zone_label": event["zone_label"],
                 "horizon": int(event["horizon"]),
                 "in_count": 0,
@@ -2672,7 +2881,7 @@ def analyze_level_symbol(
                 "symbol": symbol,
                 "source": source_label,
                 "timeframe": timeframe,
-                "window": f"{level_tf} {item['side_label']}: {item['confirmation_label']}, {item['strength_label']} -> +{horizon} бар.",
+                "window": f"{level_tf} {item['side_label']}: {item['confirmation_label']}, {item['strength_label']}, {item['role_label']} -> +{horizon} бар.",
                 "direction": direction,
                 "atr24_regime": item["zone_label"],
                 "adx_regime": item["strength_label"],
@@ -2697,7 +2906,7 @@ def analyze_level_symbol(
                 "score": round(score, 4),
                 "_candidate_key": key,
                 "_curve_points": [],
-                "analysis_mode": "level_rebound",
+                "analysis_mode": "level_structure",
                 "pattern_key": pattern_key,
                 "feature_suffix": feature_suffix,
                 "horizon_bars": horizon,
@@ -2738,7 +2947,7 @@ def analyze_level_symbol(
     first_dt = datetime.fromtimestamp(bars[0]["time"] / 1000, tz=timezone.utc).strftime("%Y-%m-%d")
     last_dt = datetime.fromtimestamp(bars[-1]["time"] / 1000, tz=timezone.utc).strftime("%Y-%m-%d")
     summary = (
-        f"{symbol}: уровневый анализ, вход {timeframe}, уровни {level_tf}, уровней {level_count}, "
+        f"{symbol}: структурный уровневый анализ v2, вход {timeframe}, уровни {level_tf}, кластеров {level_count}, "
         f"сигналов {len(events)}, Train {days[0]}..{days[split_idx - 1]}, Validation {days[split_idx]}..{days[validation_idx - 1]}, Test {days[validation_idx]}..{days[-1]}, "
         f"период свечей {first_dt}..{last_dt}."
     )
@@ -2845,7 +3054,7 @@ def analysis_function_for(mode: str):
         return analyze_local_symbol
     if mode == "streak_reversal":
         return analyze_streak_reversal_symbol
-    if mode == "level_rebound":
+    if mode == "level_structure":
         return analyze_level_symbol
     return analyze_symbol
 
@@ -3208,8 +3417,10 @@ def candidate_trades(candidate: dict, bars: list[dict], settings: dict) -> list[
         return local_candidate_trades(candidate, bars, settings)
     if mode == "streak_reversal":
         return streak_reversal_candidate_trades(candidate, bars, settings)
-    if mode == "level_rebound":
+    if mode == "level_structure":
         return level_candidate_trades(candidate, bars, settings)
+    if mode == "level_rebound":
+        return []
     if mode == "time_windows":
         return time_window_candidate_trades(candidate, bars, settings)
     return []
@@ -3376,6 +3587,58 @@ def simulate_sl_tp_trade_outcome(
     return pnl, ambiguous, raw_return, actual_exit_idx
 
 
+def simulate_atr_trailing_trade_outcome(
+    bars: list[dict],
+    entry_idx: int,
+    exit_idx: int,
+    direction: str,
+    sl_mult: float,
+    trailing_mult: float,
+    atr_price: float,
+    notional: float,
+    commission_per_trade: float,
+) -> tuple[float | None, bool, float | None, int]:
+    entry = float(bars[entry_idx]["open"])
+    if entry <= 0.0 or atr_price <= 0.0 or trailing_mult <= 0.0:
+        return None, False, None, exit_idx
+
+    trailing_distance = atr_price * trailing_mult
+    stop_price = entry - atr_price * sl_mult if direction == "LONG" else entry + atr_price * sl_mult
+    exit_price = float(bars[exit_idx]["close"])
+    actual_exit_idx = exit_idx
+
+    for current_idx in range(entry_idx, exit_idx + 1):
+        bar = bars[current_idx]
+        bar_open = float(bar["open"])
+        high = float(bar["high"])
+        low = float(bar["low"])
+        if direction == "LONG":
+            if bar_open <= stop_price:
+                exit_price = bar_open
+                actual_exit_idx = current_idx
+                break
+            if low <= stop_price:
+                exit_price = stop_price
+                actual_exit_idx = current_idx
+                break
+            # The completed bar can move only the next bar's stop.
+            stop_price = max(stop_price, high - trailing_distance)
+        else:
+            if bar_open >= stop_price:
+                exit_price = bar_open
+                actual_exit_idx = current_idx
+                break
+            if high >= stop_price:
+                exit_price = stop_price
+                actual_exit_idx = current_idx
+                break
+            stop_price = min(stop_price, low + trailing_distance)
+
+    raw_return = (exit_price - entry) / entry
+    _, pnl = trade_pnl_usd(raw_return, direction, notional, commission_per_trade)
+    return pnl, False, raw_return, actual_exit_idx
+
+
 def load_bars_for_candidate(candidate: dict, settings: dict, data_dir: Path) -> list[dict]:
     symbol = str(candidate.get("symbol", "")).upper()
     timeframe = str(candidate.get("timeframe") or settings.get("timeframe", "H1")).upper()
@@ -3391,8 +3654,10 @@ def load_bars_for_candidate(candidate: dict, settings: dict, data_dir: Path) -> 
 
 
 BACKTEST_RESULT_FIELDS = (
+    "backtest_exit_mode",
     "backtest_sl_atr",
     "backtest_tp_atr",
+    "backtest_trailing_atr",
     "backtest_ev_usd",
     "backtest_win_rate",
     "backtest_trades",
@@ -3452,6 +3717,7 @@ def candidate_backtest_signature(candidate: dict, settings: dict, bars: list[dic
         "slippage": settings.get("backtest_slippage_bps", 0.2),
         "max_pretest_jaccard": settings.get("backtest_max_pretest_jaccard", 0.80),
         "max_pretest_containment": settings.get("backtest_max_pretest_containment", 0.95),
+        "exit_mode": settings.get("backtest_exit_mode", "fixed_tp"),
     }
     encoded = json.dumps(payload, sort_keys=True, ensure_ascii=True).encode("utf-8")
     return hashlib.sha256(encoded).hexdigest()
@@ -3461,6 +3727,7 @@ def candidate_is_autotrade_eligible(candidate: dict) -> bool:
     return (
         str(candidate.get("backtest_status", "")) == "valid"
         and str(candidate.get("backtest_strength", "")) == "confirmed"
+        and str(candidate.get("backtest_exit_mode", "fixed_tp")) == "fixed_tp"
         and int(float(candidate.get("strategy_schema_version", 0) or 0)) == STRATEGY_SCHEMA_VERSION
         and bool(str(candidate.get("backtest_signature", "")).strip())
         and bool(str(candidate.get("backtest_sl_atr", "")).strip())
@@ -3514,6 +3781,7 @@ def simulate_candidate_period_details(
     notional: float,
     cost: float,
     include_outcomes: bool = False,
+    exit_mode: str = "fixed_tp",
 ) -> tuple[list[float], list[float], int, list[dict]]:
     pnls: list[float] = []
     r_multiples: list[float] = []
@@ -3527,9 +3795,14 @@ def simulate_candidate_period_details(
         atr_price = atr_before_entry(atr_values, entry_idx)
         if atr_price is None or atr_price <= 0.0:
             continue
-        pnl, ambiguous, raw_return, actual_exit_idx = simulate_sl_tp_trade_outcome(
-            bars, entry_idx, exit_idx, direction, sl_mult, tp_mult, atr_price, notional, cost
-        )
+        if exit_mode == "atr_trailing":
+            pnl, ambiguous, raw_return, actual_exit_idx = simulate_atr_trailing_trade_outcome(
+                bars, entry_idx, exit_idx, direction, sl_mult, tp_mult, atr_price, notional, cost
+            )
+        else:
+            pnl, ambiguous, raw_return, actual_exit_idx = simulate_sl_tp_trade_outcome(
+                bars, entry_idx, exit_idx, direction, sl_mult, tp_mult, atr_price, notional, cost
+            )
         entry_price = float(bars[entry_idx]["open"])
         risk_return = atr_price * sl_mult / entry_price if entry_price > 0.0 else 0.0
         if pnl is not None and raw_return is not None and risk_return > 0.0:
@@ -3645,6 +3918,7 @@ def period_fold_r_statistics(
     notional: float,
     cost: float,
     fold_count: int,
+    exit_mode: str = "fixed_tp",
 ) -> tuple[float, float, int]:
     fold_averages: list[float] = []
     for fold_days in split_days_into_folds(days, fold_count):
@@ -3658,6 +3932,7 @@ def period_fold_r_statistics(
             tp_mult,
             notional,
             cost,
+            exit_mode=exit_mode,
         )
         if fold_rs:
             fold_averages.append(sum(fold_rs) / len(fold_rs))
@@ -3702,12 +3977,22 @@ def optimize_robust_sl_tp(
     grid: list[float],
     notional: float,
     cost: float,
+    exit_mode: str = "fixed_tp",
 ) -> dict | None:
     grid_results: dict[tuple[float, float], dict] = {}
     for sl_mult in grid:
         for tp_mult in grid:
             pnls, r_multiples, ambiguous_count, _ = simulate_candidate_period_details(
-                trades, bars, atr_values, days, direction, sl_mult, tp_mult, notional, cost
+                trades,
+                bars,
+                atr_values,
+                days,
+                direction,
+                sl_mult,
+                tp_mult,
+                notional,
+                cost,
+                exit_mode=exit_mode,
             )
             if not pnls or not r_multiples:
                 continue
@@ -3723,6 +4008,7 @@ def optimize_robust_sl_tp(
                 "trades": len(pnls),
                 "avg_r": avg_r,
                 "ambiguous": ambiguous_count,
+                "exit_mode": exit_mode,
             }
     return select_robust_grid_result(grid_results, grid)
 
@@ -3739,13 +4025,14 @@ def anchored_walk_forward_statistics(
     cost: float,
     min_plateau_positive_pct: float,
     fold_count: int = 3,
+    exit_mode: str = "fixed_tp",
 ) -> tuple[float, float, float, int]:
     training_days = set(train_days)
     fold_results: list[float] = []
     selected_parameters: list[tuple[float, float]] = []
     for fold_days in split_days_into_folds(validation_days, fold_count):
         best = optimize_robust_sl_tp(
-            trades, bars, atr_values, training_days, direction, grid, notional, cost
+            trades, bars, atr_values, training_days, direction, grid, notional, cost, exit_mode
         )
         if (
             best is None
@@ -3765,6 +4052,7 @@ def anchored_walk_forward_statistics(
             best["tp"],
             notional,
             cost,
+            exit_mode=exit_mode,
         )
         fold_results.append(sum(fold_rs) / len(fold_rs) if fold_rs else 0.0)
         selected_parameters.append((float(best["sl"]), float(best["tp"])))
@@ -3921,6 +4209,8 @@ def backtest_basket(settings_path: Path, basket_path: Path, output_path: Path) -
     slippage_bps = max(0.0, float(settings.get("backtest_slippage_bps", 0.2)))
     stressed_cost = commission_per_trade + notional * (spread_bps + slippage_bps) * 0.0001
     grid = [0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0]
+    exit_mode = str(settings.get("backtest_exit_mode", "fixed_tp"))
+    exit_label = "SL + ATR trailing" if exit_mode == "atr_trailing" else "SL/TP"
     rows = []
     portfolio_events: list[dict] = []
 
@@ -3982,7 +4272,7 @@ def backtest_basket(settings_path: Path, basket_path: Path, output_path: Path) -
 
         progress(
             12 + 83 * prepared_index / max(1, len(prepared)),
-            f"Бэктест SL/TP {prepared_index + 1}/{len(prepared)}: {symbol}",
+            f"Бэктест {exit_label} {prepared_index + 1}/{len(prepared)}: {symbol}",
         )
         tf_minutes = TF_MINUTES.get(timeframe, 60)
         atr_values = compute_atr_price_values(bars, tf_minutes) if bars else []
@@ -3994,7 +4284,7 @@ def backtest_basket(settings_path: Path, basket_path: Path, output_path: Path) -
             continue
 
         best = optimize_robust_sl_tp(
-            trades, bars, atr_values, train_days, direction, grid, notional, stressed_cost
+            trades, bars, atr_values, train_days, direction, grid, notional, stressed_cost, exit_mode
         )
 
         if best is not None and best["ev"] > 0.0:
@@ -4005,7 +4295,16 @@ def backtest_basket(settings_path: Path, basket_path: Path, output_path: Path) -
                 candidate["backtest_status"] = "parameter_unstable"
                 continue
             validation_pnls, validation_rs, _, _ = simulate_candidate_period_details(
-                trades, bars, atr_values, validation_days, direction, best["sl"], best["tp"], notional, stressed_cost
+                trades,
+                bars,
+                atr_values,
+                validation_days,
+                direction,
+                best["sl"],
+                best["tp"],
+                notional,
+                stressed_cost,
+                exit_mode=exit_mode,
             )
             validation_ev, validation_win_rate, _ = pnl_summary(validation_pnls)
             validation_avg_r, _, _ = risk_statistics(validation_rs)
@@ -4020,6 +4319,7 @@ def backtest_basket(settings_path: Path, basket_path: Path, output_path: Path) -
                 notional,
                 stressed_cost,
                 3,
+                exit_mode,
             )
             (
                 walk_forward_positive_pct,
@@ -4038,6 +4338,7 @@ def backtest_basket(settings_path: Path, basket_path: Path, output_path: Path) -
                 stressed_cost,
                 float(settings["backtest_min_plateau_positive_pct"]),
                 3,
+                exit_mode,
             )
             if (
                 not validation_pnls
@@ -4060,6 +4361,7 @@ def backtest_basket(settings_path: Path, basket_path: Path, output_path: Path) -
                 notional,
                 stressed_cost,
                 include_outcomes=True,
+                exit_mode=exit_mode,
             )
             test_ev, test_win_rate, _ = pnl_summary(test_pnls)
             test_avg_r, test_profit_factor, test_max_drawdown_r = risk_statistics(test_rs)
@@ -4084,6 +4386,7 @@ def backtest_basket(settings_path: Path, basket_path: Path, output_path: Path) -
                 notional,
                 stressed_cost,
                 4,
+                exit_mode,
             )
             _, stress_rs, _, _ = simulate_candidate_period_details(
                 trades,
@@ -4095,6 +4398,7 @@ def backtest_basket(settings_path: Path, basket_path: Path, output_path: Path) -
                 best["tp"],
                 notional,
                 stressed_cost * 2.0,
+                exit_mode=exit_mode,
             )
             test_stress_avg_r, _, _ = risk_statistics(stress_rs)
             if not test_pnls or test_ev <= 0.0 or test_avg_r <= 0.0:
@@ -4104,8 +4408,14 @@ def backtest_basket(settings_path: Path, basket_path: Path, output_path: Path) -
                 candidate["backtest_test_trades"] = len(test_pnls)
                 candidate["backtest_ambiguous_trades"] = test_ambiguous
                 continue
+            candidate["backtest_exit_mode"] = exit_mode
             candidate["backtest_sl_atr"] = round(best["sl"], 4)
-            candidate["backtest_tp_atr"] = round(best["tp"], 4)
+            if exit_mode == "atr_trailing":
+                candidate["backtest_tp_atr"] = ""
+                candidate["backtest_trailing_atr"] = round(best["tp"], 4)
+            else:
+                candidate["backtest_tp_atr"] = round(best["tp"], 4)
+                candidate["backtest_trailing_atr"] = ""
             candidate["backtest_ev_usd"] = round(best["ev"], 2)
             candidate["backtest_win_rate"] = round(best["win_rate"], 2)
             candidate["backtest_trades"] = int(best["trades"])
@@ -4152,9 +4462,11 @@ def backtest_basket(settings_path: Path, basket_path: Path, output_path: Path) -
                     "timeframe": timeframe,
                     "window": candidate.get("window", ""),
                     "direction": direction,
+                    "exit_mode": exit_mode,
                     "trades": best["trades"],
                     "sl_atr": best["sl"],
-                    "tp_atr": best["tp"],
+                    "tp_atr": best["tp"] if exit_mode == "fixed_tp" else "",
+                    "trailing_atr": best["tp"] if exit_mode == "atr_trailing" else "",
                     "ev_usd": round(best["ev"], 2),
                     "win_rate": round(best["win_rate"], 2),
                     "total_pnl_usd": round(best["total_pnl"], 2),
@@ -4223,7 +4535,7 @@ def backtest_basket(settings_path: Path, basket_path: Path, output_path: Path) -
 
     with output_path.open("w", encoding="utf-8-sig", newline="") as f:
         fieldnames = [
-            "symbol", "timeframe", "window", "direction", "trades", "sl_atr", "tp_atr",
+            "symbol", "timeframe", "window", "direction", "exit_mode", "trades", "sl_atr", "tp_atr", "trailing_atr",
             "ev_usd", "win_rate", "total_pnl_usd", "validation_trades", "validation_ev_usd",
             "validation_win_rate", "validation_avg_r", "validation_positive_folds_pct",
             "validation_worst_fold_r", "validation_folds", "walk_forward_positive_pct",
@@ -4465,7 +4777,7 @@ def autotrade_status_rows(settings: dict, candidates: list[dict], all_symbols) -
 
 def candidate_type(candidate: dict) -> str:
     mode = str(candidate.get("analysis_mode", "")).lower()
-    if mode == "level_rebound":
+    if mode in ("level_structure", "level_rebound"):
         return "level"
     return "bar" if mode in ("local_nbar", "streak_reversal") else "time"
 
@@ -4807,8 +5119,11 @@ def autotrade_basket(settings_path: Path, basket_path: Path, status_path: Path |
                 has_signal, entry_idx = latest_local_signal(candidate, bars, settings)
             elif mode == "streak_reversal":
                 has_signal, entry_idx = latest_streak_reversal_signal(candidate, bars, settings)
-            elif mode == "level_rebound":
+            elif mode == "level_structure":
                 has_signal, entry_idx = latest_level_signal(candidate, bars, settings)
+            elif mode == "level_rebound":
+                log(f"Автотрейд: устаревший уровневый кандидат пропущен: {candidate.get('window', '')}.")
+                continue
             else:
                 has_signal, entry_idx = latest_time_window_signal(candidate, bars, settings)
             if not has_signal or entry_idx is None:
@@ -4947,6 +5262,10 @@ def run_analysis(settings_path: Path, results_path: Path, summary_path: Path) ->
     analysis_mode = str(settings.get("analysis_mode", "time_windows")).lower()
     start_dt = parse_date_bound(settings.get("history_from"), is_end=False)
     end_dt = parse_date_bound(settings.get("history_to"), is_end=True)
+    lookback_days = int(settings.get("analysis_lookback_days", 0))
+    if lookback_days > 0:
+        end_dt = datetime.now(tz=timezone.utc)
+        start_dt = end_dt - timedelta(days=lookback_days)
 
     invalid_timeframes = [tf for tf in timeframes if tf not in TF_MINUTES]
     if invalid_timeframes:
@@ -4964,7 +5283,12 @@ def run_analysis(settings_path: Path, results_path: Path, summary_path: Path) ->
 
     progress(1, "Старт анализа")
     log(f"Старт анализа: {len(symbols)} символов, таймфреймы {', '.join(timeframes)}, режим {analysis_mode}, процессы анализа {planned_workers}.")
-    if start_dt or end_dt:
+    if lookback_days > 0:
+        log(
+            f"Период исследования ограничен последними {lookback_days} днями: "
+            f"{start_dt.strftime('%Y-%m-%d')}..{end_dt.strftime('%Y-%m-%d')}."
+        )
+    elif start_dt or end_dt:
         start_text = start_dt.strftime("%Y-%m-%d") if start_dt else "начало истории"
         end_text = (end_dt - timedelta(days=1)).strftime("%Y-%m-%d") if end_dt else "сегодня"
         log(f"Период истории: {start_text}..{end_text}.")
@@ -5019,8 +5343,7 @@ def run_analysis(settings_path: Path, results_path: Path, summary_path: Path) ->
             f"или общим числом сделок меньше {min_trades}."
         )
 
-    rows.sort(key=lambda r: (r["score"], r.get("validation_rate", 0), r.get("validation_obs", 0), r.get("ev_validation_usd", 0)), reverse=True)
-    rows = rows[: int(settings["row_limit"])]
+    rows = select_balanced_result_rows(rows, int(settings["row_limit"]))
 
     progress(96, "Запись графиков и CSV")
     write_curve_files(results_path, rows)

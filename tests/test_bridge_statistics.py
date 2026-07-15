@@ -31,6 +31,23 @@ class StatisticsTests(unittest.TestCase):
         row["ev_validation_usd"] = -0.01
         self.assertFalse(bridge.row_passes_display_gate(row, settings))
 
+    def test_result_limit_keeps_each_symbol_timeframe_group(self):
+        rows = []
+        for symbol, timeframe, base_score in (("XAUUSD", "H1", 100), ("GBPUSD", "M15", 10)):
+            for offset in range(4):
+                rows.append({
+                    "symbol": symbol,
+                    "timeframe": timeframe,
+                    "score": base_score - offset,
+                    "validation_rate": 60,
+                    "validation_obs": 100,
+                    "ev_validation_usd": 1,
+                })
+        selected = bridge.select_balanced_result_rows(rows, 4)
+        self.assertEqual(len(selected), 4)
+        self.assertTrue(any(row["symbol"] == "XAUUSD" for row in selected))
+        self.assertTrue(any(row["symbol"] == "GBPUSD" for row in selected))
+
     def test_same_bar_sl_and_tp_is_marked_ambiguous_and_uses_stop(self):
         bars = [{"open": 100.0, "high": 103.0, "low": 97.0, "close": 101.0}]
         pnl, ambiguous = bridge.simulate_sl_tp_trade(
@@ -49,6 +66,19 @@ class StatisticsTests(unittest.TestCase):
         )
         self.assertFalse(ambiguous)
         self.assertAlmostEqual(pnl, -50.0)
+
+    def test_atr_trailing_uses_completed_bar_only(self):
+        bars = [
+            {"open": 100.0, "high": 110.0, "low": 99.0, "close": 109.0},
+            {"open": 107.0, "high": 108.0, "low": 106.0, "close": 107.0},
+        ]
+        pnl, ambiguous, raw_return, exit_idx = bridge.simulate_atr_trailing_trade_outcome(
+            bars, 0, 1, "LONG", 5.0, 2.0, 1.0, 1000.0, 0.0
+        )
+        self.assertFalse(ambiguous)
+        self.assertEqual(exit_idx, 1)
+        self.assertAlmostEqual(raw_return, 0.07)
+        self.assertAlmostEqual(pnl, 70.0)
 
     def test_atr_for_entry_uses_only_previous_closed_bar(self):
         values = [1.0, 2.0, 999.0]
@@ -293,6 +323,120 @@ class StatisticsTests(unittest.TestCase):
         self.assertFalse(bridge.candidate_is_autotrade_eligible(candidate))
         candidate["backtest_strength"] = "confirmed"
         self.assertTrue(bridge.candidate_is_autotrade_eligible(candidate))
+        candidate["backtest_exit_mode"] = "atr_trailing"
+        self.assertFalse(bridge.candidate_is_autotrade_eligible(candidate))
+
+    def test_level_pivot_is_available_only_after_right_bars_close(self):
+        bars = [
+            {"time": i * 60000, "open": 8.0, "high": high, "low": low, "close": 8.0}
+            for i, (high, low) in enumerate(((10, 8), (9, 7), (8, 5), (9, 6), (10, 7), (11, 8), (12, 9)))
+        ]
+        pivots = bridge.build_confirmed_level_pivots(
+            bars, "M1", {"level_swing_bars": 2, "level_zone_atr_mult": 0.25}
+        )
+        support = next(pivot for pivot in pivots if pivot["side"] == "support" and pivot["price"] == 5.0)
+        self.assertEqual(support["available_time"], bars[5]["time"])
+
+    def test_level_pivots_are_clustered_by_side(self):
+        zones = []
+        next_id = bridge.merge_level_pivot(
+            zones,
+            {"side": "support", "price": 100.0, "half_width": 0.2, "atr": 1.0, "available_time": 1000},
+            0.35,
+            1,
+        )
+        next_id = bridge.merge_level_pivot(
+            zones,
+            {"side": "support", "price": 100.1, "half_width": 0.2, "atr": 1.0, "available_time": 2000},
+            0.35,
+            next_id,
+        )
+        next_id = bridge.merge_level_pivot(
+            zones,
+            {"side": "resistance", "price": 100.1, "half_width": 0.2, "atr": 1.0, "available_time": 3000},
+            0.35,
+            next_id,
+        )
+        self.assertEqual(len(zones), 2)
+        self.assertEqual(zones[0]["pivot_count"], 2)
+        self.assertEqual(next_id, 3)
+
+    def test_level_signal_classification_is_mutually_exclusive(self):
+        support = {"side": "support", "low": 99.0, "high": 101.0, "price": 100.0}
+        breakdown = bridge.classify_level_confirmation(
+            {"open": 100.0, "high": 101.0, "low": 98.0, "close": 98.5}, support
+        )
+        false_break = bridge.classify_level_confirmation(
+            {"open": 100.0, "high": 101.0, "low": 98.0, "close": 100.0}, support
+        )
+        self.assertEqual(breakdown[0], "breakdown")
+        self.assertEqual(false_break[0], "falsebreak")
+
+    def test_broken_level_flips_role_once_then_deactivates(self):
+        level = {
+            "side": "support", "active": True, "role_key": "original", "role_flips": 0,
+            "touch_count": 2, "reaction_count": 1, "last_evidence_time": 0,
+        }
+        bridge.apply_level_break_transition(level, "breakdown", 1000, 2000, 1)
+        self.assertTrue(level["active"])
+        self.assertEqual(level["side"], "resistance")
+        self.assertEqual(level["role_key"], "flipped")
+        self.assertEqual(level["next_active_time"], 2000)
+        bridge.apply_level_break_transition(level, "breakout", 3000, 4000, 1)
+        self.assertFalse(level["active"])
+
+    def test_level_touch_requires_price_to_leave_before_repeat_signal(self):
+        level = {
+            "side": "support", "active": True, "next_active_time": 0,
+            "price": 100.0, "low": 99.0, "high": 101.0, "half_width": 1.0,
+            "pivot_count": 1, "reaction_count": 0, "engaged": False,
+        }
+        touch = {"open": 101.0, "high": 101.5, "low": 100.0, "close": 100.5}
+        self.assertIs(bridge.select_touched_level([level], "support", touch, 1000), level)
+        bridge.apply_level_break_transition(level, "touch", 1000, 2000, 1)
+        self.assertIsNone(bridge.select_touched_level([level], "support", touch, 2000))
+        bridge.rearm_level_zones([level], {"open": 103.0, "high": 104.0, "low": 103.0, "close": 103.5})
+        self.assertIs(bridge.select_touched_level([level], "support", touch, 3000), level)
+
+    def test_legacy_level_candidates_are_disabled(self):
+        self.assertIsNone(bridge.parse_level_pattern_key("level:H1:support:touch:all"))
+        self.assertEqual(
+            bridge.parse_level_pattern_key("level2:H1:support:touch:all:original"),
+            ("H1", "support", "touch", "all", "original"),
+        )
+        self.assertEqual(bridge.candidate_trades({"analysis_mode": "level_rebound"}, [], {}), [])
+
+    def test_latest_level_signal_uses_same_v2_pattern_as_analysis(self):
+        start_ms = int(datetime(2026, 1, 1, 2, tzinfo=timezone.utc).timestamp() * 1000)
+        bars = [
+            {
+                "time": start_ms + index * 3600000,
+                "open": 100.0, "high": 101.0, "low": 99.0, "close": 100.0,
+            }
+            for index in range(60)
+        ]
+        bars[8]["low"] = 98.0
+        bars[9]["low"] = 97.0
+        bars[10]["low"] = 95.0
+        bars[11]["low"] = 97.0
+        bars[12]["low"] = 98.0
+        bars[58].update({"open": 100.0, "high": 101.0, "low": 95.0, "close": 100.0})
+        settings = {
+            "level_timeframe": "H1", "level_swing_bars": 2,
+            "level_zone_atr_mult": 0.25, "level_cluster_atr_mult": 0.35,
+            "level_max_age_bars": 2000, "level_max_role_flips": 1,
+            "local_horizon_bars": 1,
+        }
+        events, _, _ = bridge.level_trade_events(
+            bars, "H1", settings, horizon_values=[1], latest_signal_only=True
+        )
+        event = next(item for item in events if item["entry_idx"] == 59)
+        candidate = {
+            "analysis_mode": "level_structure", "timeframe": "H1",
+            "pattern_key": event["pattern_key"], "feature_suffix": event["feature_suffix"],
+            "horizon_bars": 1,
+        }
+        self.assertEqual(bridge.latest_level_signal(candidate, bars, settings), (True, 59))
 
 
 if __name__ == "__main__":
