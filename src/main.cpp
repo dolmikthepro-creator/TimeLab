@@ -47,7 +47,7 @@ constexpr UINT WM_ANALYSIS_PROGRESS = WM_APP + 2;
 constexpr UINT WM_TOOL_DONE = WM_APP + 3;
 constexpr UINT WM_AUTOTRADE_DONE = WM_APP + 4;
 constexpr UINT WM_LAYOUT_FILTERS = WM_APP + 5;
-constexpr size_t kResultColumnCount = 32;
+constexpr size_t kResultColumnCount = 36;
 constexpr int kGraphToggleSectorsId = 2001;
 constexpr int kGraphSectorLabelId = 2002;
 constexpr int kGraphSectorEditId = 2003;
@@ -92,6 +92,13 @@ enum ControlId {
 
 const wchar_t* kDefaultSymbols =
     L"EURUSD, GBPUSD, USDJPY, USDCHF, USDCAD, AUDUSD, NZDUSD, XAUUSD, BTCUSD";
+
+const wchar_t* kAvailableSymbols =
+    L"EURUSD, GBPUSD, USDJPY, USDCHF, USDCAD, AUDUSD, NZDUSD, "
+    L"EURGBP, EURJPY, EURCHF, EURCAD, EURAUD, EURNZD, "
+    L"GBPJPY, GBPCHF, GBPCAD, GBPAUD, GBPNZD, "
+    L"CHFJPY, CADJPY, AUDJPY, NZDJPY, AUDCAD, AUDCHF, AUDNZD, NZDCAD, NZDCHF, CADCHF, "
+    L"XAUUSD, XAGUSD, BTCUSD, ETHUSD";
 
 const wchar_t* kDefaultTickPath =
     L"C:\\Users\\User\\source\\repos\\PairsAnalysisApplication\\MainApplication\\bin\\Release\\net8.0-windows\\tick_store_v2";
@@ -485,6 +492,8 @@ std::wstring BuildSettingsJson() {
         analysis_mode = L"streak_reversal";
     } else if (mode_text.find(L"Уровни") != std::wstring::npos) {
         analysis_mode = L"level_structure";
+    } else if (mode_text.find(L"Межрыноч") != std::wstring::npos) {
+        analysis_mode = L"cross_asset_lead_lag";
     }
     json << L"  \"analysis_mode\": \"" << JsonEscape(analysis_mode) << L"\",\n";
     json << L"  \"timeframe\": \"" << JsonEscape(timeframe) << L"\",\n";
@@ -528,6 +537,11 @@ std::wstring BuildSettingsJson() {
     json << L"  \"level_swing_bars\": 3,\n";
     json << L"  \"level_cluster_atr_mult\": 0.35,\n";
     json << L"  \"level_max_role_flips\": 1,\n";
+    json << L"  \"cross_leader_lookback_min_bars\": 1,\n";
+    json << L"  \"cross_leader_lookback_max_bars\": 3,\n";
+    json << L"  \"cross_delay_min_bars\": 0,\n";
+    json << L"  \"cross_delay_max_bars\": 2,\n";
+    json << L"  \"cross_thresholds_atr\": [0.5, 1.0, 1.5],\n";
     json << L"  \"min_observations\": 20,\n";
     json << L"  \"min_in_sample_trades\": 30,\n";
     json << L"  \"min_oos_trades\": 0,\n";
@@ -704,6 +718,7 @@ const std::vector<std::wstring>& ResultHeaders() {
     static const std::vector<std::wstring> headers = {
         L"symbol", L"source", L"timeframe", L"window", L"direction",
         L"atr24_regime", L"adx_regime", L"di_bias", L"candle_shape", L"wick_profile",
+        L"leader_symbol", L"leader_lookback_bars", L"leader_threshold_atr", L"lead_lag_delay_bars",
         L"in_rate", L"out_rate", L"ev_in_usd", L"ev_oos_usd", L"validation_rate", L"ev_validation_usd", L"all_rate",
         L"in_obs", L"out_obs", L"validation_obs", L"avg_move_in_pct", L"avg_move_out_pct",
         L"avg_pnl_in_usd", L"avg_pnl_out_usd", L"total_pnl_out_usd", L"score", L"profit_factor_oos",
@@ -733,7 +748,7 @@ const std::vector<std::wstring>& ResultHeaders() {
 const std::vector<std::wstring>& ResultColumnTitles() {
     static const std::vector<std::wstring> titles = {
         L"Символ", L"Источник", L"ТФ", L"Окно", L"Направление", L"ATR24", L"ADX",
-        L"DI", L"Тело", L"Хвост", L"Train %", L"Test %", L"EV Train $", L"EV Test $",
+        L"DI", L"Тело", L"Хвост", L"Лидер", L"Импульс, бар", L"Порог ATR", L"Задержка, бар", L"Train %", L"Test %", L"EV Train $", L"EV Test $",
         L"Validation %", L"EV Validation $", L"Всего %", L"Сделки Train", L"Сделки Test", L"Сделки Validation",
         L"Движ. Train %", L"Движ. Test %", L"PnL Train $", L"PnL Test $", L"Total Test $", L"Оценка",
         L"PF Test", L"Просадка Test $", L"CI Test от %", L"CI Test до %", L"Стабильность %", L"Walk-forward + %"};
@@ -988,7 +1003,8 @@ std::wstring FieldValue(const ResultRow& row, const std::wstring& name) {
 std::wstring RowSignature(const ResultRow& row) {
     std::vector<std::wstring> keys = {
         L"symbol", L"timeframe", L"window", L"direction", L"analysis_mode",
-        L"pattern_key", L"feature_suffix", L"horizon_bars", L"start_minute", L"duration_minutes"};
+        L"pattern_key", L"feature_suffix", L"horizon_bars", L"start_minute", L"duration_minutes",
+        L"leader_symbol", L"leader_lookback_bars", L"leader_threshold_atr", L"lead_lag_delay_bars"};
     std::wostringstream out;
     for (const auto& key : keys) {
         out << FieldValue(row, key) << L"|";
@@ -1259,7 +1275,7 @@ LRESULT CALLBACK SymbolPickerProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lpa
 
             std::vector<std::wstring> selected = ParseSymbols(GetWindowTextString(g_symbols));
             std::set<std::wstring> selected_set(selected.begin(), selected.end());
-            std::vector<std::wstring> all = ParseSymbols(kDefaultSymbols);
+            std::vector<std::wstring> all = ParseSymbols(kAvailableSymbols);
             for (const auto& symbol : selected) {
                 if (std::find(all.begin(), all.end(), symbol) == all.end()) {
                     all.push_back(symbol);
@@ -1537,6 +1553,9 @@ std::wstring CandidateTypeText(const ResultRow& row) {
     }
     if (mode == L"local_nbar" || mode == L"streak_reversal") {
         return L"Барный";
+    }
+    if (mode == L"cross_asset_lead_lag") {
+        return L"Межрыночный";
     }
     return L"Временной";
 }
@@ -2758,11 +2777,11 @@ HWND CreateButton(HWND parent, int id, const wchar_t* text) {
 void InitResultsColumns() {
     const wchar_t* titles[] = {
         L"Символ", L"Источник", L"ТФ", L"Окно", L"Направление", L"ATR24", L"ADX",
-        L"DI", L"Тело", L"Хвост", L"Train %", L"Test %", L"EV Train $", L"EV Test $",
+        L"DI", L"Тело", L"Хвост", L"Лидер", L"Импульс, бар", L"Порог ATR", L"Задержка, бар", L"Train %", L"Test %", L"EV Train $", L"EV Test $",
         L"Validation %", L"EV Validation $", L"Всего %", L"Сделки Train", L"Сделки Test", L"Сделки Validation",
         L"Движ. Train %", L"Движ. Test %", L"PnL Train $", L"PnL Test $", L"Total Test $", L"Оценка",
         L"PF Test", L"Просадка Test $", L"CI Test от %", L"CI Test до %", L"Стабильность %", L"Walk-forward + %"};
-    int widths[] = {76, 88, 44, 190, 102, 98, 104, 104, 112, 142, 72, 70, 88, 84, 92, 104, 68, 100, 94, 118, 102, 102, 88, 84, 96, 74, 76, 108, 92, 92, 104, 116};
+    int widths[] = {76, 88, 44, 250, 102, 112, 104, 132, 112, 142, 82, 104, 86, 104, 72, 70, 88, 84, 92, 104, 68, 100, 94, 118, 102, 102, 88, 84, 96, 74, 76, 108, 92, 92, 104, 116};
 
     for (int i = 0; i < static_cast<int>(std::size(titles)); ++i) {
         LVCOLUMNW col{};
@@ -2786,6 +2805,7 @@ void CreateControls(HWND hwnd) {
     SendMessageW(g_analysis_mode, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(L"Локальные N-bar"));
     SendMessageW(g_analysis_mode, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(L"Серии свечей"));
     SendMessageW(g_analysis_mode, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(L"Уровни: структура и ретест"));
+    SendMessageW(g_analysis_mode, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(L"Межрыночное наследование"));
     SendMessageW(g_analysis_mode, CB_SETCURSEL, 0, 0);
 
     g_timeframe = CreateWindowExW(0, WC_COMBOBOXW, L"", WS_CHILD | WS_VISIBLE | WS_TABSTOP | CBS_DROPDOWNLIST, 0, 0, 100, 260, hwnd, reinterpret_cast<HMENU>(IDC_TIMEFRAME), g_instance, nullptr);

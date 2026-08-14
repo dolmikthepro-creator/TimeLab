@@ -12,7 +12,7 @@ import sys
 import traceback
 from array import array
 from collections import defaultdict
-from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -43,7 +43,7 @@ TF_MINUTES = {
 
 GLOBAL_TIMEFRAMES = ["TICK", "M1", "M2", "M5", "M15", "M30", "H1", "H4", "D1"]
 SUPPRESS_PROGRESS = False
-STRATEGY_SCHEMA_VERSION = 7
+STRATEGY_SCHEMA_VERSION = 8
 
 LIQUID_START_MINUTE = 2 * 60
 LIQUID_END_MINUTE = 23 * 60
@@ -63,6 +63,10 @@ RESULT_COLUMNS = [
     "di_bias",
     "candle_shape",
     "wick_profile",
+    "leader_symbol",
+    "leader_lookback_bars",
+    "leader_threshold_atr",
+    "lead_lag_delay_bars",
     "in_rate",
     "out_rate",
     "ev_in_usd",
@@ -265,6 +269,11 @@ def read_settings(path: Path) -> dict:
     settings.setdefault("backtest_max_pretest_containment", 0.95)
     settings.setdefault("analysis_lookback_days", 0)
     settings.setdefault("backtest_exit_mode", "fixed_tp")
+    settings.setdefault("cross_leader_lookback_min_bars", 1)
+    settings.setdefault("cross_leader_lookback_max_bars", 3)
+    settings.setdefault("cross_delay_min_bars", 0)
+    settings.setdefault("cross_delay_max_bars", 2)
+    settings.setdefault("cross_thresholds_atr", [0.5, 1.0, 1.5])
     if "split_in_sample_pct" in settings or "split_out_sample_pct" in settings:
         in_pct = max(0.0, float(settings.get("split_in_sample_pct", 60.0)))
         out_pct = max(0.0, float(settings.get("split_out_sample_pct", 40.0)))
@@ -338,6 +347,23 @@ def read_settings(path: Path) -> dict:
     settings["backtest_exit_mode"] = str(settings.get("backtest_exit_mode", "fixed_tp")).strip().lower()
     if settings["backtest_exit_mode"] not in ("fixed_tp", "atr_trailing"):
         settings["backtest_exit_mode"] = "fixed_tp"
+    settings["cross_leader_lookback_min_bars"] = max(1, min(10, int(float(settings.get("cross_leader_lookback_min_bars", 1)))))
+    settings["cross_leader_lookback_max_bars"] = max(
+        settings["cross_leader_lookback_min_bars"],
+        min(10, int(float(settings.get("cross_leader_lookback_max_bars", 3)))),
+    )
+    settings["cross_delay_min_bars"] = max(0, min(20, int(float(settings.get("cross_delay_min_bars", 0)))))
+    settings["cross_delay_max_bars"] = max(
+        settings["cross_delay_min_bars"],
+        min(20, int(float(settings.get("cross_delay_max_bars", 2)))),
+    )
+    thresholds = settings.get("cross_thresholds_atr", [0.5, 1.0, 1.5])
+    if not isinstance(thresholds, list):
+        thresholds = [thresholds]
+    settings["cross_thresholds_atr"] = sorted({
+        round(max(0.05, min(10.0, float(value))), 4)
+        for value in thresholds
+    }) or [0.5, 1.0, 1.5]
     settings["time_shift_hours"] = 0.0
     settings["history_from"] = ""
     settings["history_to"] = ""
@@ -2955,6 +2981,566 @@ def analyze_level_symbol(
     return rows, summary
 
 
+def cross_asset_candidate_trades(
+    candidate: dict,
+    target_bars: list[dict],
+    leader_bars: list[dict],
+    settings: dict,
+    leader_atr_values: list[float | None] | np.ndarray | None = None,
+    target_arrays: dict[str, np.ndarray] | None = None,
+    leader_arrays: dict[str, np.ndarray] | None = None,
+) -> list[tuple[int, int]]:
+    timeframe = str(candidate.get("timeframe") or settings.get("timeframe", "M5")).upper()
+    tf_minutes = TF_MINUTES.get(timeframe, 5)
+    step_ms = tf_minutes * 60 * 1000
+    lookback = max(1, int(float(candidate.get("leader_lookback_bars") or 1)))
+    delay = max(0, int(float(candidate.get("lead_lag_delay_bars") or 0)))
+    horizon = max(1, int(float(candidate.get("horizon_bars") or 1)))
+    threshold = max(0.0, float(candidate.get("leader_threshold_atr") or 0.5))
+    direction = str(candidate.get("direction", "LONG")).upper()
+
+    if target_arrays is None or leader_arrays is None:
+        target_bars = normalize_bars(sorted(target_bars, key=lambda item: item["time"]))
+        leader_bars = normalize_bars(sorted(leader_bars, key=lambda item: item["time"]))
+        target_arrays = {
+            "time": np.asarray([int(bar["time"]) for bar in target_bars], dtype=np.int64),
+        }
+        leader_arrays = {
+            "time": np.asarray([int(bar["time"]) for bar in leader_bars], dtype=np.int64),
+            "open": np.asarray([float(bar["open"]) for bar in leader_bars], dtype=np.float64),
+            "close": np.asarray([float(bar["close"]) for bar in leader_bars], dtype=np.float64),
+        }
+    target_times = target_arrays["time"]
+    leader_times = leader_arrays["time"]
+    leader_open = leader_arrays["open"]
+    leader_close = leader_arrays["close"]
+    if len(target_times) < horizon or len(leader_times) < lookback + delay + 1:
+        return []
+    atr_source = leader_atr_values if leader_atr_values is not None else fixed_atr_price_values(leader_bars, 24)
+    leader_atr = np.asarray([
+        float(value) if value is not None and value > 0.0 else np.nan
+        for value in atr_source
+    ], dtype=np.float64)
+
+    end_idx = np.arange(lookback - 1, len(leader_bars), dtype=np.int64)
+    start_idx = end_idx - lookback + 1
+    end_times = leader_times[end_idx]
+    move_atr = (leader_close[end_idx] - leader_open[start_idx]) / leader_atr[end_idx]
+    valid = (end_times - leader_times[start_idx] == (lookback - 1) * step_ms) & np.isfinite(move_atr)
+    direction_mask = move_atr >= threshold if direction == "LONG" else move_atr <= -threshold
+    valid &= direction_mask
+    if tf_minutes < 1440:
+        start_minutes = (leader_times[start_idx] // 60000) % 1440
+        valid &= (start_minutes >= LIQUID_START_MINUTE) & (
+            start_minutes + lookback * tf_minutes <= LIQUID_END_MINUTE
+        )
+
+    entry_times = end_times + (delay + 1) * step_ms
+    exit_times = entry_times + (horizon - 1) * step_ms
+    entry_pos = np.searchsorted(target_times, entry_times)
+    exit_pos = np.searchsorted(target_times, exit_times)
+    entry_safe = np.minimum(entry_pos, len(target_times) - 1)
+    exit_safe = np.minimum(exit_pos, len(target_times) - 1)
+    valid &= (entry_pos < len(target_times)) & (target_times[entry_safe] == entry_times)
+    valid &= (exit_pos < len(target_times)) & (target_times[exit_safe] == exit_times)
+    valid &= exit_safe - entry_safe == horizon - 1
+    if tf_minutes < 1440:
+        entry_minutes = (entry_times // 60000) % 1440
+        valid &= (entry_minutes >= LIQUID_START_MINUTE) & (
+            entry_minutes + horizon * tf_minutes <= LIQUID_END_MINUTE
+        )
+    return [
+        (int(entry), int(exit))
+        for entry, exit in zip(entry_safe[valid], exit_safe[valid])
+    ]
+
+
+def analyze_cross_asset_pair(
+    source_name: str,
+    timeframe: str,
+    target_symbol: str,
+    leader_symbol: str,
+    target_bars: list[dict],
+    leader_bars: list[dict],
+    target_arrays: dict[str, np.ndarray],
+    leader_arrays: dict[str, np.ndarray],
+    leader_atr: np.ndarray,
+    period_by_index: np.ndarray,
+    days: list[str],
+    bounds: tuple[int, int],
+    settings: dict,
+) -> list[dict]:
+    tf_minutes = TF_MINUTES[timeframe]
+    step_ms = tf_minutes * 60 * 1000
+    target_times = target_arrays["time"]
+    target_open = target_arrays["open"]
+    target_close = target_arrays["close"]
+    leader_times = leader_arrays["time"]
+    leader_open = leader_arrays["open"]
+    leader_close = leader_arrays["close"]
+    notional = float(settings["margin_usd"]) * float(settings["leverage"])
+    cost = estimated_round_trip_cost(settings, notional)
+    min_observations = int(settings["min_observations"])
+    min_in_trades = int(settings.get("min_in_sample_trades", 30))
+    rows: list[dict] = []
+
+    lookback_values = range(
+        int(settings["cross_leader_lookback_min_bars"]),
+        int(settings["cross_leader_lookback_max_bars"]) + 1,
+    )
+    delay_values = range(int(settings["cross_delay_min_bars"]), int(settings["cross_delay_max_bars"]) + 1)
+    horizon_values = range(
+        int(settings.get("local_horizon_min_bars", 1)),
+        int(settings.get("local_horizon_max_bars", 3)) + 1,
+    )
+    thresholds = [float(value) for value in settings["cross_thresholds_atr"]]
+
+    for lookback in lookback_values:
+        if len(leader_bars) < lookback:
+            continue
+        end_idx = np.arange(lookback - 1, len(leader_bars), dtype=np.int64)
+        start_idx = end_idx - lookback + 1
+        end_times = leader_times[end_idx]
+        move_atr = (leader_close[end_idx] - leader_open[start_idx]) / leader_atr[end_idx]
+        leader_valid = (end_times - leader_times[start_idx] == (lookback - 1) * step_ms) & np.isfinite(move_atr)
+        if tf_minutes < 1440:
+            start_minutes = (leader_times[start_idx] // 60000) % 1440
+            leader_valid &= (start_minutes >= LIQUID_START_MINUTE) & (
+                start_minutes + lookback * tf_minutes <= LIQUID_END_MINUTE
+            )
+
+        for delay in delay_values:
+            entry_times = end_times + (delay + 1) * step_ms
+            entry_pos = np.searchsorted(target_times, entry_times)
+            entry_safe = np.minimum(entry_pos, len(target_times) - 1)
+            exact_entry = (entry_pos < len(target_times)) & (target_times[entry_safe] == entry_times)
+            entry_period = period_by_index[entry_safe]
+            if tf_minutes < 1440:
+                entry_minutes = (entry_times // 60000) % 1440
+                liquid_entry = entry_minutes >= LIQUID_START_MINUTE
+            else:
+                entry_minutes = np.zeros_like(entry_times)
+                liquid_entry = np.ones_like(exact_entry)
+
+            for horizon in horizon_values:
+                exit_times = entry_times + (horizon - 1) * step_ms
+                exit_pos = np.searchsorted(target_times, exit_times)
+                exit_safe = np.minimum(exit_pos, len(target_times) - 1)
+                exact_exit = (exit_pos < len(target_times)) & (target_times[exit_safe] == exit_times)
+                valid = leader_valid & exact_entry & exact_exit & (exit_safe - entry_safe == horizon - 1)
+                valid &= (entry_period > 0) & (entry_period == period_by_index[exit_safe]) & (target_open[entry_safe] > 0.0)
+                if tf_minutes < 1440:
+                    valid &= liquid_entry & (entry_minutes + horizon * tf_minutes <= LIQUID_END_MINUTE)
+                valid_indices = np.flatnonzero(valid)
+                if not len(valid_indices):
+                    continue
+
+                valid_move = move_atr[valid_indices]
+                valid_period = entry_period[valid_indices]
+                valid_returns = (
+                    target_close[exit_safe[valid_indices]] - target_open[entry_safe[valid_indices]]
+                ) / target_open[entry_safe[valid_indices]]
+
+                for direction, signed_move, side_label in (
+                    ("LONG", valid_move, "рост"),
+                    ("SHORT", -valid_move, "падение"),
+                ):
+                    direction_multiplier = 1.0 if direction == "LONG" else -1.0
+                    for threshold in thresholds:
+                        event = signed_move >= threshold
+                        if not np.any(event):
+                            continue
+                        event_returns = valid_returns[event]
+                        event_period = valid_period[event]
+                        train_returns = event_returns[event_period == 1]
+                        validation_returns = event_returns[event_period == 2]
+                        test_returns = event_returns[event_period == 3]
+                        total_obs = len(train_returns) + len(validation_returns) + len(test_returns)
+                        if total_obs < min_observations or len(train_returns) < min_in_trades or not len(validation_returns) or not len(test_returns):
+                            continue
+
+                        train_pnl = train_returns * direction_multiplier * notional - cost
+                        validation_pnl = validation_returns * direction_multiplier * notional - cost
+                        test_pnl = test_returns * direction_multiplier * notional - cost
+                        train_ev = float(np.mean(train_pnl))
+                        validation_ev = float(np.mean(validation_pnl))
+                        test_ev = float(np.mean(test_pnl))
+                        if not row_passes_display_gate(
+                            {
+                                "ev_in_usd": train_ev,
+                                "ev_validation_usd": validation_ev,
+                                "in_obs": len(train_returns),
+                                "validation_obs": len(validation_returns),
+                            },
+                            settings,
+                        ):
+                            continue
+
+                        in_rate = float(np.mean(train_pnl > 0.0) * 100.0)
+                        validation_rate = float(np.mean(validation_pnl > 0.0) * 100.0)
+                        out_rate = float(np.mean(test_pnl > 0.0) * 100.0)
+                        all_pnl = np.concatenate((train_pnl, validation_pnl, test_pnl))
+                        threshold_text = f"{threshold:.2f}".rstrip("0").rstrip(".").replace(".", ",")
+                        delay_text = "сразу" if delay == 0 else f"через {delay * tf_minutes} мин"
+                        score = (min(in_rate, validation_rate) - 50.0) * math.sqrt(max(1, len(validation_returns))) + validation_ev
+                        row = {
+                            "symbol": target_symbol,
+                            "source": source_label(source_name),
+                            "timeframe": timeframe,
+                            "window": f"{leader_symbol} {side_label} >= {threshold_text} ATR24 за {lookback} бар. -> {delay_text}, +{horizon} бар.",
+                            "direction": direction,
+                            "atr24_regime": f"Лидер >= {threshold_text} ATR24",
+                            "adx_regime": "Любой",
+                            "di_bias": "Наследование направления",
+                            "candle_shape": "Любая",
+                            "wick_profile": "Любой",
+                            "leader_symbol": leader_symbol,
+                            "leader_lookback_bars": lookback,
+                            "leader_threshold_atr": threshold,
+                            "lead_lag_delay_bars": delay,
+                            "in_rate": round(in_rate, 2),
+                            "out_rate": round(out_rate, 2),
+                            "all_rate": round(float(np.mean(all_pnl > 0.0) * 100.0), 2),
+                            "in_obs": len(train_returns),
+                            "out_obs": len(test_returns),
+                            "validation_rate": round(validation_rate, 2),
+                            "ev_validation_usd": round(validation_ev, 2),
+                            "validation_obs": len(validation_returns),
+                            "avg_move_in_pct": round(float(np.mean(train_returns)) * direction_multiplier * 100.0, 5),
+                            "avg_move_out_pct": round(float(np.mean(test_returns)) * direction_multiplier * 100.0, 5),
+                            "ev_in_usd": round(train_ev, 2),
+                            "ev_oos_usd": round(test_ev, 2),
+                            "avg_pnl_in_usd": round(train_ev, 2),
+                            "avg_pnl_out_usd": round(test_ev, 2),
+                            "total_pnl_out_usd": round(float(np.sum(test_pnl)), 2),
+                            "score": round(score, 4),
+                            "analysis_mode": "cross_asset_lead_lag",
+                            "pattern_key": f"cross_{leader_symbol}_{lookback}_{direction}_{threshold:g}_{delay}",
+                            "feature_suffix": "inherited_direction",
+                            "horizon_bars": horizon,
+                            "start_minute": "",
+                            "duration_minutes": "",
+                            "backtest_sl_atr": "",
+                            "backtest_tp_atr": "",
+                            "backtest_ev_usd": "",
+                            "_curve_points": [],
+                        }
+                        row.update(split_provenance(days, bounds, target_bars))
+                        rows.append(row)
+    return rows
+
+
+def analyze_cross_asset_symbols(
+    source_name: str,
+    timeframe: str,
+    bars_by_symbol: dict[str, list[dict]],
+    settings: dict,
+    progress_start: float = 40.0,
+    progress_end: float = 95.0,
+) -> tuple[list[dict], list[str]]:
+    tf_minutes = TF_MINUTES[timeframe]
+    step_ms = tf_minutes * 60 * 1000
+    lookback_values = range(
+        int(settings["cross_leader_lookback_min_bars"]),
+        int(settings["cross_leader_lookback_max_bars"]) + 1,
+    )
+    delay_values = range(int(settings["cross_delay_min_bars"]), int(settings["cross_delay_max_bars"]) + 1)
+    horizon_values = range(
+        int(settings.get("local_horizon_min_bars", 1)),
+        int(settings.get("local_horizon_max_bars", 3)) + 1,
+    )
+    thresholds = [float(value) for value in settings["cross_thresholds_atr"]]
+    notional = float(settings["margin_usd"]) * float(settings["leverage"])
+    cost = estimated_round_trip_cost(settings, notional)
+    min_observations = int(settings["min_observations"])
+    min_in_trades = int(settings.get("min_in_sample_trades", 30))
+
+    clean = {
+        str(symbol).upper(): normalize_bars(sorted(bars, key=lambda item: item["time"]))
+        for symbol, bars in bars_by_symbol.items()
+        if bars
+    }
+    symbols = sorted(clean)
+    if len(symbols) < 2:
+        return [], ["Межрыночный анализ: нужны как минимум два инструмента с историей."]
+
+    leader_atr_cache = {
+        symbol: np.asarray([
+            float(value) if value is not None and value > 0.0 else np.nan
+            for value in fixed_atr_price_values(clean[symbol], 24)
+        ], dtype=np.float64)
+        for symbol in symbols
+    }
+    array_cache = {
+        symbol: {
+            "time": np.asarray([int(bar["time"]) for bar in clean[symbol]], dtype=np.int64),
+            "open": np.asarray([float(bar["open"]) for bar in clean[symbol]], dtype=np.float64),
+            "close": np.asarray([float(bar["close"]) for bar in clean[symbol]], dtype=np.float64),
+        }
+        for symbol in symbols
+    }
+    rows: list[dict] = []
+    summaries: list[str] = []
+    pair_total = max(1, len(symbols) * (len(symbols) - 1))
+    pair_index = 0
+    for target_symbol in symbols:
+        target_bars = clean[target_symbol]
+        target_times = array_cache[target_symbol]["time"]
+        target_open = array_cache[target_symbol]["open"]
+        target_close = array_cache[target_symbol]["close"]
+        target_days = [bar_day_minute(bar)[0] for bar in target_bars]
+        days = sorted(set(target_days))
+        if len(days) < 3:
+            summaries.append(f"{target_symbol}: слишком мало дней для межрыночного Train/Validation/Test.")
+            continue
+        train_days, validation_days, test_days, bounds = chronological_day_split(days, settings)
+        period_by_index = np.asarray(
+            [1 if day in train_days else (2 if day in validation_days else (3 if day in test_days else 0)) for day in target_days],
+            dtype=np.int8,
+        )
+        target_rows: list[dict] = []
+        leaders_to_scan = [symbol for symbol in symbols if symbol != target_symbol]
+        pair_workers = resolve_max_workers(settings, len(leaders_to_scan))
+
+        if pair_workers > 1:
+            with ThreadPoolExecutor(max_workers=pair_workers) as executor:
+                futures = {
+                    executor.submit(
+                        analyze_cross_asset_pair,
+                        source_name,
+                        timeframe,
+                        target_symbol,
+                        leader_symbol,
+                        target_bars,
+                        clean[leader_symbol],
+                        array_cache[target_symbol],
+                        array_cache[leader_symbol],
+                        leader_atr_cache[leader_symbol],
+                        period_by_index,
+                        days,
+                        bounds,
+                        settings,
+                    ): leader_symbol
+                    for leader_symbol in leaders_to_scan
+                }
+                for future in as_completed(futures):
+                    leader_symbol = futures[future]
+                    pair_index += 1
+                    progress(
+                        progress_start + (progress_end - progress_start) * pair_index / pair_total,
+                        f"Межрыночный анализ {pair_index}/{pair_total}: {leader_symbol} -> {target_symbol}",
+                    )
+                    target_rows.extend(future.result())
+            leaders_to_scan = []
+
+        for leader_symbol in leaders_to_scan:
+            pair_index += 1
+            progress(
+                progress_start + (progress_end - progress_start) * (pair_index - 1) / pair_total,
+                f"Межрыночный анализ {pair_index}/{pair_total}: {leader_symbol} -> {target_symbol}",
+            )
+            leader_bars = clean[leader_symbol]
+            leader_times = array_cache[leader_symbol]["time"]
+            leader_open = array_cache[leader_symbol]["open"]
+            leader_close = array_cache[leader_symbol]["close"]
+            leader_atr = leader_atr_cache[leader_symbol]
+
+            for lookback in lookback_values:
+                if len(leader_bars) < lookback:
+                    continue
+                end_idx = np.arange(lookback - 1, len(leader_bars), dtype=np.int64)
+                start_idx = end_idx - lookback + 1
+                end_times = leader_times[end_idx]
+                continuous = end_times - leader_times[start_idx] == (lookback - 1) * step_ms
+                move_atr = (leader_close[end_idx] - leader_open[start_idx]) / leader_atr[end_idx]
+                leader_valid = continuous & np.isfinite(move_atr)
+                if tf_minutes < 1440:
+                    start_minutes = (leader_times[start_idx] // 60000) % 1440
+                    leader_valid &= (start_minutes >= LIQUID_START_MINUTE) & (
+                        start_minutes + lookback * tf_minutes <= LIQUID_END_MINUTE
+                    )
+
+                for delay in delay_values:
+                    entry_times = end_times + (delay + 1) * step_ms
+                    entry_pos = np.searchsorted(target_times, entry_times)
+                    entry_safe = np.minimum(entry_pos, len(target_times) - 1)
+                    exact_entry = (entry_pos < len(target_times)) & (target_times[entry_safe] == entry_times)
+                    for horizon in horizon_values:
+                        exit_times = entry_times + (horizon - 1) * step_ms
+                        exit_pos = np.searchsorted(target_times, exit_times)
+                        exit_safe = np.minimum(exit_pos, len(target_times) - 1)
+                        exact_exit = (exit_pos < len(target_times)) & (target_times[exit_safe] == exit_times)
+                        valid = leader_valid & exact_entry & exact_exit & (exit_safe - entry_safe == horizon - 1)
+                        if tf_minutes < 1440:
+                            entry_minutes = (entry_times // 60000) % 1440
+                            valid &= (entry_minutes >= LIQUID_START_MINUTE) & (
+                                entry_minutes + horizon * tf_minutes <= LIQUID_END_MINUTE
+                            )
+                        valid &= (period_by_index[entry_safe] > 0) & (
+                            period_by_index[entry_safe] == period_by_index[exit_safe]
+                        ) & (target_open[entry_safe] > 0.0)
+                        if not np.any(valid):
+                            continue
+                        future_returns = (target_close[exit_safe] - target_open[entry_safe]) / target_open[entry_safe]
+
+                        for direction, side_mask, side_label in (
+                            ("LONG", move_atr > 0.0, "рост"),
+                            ("SHORT", move_atr < 0.0, "падение"),
+                        ):
+                            direction_multiplier = 1.0 if direction == "LONG" else -1.0
+                            for threshold in thresholds:
+                                event_mask = valid & side_mask & (np.abs(move_atr) >= threshold)
+                                if not np.any(event_mask):
+                                    continue
+                                train_returns = future_returns[event_mask & (period_by_index[entry_safe] == 1)]
+                                validation_returns = future_returns[event_mask & (period_by_index[entry_safe] == 2)]
+                                test_returns = future_returns[event_mask & (period_by_index[entry_safe] == 3)]
+                                total_obs = len(train_returns) + len(validation_returns) + len(test_returns)
+                                if total_obs < min_observations or len(train_returns) < min_in_trades or not len(validation_returns) or not len(test_returns):
+                                    continue
+
+                                train_pnl = train_returns * direction_multiplier * notional - cost
+                                validation_pnl = validation_returns * direction_multiplier * notional - cost
+                                test_pnl = test_returns * direction_multiplier * notional - cost
+                                train_ev = float(np.mean(train_pnl))
+                                validation_ev = float(np.mean(validation_pnl))
+                                test_ev = float(np.mean(test_pnl))
+                                if not row_passes_display_gate(
+                                    {
+                                        "ev_in_usd": train_ev,
+                                        "ev_validation_usd": validation_ev,
+                                        "in_obs": len(train_returns),
+                                        "validation_obs": len(validation_returns),
+                                    },
+                                    settings,
+                                ):
+                                    continue
+
+                                in_rate = float(np.mean(train_pnl > 0.0) * 100.0)
+                                validation_rate = float(np.mean(validation_pnl > 0.0) * 100.0)
+                                out_rate = float(np.mean(test_pnl > 0.0) * 100.0)
+                                all_pnl = np.concatenate((train_pnl, validation_pnl, test_pnl))
+                                all_rate = float(np.mean(all_pnl > 0.0) * 100.0)
+                                avg_move_in = float(np.mean(train_returns) * direction_multiplier * 100.0)
+                                avg_move_out = float(np.mean(test_returns) * direction_multiplier * 100.0)
+                                total_pnl_out = float(np.sum(test_pnl))
+                                stability = min(in_rate, validation_rate) - 50.0
+                                score = stability * math.sqrt(max(1, len(validation_returns))) + validation_ev
+                                delay_text = "сразу" if delay == 0 else f"через {delay * tf_minutes} мин"
+                                threshold_text = f"{threshold:.2f}".rstrip("0").rstrip(".").replace(".", ",")
+                                row = {
+                                    "symbol": target_symbol,
+                                    "source": source_label(source_name),
+                                    "timeframe": timeframe,
+                                    "window": (
+                                        f"{leader_symbol} {side_label} >= {threshold_text} ATR24 за {lookback} бар. "
+                                        f"-> {delay_text}, +{horizon} бар."
+                                    ),
+                                    "direction": direction,
+                                    "atr24_regime": f"Лидер >= {threshold_text} ATR24",
+                                    "adx_regime": "Любой",
+                                    "di_bias": "Наследование направления",
+                                    "candle_shape": "Любая",
+                                    "wick_profile": "Любой",
+                                    "leader_symbol": leader_symbol,
+                                    "leader_lookback_bars": lookback,
+                                    "leader_threshold_atr": threshold,
+                                    "lead_lag_delay_bars": delay,
+                                    "in_rate": round(in_rate, 2),
+                                    "out_rate": round(out_rate, 2),
+                                    "all_rate": round(all_rate, 2),
+                                    "in_obs": len(train_returns),
+                                    "out_obs": len(test_returns),
+                                    "validation_rate": round(validation_rate, 2),
+                                    "ev_validation_usd": round(validation_ev, 2),
+                                    "validation_obs": len(validation_returns),
+                                    "avg_move_in_pct": round(avg_move_in, 5),
+                                    "avg_move_out_pct": round(avg_move_out, 5),
+                                    "ev_in_usd": round(train_ev, 2),
+                                    "ev_oos_usd": round(test_ev, 2),
+                                    "avg_pnl_in_usd": round(train_ev, 2),
+                                    "avg_pnl_out_usd": round(test_ev, 2),
+                                    "total_pnl_out_usd": round(total_pnl_out, 2),
+                                    "score": round(score, 4),
+                                    "analysis_mode": "cross_asset_lead_lag",
+                                    "pattern_key": f"cross_{leader_symbol}_{lookback}_{direction}_{threshold:g}_{delay}",
+                                    "feature_suffix": "inherited_direction",
+                                    "horizon_bars": horizon,
+                                    "start_minute": "",
+                                    "duration_minutes": "",
+                                    "backtest_sl_atr": "",
+                                    "backtest_tp_atr": "",
+                                    "backtest_ev_usd": "",
+                                    "_curve_points": [],
+                                }
+                                row.update(split_provenance(days, bounds, target_bars))
+                                target_rows.append(row)
+
+        rows.extend(target_rows)
+        first_dt = datetime.fromtimestamp(target_bars[0]["time"] / 1000, tz=timezone.utc).strftime("%Y-%m-%d")
+        last_dt = datetime.fromtimestamp(target_bars[-1]["time"] / 1000, tz=timezone.utc).strftime("%Y-%m-%d")
+        summaries.append(
+            f"{target_symbol}: межрыночное наследование, лидеров {len(symbols) - 1}, "
+            f"Train {days[0]}..{days[bounds[0] - 1]}, Validation {days[bounds[0]]}..{days[bounds[1] - 1]}, "
+            f"Test {days[bounds[1]]}..{days[-1]}, период свечей {first_dt}..{last_dt}."
+        )
+
+    rows = select_balanced_result_rows(filter_display_rows(rows, settings), int(settings["row_limit"]))
+    for row in rows:
+        target_bars = clean.get(str(row["symbol"]).upper(), [])
+        leader_bars = clean.get(str(row["leader_symbol"]).upper(), [])
+        trades = cross_asset_candidate_trades(
+            row,
+            target_bars,
+            leader_bars,
+            settings,
+            leader_atr_cache.get(str(row["leader_symbol"]).upper()),
+            array_cache.get(str(row["symbol"]).upper()),
+            array_cache.get(str(row["leader_symbol"]).upper()),
+        )
+        train_days, validation_days, test_days = candidate_day_split(row, target_bars, settings)
+        direction = str(row["direction"])
+        cumulative = 0.0
+        curve_points = []
+        period_returns = {"IN": [], "VALIDATION": [], "OOS": []}
+        for entry_idx, exit_idx in trades:
+            entry_day = bar_day_minute(target_bars[entry_idx])[0]
+            exit_day = bar_day_minute(target_bars[exit_idx])[0]
+            if entry_day != exit_day and tf_minutes < 1440:
+                continue
+            if entry_day in train_days:
+                period = "IN"
+            elif entry_day in validation_days:
+                period = "VALIDATION"
+            elif entry_day in test_days:
+                period = "OOS"
+            else:
+                continue
+            raw_return = (float(target_bars[exit_idx]["close"]) - float(target_bars[entry_idx]["open"])) / float(target_bars[entry_idx]["open"])
+            directional_return, pnl = trade_pnl_usd(raw_return, direction, notional, cost)
+            period_returns[period].append(raw_return)
+            cumulative += pnl
+            curve_points.append({
+                "date": entry_day,
+                "period": period,
+                "return_pct": round(directional_return * 100.0, 6),
+                "pnl_usd": round(pnl, 4),
+                "cum_pnl_usd": round(cumulative, 4),
+            })
+        row["_curve_points"] = curve_points
+        row.update(reliability_fields(
+            period_returns["IN"],
+            period_returns["VALIDATION"],
+            period_returns["OOS"],
+            direction,
+            notional,
+            cost,
+        ))
+
+    progress(progress_end, "Межрыночный анализ готов")
+    return rows, summaries
+
+
 def write_results(path: Path, rows: list[dict]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8-sig", newline="") as f:
@@ -3187,6 +3773,10 @@ def candidate_identity(candidate: dict) -> str:
         "horizon_bars",
         "start_minute",
         "duration_minutes",
+        "leader_symbol",
+        "leader_lookback_bars",
+        "leader_threshold_atr",
+        "lead_lag_delay_bars",
     ]
     return "|".join(str(candidate.get(key, "")) for key in keys)
 
@@ -3411,7 +4001,12 @@ def time_window_candidate_trades(candidate: dict, bars: list[dict], settings: di
     return trades
 
 
-def candidate_trades(candidate: dict, bars: list[dict], settings: dict) -> list[tuple[int, int]]:
+def candidate_trades(
+    candidate: dict,
+    bars: list[dict],
+    settings: dict,
+    related_bars: list[dict] | None = None,
+) -> list[tuple[int, int]]:
     mode = str(candidate.get("analysis_mode", "")).lower()
     if mode == "local_nbar":
         return local_candidate_trades(candidate, bars, settings)
@@ -3423,6 +4018,8 @@ def candidate_trades(candidate: dict, bars: list[dict], settings: dict) -> list[
         return []
     if mode == "time_windows":
         return time_window_candidate_trades(candidate, bars, settings)
+    if mode == "cross_asset_lead_lag":
+        return cross_asset_candidate_trades(candidate, bars, related_bars or [], settings)
     return []
 
 
@@ -4225,7 +4822,16 @@ def backtest_basket(settings_path: Path, basket_path: Path, output_path: Path) -
         if history_key not in bars_cache:
             bars_cache[history_key] = load_bars_for_candidate(candidate, settings, data_dir)
         bars = bars_cache[history_key]
-        trades = candidate_trades(candidate, bars, settings)
+        related_bars: list[dict] | None = None
+        if str(candidate.get("analysis_mode", "")).lower() == "cross_asset_lead_lag":
+            leader_symbol = str(candidate.get("leader_symbol", "")).upper()
+            leader_key = (leader_symbol, timeframe, str(candidate.get("source", "")).upper())
+            if leader_key not in bars_cache:
+                leader_candidate = dict(candidate)
+                leader_candidate["symbol"] = leader_symbol
+                bars_cache[leader_key] = load_bars_for_candidate(leader_candidate, settings, data_dir)
+            related_bars = bars_cache[leader_key]
+        trades = candidate_trades(candidate, bars, settings, related_bars)
         train_days, validation_days, test_days = candidate_day_split(candidate, bars, settings)
         prepared.append(
             {
@@ -4777,6 +5383,8 @@ def autotrade_status_rows(settings: dict, candidates: list[dict], all_symbols) -
 
 def candidate_type(candidate: dict) -> str:
     mode = str(candidate.get("analysis_mode", "")).lower()
+    if mode == "cross_asset_lead_lag":
+        return "cross"
     if mode in ("level_structure", "level_rebound"):
         return "level"
     return "bar" if mode in ("local_nbar", "streak_reversal") else "time"
@@ -4784,6 +5392,8 @@ def candidate_type(candidate: dict) -> str:
 
 def candidate_type_label(candidate: dict) -> str:
     kind = candidate_type(candidate)
+    if kind == "cross":
+        return "Межрыночные"
     if kind == "level":
         return "Уровневые"
     return "Барные" if kind == "bar" else "Временные"
@@ -4851,7 +5461,7 @@ def write_autotrade_pnl(path: Path, candidates: list[dict], settings: dict, all_
     for row in rows:
         net = float(row["net_usd"])
         cum_total += net
-        if row["type"] == "bar":
+        if row["type"] in ("bar", "cross"):
             cum_bar += net
         else:
             cum_time += net
@@ -4984,6 +5594,23 @@ def latest_time_window_signal(candidate: dict, bars: list[dict], settings: dict)
     return start_minute <= minute < start_minute + max(1, tf_minutes), current_idx
 
 
+def latest_cross_asset_signal(
+    candidate: dict,
+    target_bars: list[dict],
+    leader_bars: list[dict],
+    settings: dict,
+) -> tuple[bool, int | None]:
+    if not target_bars or not leader_bars:
+        return False, None
+    target_bars = normalize_bars(sorted(target_bars, key=lambda item: item["time"]))
+    trades = cross_asset_candidate_trades(candidate, target_bars, leader_bars, settings)
+    if not trades:
+        return False, None
+    entry_idx, _ = trades[-1]
+    # Position may be opened only at the currently forming target bar.
+    return (entry_idx == len(target_bars) - 1), (entry_idx if entry_idx == len(target_bars) - 1 else None)
+
+
 def autotrade_basket(settings_path: Path, basket_path: Path, status_path: Path | None = None, pnl_path: Path | None = None) -> int:
     settings = read_settings(settings_path)
     candidates = read_basket(basket_path)
@@ -5098,6 +5725,7 @@ def autotrade_basket(settings_path: Path, basket_path: Path, status_path: Path |
             log(f"Автотрейд: дневной лимит убытка достигнут: ${daily_net:.2f} <= -${daily_loss_limit:.2f}. Новые сделки запрещены.")
             candidates = []
 
+        live_bars_cache: dict[tuple[str, str], list[dict]] = {}
         for candidate in candidates:
             symbol = str(candidate.get("symbol", "")).upper()
             timeframe = str(candidate.get("timeframe") or settings.get("timeframe", "H1")).upper()
@@ -5109,8 +5737,11 @@ def autotrade_basket(settings_path: Path, basket_path: Path, status_path: Path |
             if not resolved or not mt5.symbol_select(resolved, True):
                 log(f"Автотрейд: символ {symbol} не найден/не выбран.")
                 continue
-            rates = mt5.copy_rates_from_pos(resolved, tf_const, 0, 2500)
-            bars = rates_to_bars(rates)
+            live_key = (str(resolved).upper(), timeframe)
+            if live_key not in live_bars_cache:
+                rates = mt5.copy_rates_from_pos(resolved, tf_const, 0, 2500)
+                live_bars_cache[live_key] = rates_to_bars(rates)
+            bars = live_bars_cache[live_key]
             if len(bars) < 100:
                 log(f"Автотрейд: мало live-свечей для {symbol}.")
                 continue
@@ -5124,6 +5755,19 @@ def autotrade_basket(settings_path: Path, basket_path: Path, status_path: Path |
             elif mode == "level_rebound":
                 log(f"Автотрейд: устаревший уровневый кандидат пропущен: {candidate.get('window', '')}.")
                 continue
+            elif mode == "cross_asset_lead_lag":
+                leader_symbol = str(candidate.get("leader_symbol", "")).upper()
+                leader_resolved = find_mt5_symbol(leader_symbol, all_symbols)
+                if not leader_resolved or not mt5.symbol_select(leader_resolved, True):
+                    log(f"Автотрейд: ведущий символ {leader_symbol} не найден/не выбран.")
+                    continue
+                leader_key = (str(leader_resolved).upper(), timeframe)
+                if leader_key not in live_bars_cache:
+                    leader_rates = mt5.copy_rates_from_pos(leader_resolved, tf_const, 0, 2500)
+                    live_bars_cache[leader_key] = rates_to_bars(leader_rates)
+                has_signal, entry_idx = latest_cross_asset_signal(
+                    candidate, bars, live_bars_cache[leader_key], settings
+                )
             else:
                 has_signal, entry_idx = latest_time_window_signal(candidate, bars, settings)
             if not has_signal or entry_idx is None:
@@ -5326,10 +5970,15 @@ def run_analysis(settings_path: Path, results_path: Path, summary_path: Path) ->
             bars_by_symbol, messages = fetch_tick_bars(symbols, timeframe, settings["tick_store_path"], start_dt, end_dt, tf_start, load_end)
         all_messages.extend(messages)
 
-        tasks: list[tuple[str, str, str, list[dict], dict, str]] = []
-        for symbol in symbols:
-            tasks.append((symbol, source, timeframe, bars_by_symbol.get(symbol, []), tf_settings, analysis_mode))
-        tf_rows, tf_summaries = analyze_loaded_symbols(tasks, tf_settings, analyze_start, analyze_end)
+        if analysis_mode == "cross_asset_lead_lag":
+            tf_rows, tf_summaries = analyze_cross_asset_symbols(
+                source, timeframe, bars_by_symbol, tf_settings, analyze_start, analyze_end
+            )
+        else:
+            tasks: list[tuple[str, str, str, list[dict], dict, str]] = []
+            for symbol in symbols:
+                tasks.append((symbol, source, timeframe, bars_by_symbol.get(symbol, []), tf_settings, analysis_mode))
+            tf_rows, tf_summaries = analyze_loaded_symbols(tasks, tf_settings, analyze_start, analyze_end)
         rows.extend(tf_rows)
         symbol_summaries.extend(tf_summaries)
 

@@ -438,6 +438,48 @@ class StatisticsTests(unittest.TestCase):
         }
         self.assertEqual(bridge.latest_level_signal(candidate, bars, settings), (True, 59))
 
+    def test_cross_asset_signal_enters_only_after_leader_bar_closes(self):
+        start_ms = int(datetime(2026, 1, 1, 2, tzinfo=timezone.utc).timestamp() * 1000)
+        step_ms = 5 * 60 * 1000
+        leader = [
+            {
+                "time": start_ms + index * step_ms,
+                "open": 100.0, "high": 101.0, "low": 99.0, "close": 100.0,
+            }
+            for index in range(30)
+        ]
+        target = [dict(bar) for bar in leader]
+        leader[24].update({"open": 100.0, "high": 103.0, "low": 100.0, "close": 103.0})
+        candidate = {
+            "analysis_mode": "cross_asset_lead_lag",
+            "timeframe": "M5",
+            "direction": "LONG",
+            "leader_symbol": "EURUSD",
+            "leader_lookback_bars": 1,
+            "leader_threshold_atr": 0.5,
+            "lead_lag_delay_bars": 0,
+            "horizon_bars": 1,
+        }
+        trades = bridge.cross_asset_candidate_trades(candidate, target, leader, {})
+        self.assertEqual(trades, [(25, 25)])
+        self.assertEqual(bridge.latest_cross_asset_signal(candidate, target[:26], leader[:26], {}), (True, 25))
+
+    def test_cross_asset_delay_and_leader_are_part_of_identity(self):
+        base = {
+            "analysis_mode": "cross_asset_lead_lag",
+            "symbol": "GBPUSD",
+            "timeframe": "M5",
+            "direction": "LONG",
+            "leader_symbol": "EURUSD",
+            "leader_lookback_bars": 1,
+            "leader_threshold_atr": 0.5,
+            "lead_lag_delay_bars": 2,
+            "horizon_bars": 1,
+        }
+        changed = dict(base)
+        changed["leader_symbol"] = "USDJPY"
+        self.assertNotEqual(bridge.candidate_identity(base), bridge.candidate_identity(changed))
+
 
 if __name__ == "__main__":
     unittest.main()
