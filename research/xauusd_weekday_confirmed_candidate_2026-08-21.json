@@ -1,0 +1,24 @@
+{
+  "purpose": "research_snapshot_not_active_basket",
+  "frozen_at_utc": "2026-08-21T00:00:00Z",
+  "candidate": {
+    "symbol": "XAUUSD",
+    "source": "MT5",
+    "timeframe": "H1",
+    "window": "Пт 02:00-13:00",
+    "weekday": 4,
+    "start_minute": 120,
+    "duration_minutes": 660,
+    "direction": "LONG",
+    "analysis_mode": "weekday_time_windows",
+    "pattern_key": "weekday_time_4_120_660",
+    "feature_suffix": "base",
+    "split_train_last_day": "2017-12-31",
+    "split_validation_last_day": "2021-12-31",
+    "backtest_exit_mode": "fixed_tp",
+    "backtest_sl_atr": 4.0,
+    "backtest_tp_atr": 5.0,
+    "backtest_strength": "confirmed",
+    "strategy_schema_version": 9
+  }
+}

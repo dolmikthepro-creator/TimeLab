@@ -9,6 +9,17 @@ from bridge import mt5_time_pattern_bridge as bridge
 
 
 class StatisticsTests(unittest.TestCase):
+    def test_sparse_intraday_days_are_excluded_from_splits(self):
+        day_bars = {
+            "2026-01-05": {0: object()},
+            "2026-01-06": {minute: object() for minute in range(120, 1380, 60)},
+        }
+        self.assertEqual(bridge.sufficiently_complete_intraday_days(day_bars, 60), ["2026-01-06"])
+
+    def test_direction_uses_train_ev_not_majority_vote(self):
+        self.assertEqual(bridge.select_train_direction([0.03, -0.001, -0.001]), "LONG")
+        self.assertEqual(bridge.select_train_direction([-0.03, 0.001, 0.001]), "SHORT")
+
     def test_chronological_split_has_three_non_overlapping_parts(self):
         days = [f"2026-01-{day:02d}" for day in range(1, 11)]
         train, validation, test, bounds = bridge.chronological_day_split(days, {"split_in_sample": 0.6})
@@ -479,6 +490,44 @@ class StatisticsTests(unittest.TestCase):
         }
         changed = dict(base)
         changed["leader_symbol"] = "USDJPY"
+        self.assertNotEqual(bridge.candidate_identity(base), bridge.candidate_identity(changed))
+
+    def test_weekday_time_candidate_uses_only_selected_weekday(self):
+        monday = int(datetime(2026, 1, 5, 2, tzinfo=timezone.utc).timestamp() * 1000)
+        friday = int(datetime(2026, 1, 9, 2, tzinfo=timezone.utc).timestamp() * 1000)
+        bars = []
+        for start in (monday, friday):
+            for hour in range(12):
+                bars.append({
+                    "time": start + hour * 60 * 60 * 1000,
+                    "open": 100.0,
+                    "high": 101.0,
+                    "low": 99.0,
+                    "close": 100.0,
+                })
+        candidate = {
+            "analysis_mode": "weekday_time_windows",
+            "timeframe": "H1",
+            "weekday": 4,
+            "start_minute": 180,
+            "duration_minutes": 11 * 60,
+        }
+        self.assertEqual(bridge.weekday_time_candidate_trades(candidate, bars, {}), [(13, 23)])
+        self.assertEqual(bridge.latest_weekday_time_signal(candidate, bars, {}), (False, None))
+
+        friday_live = bars[12:]
+        self.assertEqual(bridge.latest_weekday_time_signal(candidate, friday_live[:2], {}), (True, 1))
+
+    def test_weekday_is_part_of_candidate_identity(self):
+        base = {
+            "analysis_mode": "weekday_time_windows",
+            "symbol": "XAUUSD",
+            "timeframe": "H1",
+            "weekday": 4,
+            "start_minute": 120,
+            "duration_minutes": 660,
+        }
+        changed = dict(base, weekday=3)
         self.assertNotEqual(bridge.candidate_identity(base), bridge.candidate_identity(changed))
 
     def test_frozen_replication_reports_missing_cache_without_optimizing(self):

@@ -1,0 +1,42 @@
+{
+  "frozen_at_utc": "2026-08-21T00:00:00Z",
+  "development_period": "2011-01-01..2021-12-31",
+  "holdout_period": "2022-01-01..2024-08-04",
+  "selection_rule": "positive development plateau, positive validation and internal test, PF above 1.10 in internal test, positive double-cost stress",
+  "candidates": [
+    {
+      "replication_id": "xauusd_friday_0200_1300_long_fixed",
+      "symbol": "XAUUSD",
+      "source": "MT5",
+      "timeframe": "H1",
+      "window": "Пт 02:00-13:00",
+      "weekday": 4,
+      "start_minute": 120,
+      "duration_minutes": 660,
+      "direction": "LONG",
+      "analysis_mode": "weekday_time_windows",
+      "pattern_key": "weekday_time_4_120_660",
+      "feature_suffix": "base",
+      "backtest_exit_mode": "fixed_tp",
+      "backtest_sl_atr": 4.0,
+      "backtest_tp_atr": 5.0
+    },
+    {
+      "replication_id": "nzdusd_monday_0200_0900_long_trailing",
+      "symbol": "NZDUSD",
+      "source": "MT5",
+      "timeframe": "H1",
+      "window": "Пн 02:00-09:00",
+      "weekday": 0,
+      "start_minute": 120,
+      "duration_minutes": 420,
+      "direction": "LONG",
+      "analysis_mode": "weekday_time_windows",
+      "pattern_key": "weekday_time_0_120_420",
+      "feature_suffix": "base",
+      "backtest_exit_mode": "atr_trailing",
+      "backtest_sl_atr": 2.5,
+      "backtest_trailing_atr": 3.0
+    }
+  ]
+}

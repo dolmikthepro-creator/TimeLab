@@ -43,7 +43,7 @@ TF_MINUTES = {
 
 GLOBAL_TIMEFRAMES = ["TICK", "M1", "M2", "M5", "M15", "M30", "H1", "H4", "D1"]
 SUPPRESS_PROGRESS = False
-STRATEGY_SCHEMA_VERSION = 8
+STRATEGY_SCHEMA_VERSION = 9
 
 LIQUID_START_MINUTE = 2 * 60
 LIQUID_END_MINUTE = 23 * 60
@@ -96,6 +96,7 @@ RESULT_COLUMNS = [
     "horizon_bars",
     "start_minute",
     "duration_minutes",
+    "weekday",
     "backtest_sl_atr",
     "backtest_tp_atr",
     "backtest_ev_usd",
@@ -425,6 +426,19 @@ def normalize_bars(bars: list[dict]) -> list[dict]:
         }
 
     return [merged[key] for key in sorted(merged)]
+
+
+def sufficiently_complete_intraday_days(day_bars: dict[str, dict[int, object]], tf_minutes: int) -> list[str]:
+    """Exclude sparse MT5 history that is labelled intraday but contains daily-like bars."""
+    if tf_minutes >= 1440:
+        return sorted(day_bars)
+    expected_liquid_bars = max(1, (LIQUID_END_MINUTE - LIQUID_START_MINUTE) // max(1, tf_minutes))
+    minimum_bars = max(2, int(math.ceil(expected_liquid_bars * 0.60)))
+    return sorted(
+        day
+        for day, minute_bars in day_bars.items()
+        if sum(LIQUID_START_MINUTE <= minute < LIQUID_END_MINUTE for minute in minute_bars) >= minimum_bars
+    )
 
 
 def mt5_cache_file(cache_root: Path, symbol: str, timeframe: str) -> Path:
@@ -968,6 +982,11 @@ def sample_metrics(raw_returns: list[float], direction: str, notional: float, co
         "ci_low": max(0.0, center - margin) * 100.0,
         "ci_high": min(1.0, center + margin) * 100.0,
     }
+
+
+def select_train_direction(raw_returns: list[float]) -> str:
+    """Choose the higher-EV side using Train only, irrespective of win count."""
+    return "LONG" if sum(raw_returns) >= 0.0 else "SHORT"
 
 
 def reliability_fields(
@@ -2073,7 +2092,8 @@ def analyze_symbol(
         minute = dt.hour * 60 + dt.minute
         day_bars[day][minute] = bar
 
-    days = sorted(day_bars)
+    all_days = sorted(day_bars)
+    days = sufficiently_complete_intraday_days(day_bars, tf_minutes)
     if len(days) < 3:
         return [], f"{symbol}: слишком мало дней для Train/Validation/Test."
 
@@ -2130,9 +2150,7 @@ def analyze_symbol(
             if total_obs < min_observations or len(in_returns) < min_in_trades or not validation_returns or not out_returns:
                 continue
 
-            long_in = sum(1 for r in in_returns if r > 0.0)
-            short_in = sum(1 for r in in_returns if r < 0.0)
-            direction = "LONG" if long_in >= short_in else "SHORT"
+            direction = select_train_direction(in_returns)
 
             in_rate, avg_move_in, avg_pnl_in, _ = calc_direction_stats(in_returns, direction, notional, commission_per_trade)
             validation_rate, _, avg_pnl_validation, _ = calc_direction_stats(validation_returns, direction, notional, commission_per_trade)
@@ -2203,8 +2221,187 @@ def analyze_symbol(
 
     first_dt = datetime.fromtimestamp(bars[0]["time"] / 1000, tz=timezone.utc).strftime("%Y-%m-%d")
     last_dt = datetime.fromtimestamp(bars[-1]["time"] / 1000, tz=timezone.utc).strftime("%Y-%m-%d")
-    summary = f"{symbol}: свечей {len(bars)}, дней {len(days)}, Train {days[0]}..{days[split_idx - 1]}, Validation {days[split_idx]}..{days[validation_idx - 1]}, Test {days[validation_idx]}..{days[-1]}, период свечей {first_dt}..{last_dt}."
+    summary = (
+        f"{symbol}: свечей {len(bars)}, полных дней {len(days)} из {len(all_days)}, "
+        f"Train {days[0]}..{days[split_idx - 1]}, Validation {days[split_idx]}..{days[validation_idx - 1]}, "
+        f"Test {days[validation_idx]}..{days[-1]}, период свечей {first_dt}..{last_dt}."
+    )
     attach_provenance(rows, days, (split_idx, validation_idx), bars)
+    return rows, summary
+
+
+def analyze_weekday_time_symbol(
+    symbol: str,
+    source_label: str,
+    timeframe: str,
+    bars: list[dict],
+    settings: dict,
+    progress_start: float = 40.0,
+    progress_end: float = 95.0,
+) -> tuple[list[dict], str]:
+    tf_minutes = TF_MINUTES[timeframe]
+    max_window_hours = float(settings["max_window_hours"])
+    min_observations = int(settings["min_observations"])
+    min_in_trades = int(settings.get("min_in_sample_trades", max(5, min_observations // 3)))
+    notional = float(settings["margin_usd"]) * float(settings["leverage"])
+    cost = estimated_round_trip_cost(settings, notional)
+    weekday_labels = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]
+
+    clean = normalize_bars(sorted(bars, key=lambda bar: bar["time"]))
+    if not clean:
+        return [], f"{symbol}: нет свечей для анализа по дням недели."
+
+    day_bars: dict[str, dict[int, dict]] = defaultdict(dict)
+    weekday_by_day: dict[str, int] = {}
+    for bar in clean:
+        dt = datetime.fromtimestamp(int(bar["time"]) / 1000.0, tz=timezone.utc)
+        day = dt.date().isoformat()
+        day_bars[day][dt.hour * 60 + dt.minute] = bar
+        weekday_by_day[day] = dt.weekday()
+    all_days = sorted(day_bars)
+    days = sufficiently_complete_intraday_days(day_bars, tf_minutes)
+    if len(days) < 3:
+        return [], f"{symbol}: слишком мало дней для Train/Validation/Test."
+
+    train_days, validation_days, test_days, bounds = chronological_day_split(days, settings)
+    if timeframe == "TICK" or tf_minutes in (1, 5):
+        scan_step_minutes = 15
+    elif tf_minutes == 2:
+        scan_step_minutes = 10
+    else:
+        scan_step_minutes = tf_minutes
+    max_steps = max(1, int(math.floor(max_window_hours * 60 / scan_step_minutes)))
+    if tf_minutes >= 1440:
+        max_steps = 1
+
+    active_weekdays = sorted({weekday_by_day[day] for day in days})
+    weekday_days = {
+        weekday: [day for day in days if weekday_by_day.get(day) == weekday]
+        for weekday in active_weekdays
+    }
+    rows: list[dict] = []
+    total_tasks = max(1, len(weekday_days) * max_steps)
+    completed = 0
+    for weekday, matching_days in weekday_days.items():
+        for duration_steps in range(1, max_steps + 1):
+            completed += 1
+            if completed == 1 or completed == total_tasks or completed % max(1, total_tasks // 30) == 0:
+                progress(
+                    progress_start + (progress_end - progress_start) * (completed - 1) / total_tasks,
+                    f"День недели {symbol}: {weekday_labels[weekday]}, шаг {duration_steps}/{max_steps}",
+                )
+            duration = duration_steps * scan_step_minutes
+            if duration > 1440:
+                break
+            for start_minute in range(0, 1440 - duration + 1, scan_step_minutes):
+                if not is_liquid_window(start_minute, duration):
+                    continue
+                end_minute = start_minute + duration - tf_minutes
+                period_returns = {1: [], 2: [], 3: []}
+                points: list[tuple[str, str, float]] = []
+                for day in matching_days:
+                    first_bar = day_bars[day].get(start_minute)
+                    last_bar = day_bars[day].get(end_minute)
+                    if first_bar is None or last_bar is None or float(first_bar["open"]) <= 0.0:
+                        continue
+                    raw_return = (float(last_bar["close"]) - float(first_bar["open"])) / float(first_bar["open"])
+                    if day in train_days:
+                        period_code, label = 1, "IN"
+                    elif day in validation_days:
+                        period_code, label = 2, "VALIDATION"
+                    elif day in test_days:
+                        period_code, label = 3, "OOS"
+                    else:
+                        continue
+                    period_returns[period_code].append(raw_return)
+                    points.append((day, label, raw_return))
+
+                train_returns = period_returns[1]
+                validation_returns = period_returns[2]
+                test_returns = period_returns[3]
+                total_obs = len(train_returns) + len(validation_returns) + len(test_returns)
+                if total_obs < min_observations or len(train_returns) < min_in_trades or not validation_returns or not test_returns:
+                    continue
+
+                direction = select_train_direction(train_returns)
+                train_metrics = sample_metrics(train_returns, direction, notional, cost)
+                validation_metrics = sample_metrics(validation_returns, direction, notional, cost)
+                test_metrics = sample_metrics(test_returns, direction, notional, cost)
+                if not row_passes_display_gate({
+                    "ev_in_usd": train_metrics["ev"],
+                    "ev_validation_usd": validation_metrics["ev"],
+                    "in_obs": len(train_returns),
+                    "validation_obs": len(validation_returns),
+                }, settings):
+                    continue
+
+                cumulative = 0.0
+                curve_points = []
+                for point_day, point_period, raw_return in points:
+                    directional_return, pnl = trade_pnl_usd(raw_return, direction, notional, cost)
+                    cumulative += pnl
+                    curve_points.append({
+                        "date": point_day,
+                        "period": point_period,
+                        "return_pct": round(directional_return * 100.0, 6),
+                        "pnl_usd": round(pnl, 4),
+                        "cum_pnl_usd": round(cumulative, 4),
+                    })
+                stability = min(train_metrics["rate"], validation_metrics["rate"]) - 50.0
+                score = stability * math.sqrt(max(1, len(validation_returns))) + validation_metrics["ev"]
+                row = {
+                    "symbol": symbol,
+                    "source": source_label,
+                    "timeframe": timeframe,
+                    "window": f"{weekday_labels[weekday]} {format_minutes(start_minute)}-{format_minutes(start_minute + duration)}",
+                    "direction": direction,
+                    "atr24_regime": "Любой",
+                    "adx_regime": "Любой",
+                    "di_bias": "Любой",
+                    "candle_shape": "Любая",
+                    "wick_profile": "Любой",
+                    "in_rate": round(train_metrics["rate"], 2),
+                    "out_rate": round(test_metrics["rate"], 2),
+                    "all_rate": round(sample_metrics(train_returns + validation_returns + test_returns, direction, notional, cost)["rate"], 2),
+                    "in_obs": len(train_returns),
+                    "out_obs": len(test_returns),
+                    "validation_rate": round(validation_metrics["rate"], 2),
+                    "ev_validation_usd": round(validation_metrics["ev"], 2),
+                    "validation_obs": len(validation_returns),
+                    "avg_move_in_pct": round(calc_direction_stats(train_returns, direction, notional, cost)[1], 5),
+                    "avg_move_out_pct": round(calc_direction_stats(test_returns, direction, notional, cost)[1], 5),
+                    "ev_in_usd": round(train_metrics["ev"], 2),
+                    "ev_oos_usd": round(test_metrics["ev"], 2),
+                    "avg_pnl_in_usd": round(train_metrics["ev"], 2),
+                    "avg_pnl_out_usd": round(test_metrics["ev"], 2),
+                    "total_pnl_out_usd": round(test_metrics["total"], 2),
+                    "score": round(score, 4),
+                    "_curve_points": curve_points,
+                    "analysis_mode": "weekday_time_windows",
+                    "pattern_key": f"weekday_time_{weekday}_{start_minute}_{duration}",
+                    "feature_suffix": "base",
+                    "weekday": weekday,
+                    "horizon_bars": "",
+                    "start_minute": start_minute,
+                    "duration_minutes": duration,
+                    "backtest_sl_atr": "",
+                    "backtest_tp_atr": "",
+                    "backtest_ev_usd": "",
+                }
+                row.update(reliability_fields(
+                    train_returns, validation_returns, test_returns, direction, notional, cost
+                ))
+                rows.append(row)
+
+    progress(progress_end, f"Анализ дней недели готов: {symbol}")
+    attach_provenance(rows, days, bounds, clean)
+    first_day = bar_day_minute(clean[0])[0]
+    last_day = bar_day_minute(clean[-1])[0]
+    summary = (
+        f"{symbol}: день недели и время, свечей {len(clean)}, полных дней {len(days)} из {len(all_days)}, "
+        f"Train {days[0]}..{days[bounds[0] - 1]}, Validation {days[bounds[0]]}..{days[bounds[1] - 1]}, "
+        f"Test {days[bounds[1]]}..{days[-1]}, период свечей {first_day}..{last_day}."
+    )
     return rows, summary
 
 
@@ -2356,7 +2553,7 @@ def analyze_local_symbol(
         if total_obs < min_observations or candidate.in_count < min_in_trades or candidate.validation_count <= 0 or candidate.out_count <= 0:
             continue
 
-        direction = "LONG" if candidate.in_long_votes >= candidate.in_short_votes else "SHORT"
+        direction = select_train_direction([candidate.in_sum])
 
         if direction == "LONG":
             in_wins = candidate.in_long_wins
@@ -3636,6 +3833,8 @@ def resolve_max_workers(settings: dict, task_count: int) -> int:
 
 
 def analysis_function_for(mode: str):
+    if mode == "weekday_time_windows":
+        return analyze_weekday_time_symbol
     if mode == "local_nbar":
         return analyze_local_symbol
     if mode == "streak_reversal":
@@ -3773,6 +3972,7 @@ def candidate_identity(candidate: dict) -> str:
         "horizon_bars",
         "start_minute",
         "duration_minutes",
+        "weekday",
         "leader_symbol",
         "leader_lookback_bars",
         "leader_threshold_atr",
@@ -4001,6 +4201,37 @@ def time_window_candidate_trades(candidate: dict, bars: list[dict], settings: di
     return trades
 
 
+def weekday_time_candidate_trades(candidate: dict, bars: list[dict], settings: dict) -> list[tuple[int, int]]:
+    timeframe = str(candidate.get("timeframe") or settings.get("timeframe", "H1")).upper()
+    tf_minutes = TF_MINUTES.get(timeframe, 60)
+    try:
+        weekday = int(float(candidate.get("weekday")))
+        start_minute = int(float(candidate.get("start_minute")))
+        duration = int(float(candidate.get("duration_minutes")))
+    except (TypeError, ValueError):
+        return []
+    if weekday < 0 or weekday > 6 or duration <= 0:
+        return []
+    if tf_minutes < 1440 and not is_liquid_window(start_minute, duration):
+        return []
+    end_minute = start_minute + duration - tf_minutes
+
+    clean = normalize_bars(sorted(bars, key=lambda bar: bar["time"]))
+    day_bars: dict[str, dict[int, int]] = defaultdict(dict)
+    for index, bar in enumerate(clean):
+        dt = datetime.fromtimestamp(int(bar["time"]) / 1000.0, tz=timezone.utc)
+        if dt.weekday() == weekday:
+            day_bars[dt.date().isoformat()][dt.hour * 60 + dt.minute] = index
+
+    trades: list[tuple[int, int]] = []
+    for day in sorted(day_bars):
+        entry_idx = day_bars[day].get(start_minute)
+        exit_idx = day_bars[day].get(end_minute)
+        if entry_idx is not None and exit_idx is not None and exit_idx >= entry_idx:
+            trades.append((entry_idx, exit_idx))
+    return trades
+
+
 def candidate_trades(
     candidate: dict,
     bars: list[dict],
@@ -4018,6 +4249,8 @@ def candidate_trades(
         return []
     if mode == "time_windows":
         return time_window_candidate_trades(candidate, bars, settings)
+    if mode == "weekday_time_windows":
+        return weekday_time_candidate_trades(candidate, bars, settings)
     if mode == "cross_asset_lead_lag":
         return cross_asset_candidate_trades(candidate, bars, related_bars or [], settings)
     return []
@@ -5457,7 +5690,7 @@ def candidate_holding_minutes(candidate: dict) -> int:
     timeframe = str(candidate.get("timeframe", "H1")).upper()
     tf_minutes = TF_MINUTES.get(timeframe, 60)
     mode = str(candidate.get("analysis_mode", "")).lower()
-    if mode == "time_windows":
+    if mode in ("time_windows", "weekday_time_windows"):
         return max(tf_minutes, int(float(candidate.get("duration_minutes") or tf_minutes)))
     if mode == "streak_reversal":
         return tf_minutes
@@ -5801,6 +6034,20 @@ def latest_time_window_signal(candidate: dict, bars: list[dict], settings: dict)
     return start_minute <= minute < start_minute + max(1, tf_minutes), current_idx
 
 
+def latest_weekday_time_signal(candidate: dict, bars: list[dict], settings: dict) -> tuple[bool, int | None]:
+    try:
+        expected_weekday = int(float(candidate.get("weekday")))
+    except (TypeError, ValueError):
+        return False, None
+    if expected_weekday < 0 or expected_weekday > 6:
+        return False, None
+    has_signal, entry_idx = latest_time_window_signal(candidate, bars, settings)
+    if not has_signal or entry_idx is None:
+        return False, None
+    signal_dt = datetime.fromtimestamp(int(bars[entry_idx]["time"]) / 1000.0, tz=timezone.utc)
+    return signal_dt.weekday() == expected_weekday, entry_idx
+
+
 def latest_cross_asset_signal(
     candidate: dict,
     target_bars: list[dict],
@@ -5975,6 +6222,8 @@ def autotrade_basket(settings_path: Path, basket_path: Path, status_path: Path |
                 has_signal, entry_idx = latest_cross_asset_signal(
                     candidate, bars, live_bars_cache[leader_key], settings
                 )
+            elif mode == "weekday_time_windows":
+                has_signal, entry_idx = latest_weekday_time_signal(candidate, bars, settings)
             else:
                 has_signal, entry_idx = latest_time_window_signal(candidate, bars, settings)
             if not has_signal or entry_idx is None:

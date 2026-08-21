@@ -486,7 +486,9 @@ std::wstring BuildSettingsJson() {
     std::wstring data_source = (timeframe == L"TICK") ? L"ticks" : L"mt5";
     std::wstring mode_text = GetComboText(g_analysis_mode);
     std::wstring analysis_mode = L"time_windows";
-    if (mode_text.find(L"N-bar") != std::wstring::npos) {
+    if (mode_text.find(L"День недели") != std::wstring::npos) {
+        analysis_mode = L"weekday_time_windows";
+    } else if (mode_text.find(L"N-bar") != std::wstring::npos) {
         analysis_mode = L"local_nbar";
     } else if (mode_text.find(L"Серии") != std::wstring::npos || mode_text.find(L"Развороты") != std::wstring::npos) {
         analysis_mode = L"streak_reversal";
@@ -724,7 +726,7 @@ const std::vector<std::wstring>& ResultHeaders() {
         L"avg_pnl_in_usd", L"avg_pnl_out_usd", L"total_pnl_out_usd", L"score", L"profit_factor_oos",
         L"max_drawdown_oos_usd", L"oos_win_rate_ci_low", L"oos_win_rate_ci_high", L"stability_score", L"walk_forward_positive_pct",
         L"curve_file", L"analysis_mode", L"pattern_key", L"feature_suffix",
-        L"horizon_bars", L"start_minute", L"duration_minutes",
+        L"horizon_bars", L"start_minute", L"duration_minutes", L"weekday",
         L"backtest_sl_atr", L"backtest_tp_atr", L"backtest_ev_usd",
         L"backtest_win_rate", L"backtest_trades", L"backtest_total_pnl_usd", L"backtest_test_ev_usd",
         L"backtest_test_win_rate", L"backtest_test_trades", L"backtest_ambiguous_trades",
@@ -1003,7 +1005,7 @@ std::wstring FieldValue(const ResultRow& row, const std::wstring& name) {
 std::wstring RowSignature(const ResultRow& row) {
     std::vector<std::wstring> keys = {
         L"symbol", L"timeframe", L"window", L"direction", L"analysis_mode",
-        L"pattern_key", L"feature_suffix", L"horizon_bars", L"start_minute", L"duration_minutes",
+        L"pattern_key", L"feature_suffix", L"horizon_bars", L"start_minute", L"duration_minutes", L"weekday",
         L"leader_symbol", L"leader_lookback_bars", L"leader_threshold_atr", L"lead_lag_delay_bars"};
     std::wostringstream out;
     for (const auto& key : keys) {
@@ -2802,6 +2804,7 @@ void CreateControls(HWND hwnd) {
     g_analysis_mode = CreateWindowExW(0, WC_COMBOBOXW, L"", WS_CHILD | WS_VISIBLE | WS_TABSTOP | CBS_DROPDOWNLIST, 0, 0, 100, 160, hwnd, reinterpret_cast<HMENU>(IDC_ANALYSIS_MODE), g_instance, nullptr);
     SendMessageW(g_analysis_mode, WM_SETFONT, reinterpret_cast<WPARAM>(g_font), TRUE);
     SendMessageW(g_analysis_mode, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(L"Временные окна"));
+    SendMessageW(g_analysis_mode, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(L"День недели и время"));
     SendMessageW(g_analysis_mode, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(L"Локальные N-bar"));
     SendMessageW(g_analysis_mode, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(L"Серии свечей"));
     SendMessageW(g_analysis_mode, CB_ADDSTRING, 0, reinterpret_cast<LPARAM>(L"Уровни: структура и ретест"));

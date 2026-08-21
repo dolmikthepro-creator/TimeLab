@@ -1,0 +1,2 @@
+symbol;timeframe;window;direction;exit_mode;train_trades;sl_atr;tp_atr;validation_trades;validation_avg_r;validation_positive_folds_pct;test_trades;test_ev_usd;test_win_rate;test_avg_r;test_profit_factor;test_max_drawdown_r;test_block_ci_low;test_block_ci_high;test_positive_folds_pct;test_stress_avg_r;strength
+XAUUSD;H1;Пт 02:00-13:00;LONG;fixed_tp;100;4.0;5.0;202;0.0463;100.0;236;2.17;55.51;0.0670;1.4396;2.9967;0.0092;0.1277;75.0;0.0504;confirmed

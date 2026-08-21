@@ -1,0 +1,7 @@
+﻿replication_id;symbol;year;trades;avg_r;profit_factor
+xauusd_friday_0200_1300_long_fixed;XAUUSD;2022;51;0.017016;1.105921
+xauusd_friday_0200_1300_long_fixed;XAUUSD;2023;51;0.104462;1.972743
+xauusd_friday_0200_1300_long_fixed;XAUUSD;2024;30;0.195489;2.565552
+nzdusd_monday_0200_0900_long_trailing;NZDUSD;2022;50;-0.114423;0.629677
+nzdusd_monday_0200_0900_long_trailing;NZDUSD;2023;51;-0.019151;0.92347
+nzdusd_monday_0200_0900_long_trailing;NZDUSD;2024;30;-0.062662;0.71473
