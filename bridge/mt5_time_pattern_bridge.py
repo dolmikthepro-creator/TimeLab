@@ -5191,6 +5191,213 @@ def backtest_basket(settings_path: Path, basket_path: Path, output_path: Path) -
     return 0 if rows else 2
 
 
+def replicate_frozen_basket(
+    settings_path: Path,
+    basket_path: Path,
+    cache_root: Path,
+    output_path: Path,
+    start_text: str,
+    end_text: str,
+) -> int:
+    settings = read_settings(settings_path)
+    candidates = read_basket(basket_path)
+    if not candidates:
+        log("Репликация: корзина пуста.")
+        return 2
+
+    start_dt = parse_date_bound(start_text, is_end=False)
+    end_dt = parse_date_bound(end_text, is_end=True)
+    if start_dt is None or end_dt is None or start_dt >= end_dt:
+        raise ValueError("Репликация требует корректный период --start/--end в формате YYYY-MM-DD.")
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    yearly_path = output_path.with_name(f"{output_path.stem}_yearly.csv")
+    notional = float(settings["margin_usd"]) * float(settings["leverage"])
+    lot_notional = max(1.0, float(settings.get("lot_notional_usd", 100000.0)))
+    commission = float(settings.get("commission_per_lot_usd", 7.0)) * (notional / lot_notional)
+    spread_bps = max(0.0, float(settings.get("backtest_spread_bps", 0.8)))
+    slippage_bps = max(0.0, float(settings.get("backtest_slippage_bps", 0.2)))
+    cost = commission + notional * (spread_bps + slippage_bps) * 0.0001
+    bootstrap_samples = int(settings.get("backtest_bootstrap_samples", 2000))
+
+    fields = [
+        "replication_id", "symbol", "timeframe", "window", "direction", "exit_mode",
+        "period_start", "period_end", "bars", "signals", "trades", "effective_trades",
+        "sl_atr", "tp_atr", "trailing_atr", "ev_usd", "win_rate_pct", "avg_r",
+        "profit_factor", "max_drawdown_r", "mean_ci_low", "mean_ci_high",
+        "block_length", "block_ci_low", "block_ci_high", "folds", "positive_folds_pct",
+        "worst_fold_r", "active_years", "positive_years_pct", "worst_year_r",
+        "stress_avg_r", "ambiguous_trades", "replicated",
+    ]
+    yearly_fields = ["replication_id", "symbol", "year", "trades", "avg_r", "profit_factor"]
+    rows: list[dict] = []
+    yearly_rows: list[dict] = []
+
+    for index, candidate in enumerate(candidates, start=1):
+        symbol = str(candidate.get("symbol", "")).upper()
+        timeframe = str(candidate.get("timeframe") or settings.get("timeframe", "H1")).upper()
+        progress(5 + 90 * (index - 1) / max(1, len(candidates)), f"Репликация {index}/{len(candidates)}: {symbol} {timeframe}")
+        bars = filter_bars_by_period(read_mt5_cache(cache_root, symbol, timeframe), start_dt, end_dt)
+        if not bars:
+            rows.append({
+                "replication_id": candidate.get("replication_id", candidate_identity(candidate)),
+                "symbol": symbol,
+                "timeframe": timeframe,
+                "window": candidate.get("window", ""),
+                "direction": candidate.get("direction", ""),
+                "exit_mode": candidate.get("backtest_exit_mode", "fixed_tp"),
+                "period_start": start_text,
+                "period_end": end_text,
+                "replicated": "no_data",
+            })
+            continue
+
+        trades = candidate_trades(candidate, bars, settings)
+        days = {bar_day_minute(bar)[0] for bar in bars}
+        direction = str(candidate.get("direction", "LONG")).upper()
+        exit_mode = str(candidate.get("backtest_exit_mode", "fixed_tp")).lower()
+        sl_mult = float(candidate.get("backtest_sl_atr") or 0.0)
+        if exit_mode == "atr_trailing":
+            tp_mult = float(candidate.get("backtest_trailing_atr") or 0.0)
+        else:
+            tp_mult = float(candidate.get("backtest_tp_atr") or 0.0)
+        if sl_mult <= 0.0 or tp_mult <= 0.0:
+            raise ValueError(f"Репликация {symbol}: отсутствуют замороженные параметры выхода.")
+
+        atr_values = compute_atr_price_values(bars, TF_MINUTES.get(timeframe, 60))
+        pnls, r_values, ambiguous, outcomes = simulate_candidate_period_details(
+            trades,
+            bars,
+            atr_values,
+            days,
+            direction,
+            sl_mult,
+            tp_mult,
+            notional,
+            cost,
+            include_outcomes=True,
+            exit_mode=exit_mode,
+        )
+        avg_r, profit_factor, max_drawdown_r = risk_statistics(r_values)
+        mean_ci_low, mean_ci_high = mean_confidence_interval(r_values)
+        effective_trades = effective_nonoverlapping_count(outcomes)
+        block_length = max(1, int(math.ceil(len(r_values) / max(1, effective_trades))))
+        seed_text = f"{candidate.get('replication_id', candidate_identity(candidate))}|{start_text}|{end_text}"
+        bootstrap_seed = int(hashlib.sha256(seed_text.encode("utf-8")).hexdigest()[:16], 16)
+        block_ci_low, block_ci_high = block_bootstrap_mean_ci(
+            r_values, block_length, bootstrap_samples, bootstrap_seed
+        )
+        fold_count = max(1, min(10, len({day[:4] for day in days})))
+        positive_folds_pct, worst_fold_r, actual_folds = period_fold_r_statistics(
+            trades,
+            bars,
+            atr_values,
+            days,
+            direction,
+            sl_mult,
+            tp_mult,
+            notional,
+            cost,
+            fold_count,
+            exit_mode,
+        )
+        _, stress_r_values, _, _ = simulate_candidate_period_details(
+            trades,
+            bars,
+            atr_values,
+            days,
+            direction,
+            sl_mult,
+            tp_mult,
+            notional,
+            cost * 2.0,
+            exit_mode=exit_mode,
+        )
+        stress_avg_r, _, _ = risk_statistics(stress_r_values)
+
+        yearly_values: dict[str, list[float]] = defaultdict(list)
+        for outcome in outcomes:
+            year = bar_day_minute(bars[int(outcome["entry_idx"])])[0][:4]
+            yearly_values[year].append(float(outcome["r_multiple"]))
+        for year in sorted(yearly_values):
+            year_avg_r, year_pf, _ = risk_statistics(yearly_values[year])
+            yearly_rows.append({
+                "replication_id": candidate.get("replication_id", candidate_identity(candidate)),
+                "symbol": symbol,
+                "year": year,
+                "trades": len(yearly_values[year]),
+                "avg_r": round(year_avg_r, 6),
+                "profit_factor": round(year_pf, 6) if math.isfinite(year_pf) else "inf",
+            })
+        year_averages = [sum(values) / len(values) for values in yearly_values.values() if values]
+        positive_years_pct = (
+            100.0 * sum(value > 0.0 for value in year_averages) / len(year_averages)
+            if year_averages else 0.0
+        )
+        worst_year_r = min(year_averages) if year_averages else 0.0
+        replicated = (
+            effective_trades >= int(settings["backtest_min_effective_trades"])
+            and avg_r > 0.0
+            and block_ci_low > 0.0
+            and profit_factor >= float(settings["backtest_min_test_profit_factor"])
+            and positive_folds_pct >= float(settings["backtest_min_test_positive_folds_pct"])
+            and positive_years_pct >= float(settings["backtest_min_test_positive_folds_pct"])
+            and stress_avg_r > 0.0
+        )
+        rows.append({
+            "replication_id": candidate.get("replication_id", candidate_identity(candidate)),
+            "symbol": symbol,
+            "timeframe": timeframe,
+            "window": candidate.get("window", ""),
+            "direction": direction,
+            "exit_mode": exit_mode,
+            "period_start": bar_day_minute(bars[0])[0],
+            "period_end": bar_day_minute(bars[-1])[0],
+            "bars": len(bars),
+            "signals": len(trades),
+            "trades": len(r_values),
+            "effective_trades": effective_trades,
+            "sl_atr": sl_mult,
+            "tp_atr": tp_mult if exit_mode == "fixed_tp" else "",
+            "trailing_atr": tp_mult if exit_mode == "atr_trailing" else "",
+            "ev_usd": round(sum(pnls) / len(pnls), 4) if pnls else 0.0,
+            "win_rate_pct": round(100.0 * sum(value > 0.0 for value in pnls) / len(pnls), 2) if pnls else 0.0,
+            "avg_r": round(avg_r, 6),
+            "profit_factor": round(profit_factor, 6) if math.isfinite(profit_factor) else "inf",
+            "max_drawdown_r": round(max_drawdown_r, 6),
+            "mean_ci_low": round(mean_ci_low, 6),
+            "mean_ci_high": round(mean_ci_high, 6),
+            "block_length": block_length,
+            "block_ci_low": round(block_ci_low, 6),
+            "block_ci_high": round(block_ci_high, 6),
+            "folds": actual_folds,
+            "positive_folds_pct": round(positive_folds_pct, 2),
+            "worst_fold_r": round(worst_fold_r, 6),
+            "active_years": len(year_averages),
+            "positive_years_pct": round(positive_years_pct, 2),
+            "worst_year_r": round(worst_year_r, 6),
+            "stress_avg_r": round(stress_avg_r, 6),
+            "ambiguous_trades": ambiguous,
+            "replicated": "yes" if replicated else "no",
+        })
+
+    with output_path.open("w", encoding="utf-8-sig", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=fields, delimiter=";", extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(rows)
+    with yearly_path.open("w", encoding="utf-8-sig", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=yearly_fields, delimiter=";", extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(yearly_rows)
+
+    progress(100, "Внешняя репликация готова")
+    replicated_count = sum(row.get("replicated") == "yes" for row in rows)
+    log(f"Репликация готова. Проверено: {len(rows)}, подтверждено: {replicated_count}.")
+    log(f"CSV: {output_path}")
+    log(f"Годовые результаты: {yearly_path}")
+    return 0 if replicated_count else 2
+
+
 def round_volume_down_or_none(volume: float, info) -> float | None:
     volume_min = float(getattr(info, "volume_min", 0.01) or 0.01)
     volume_max = float(getattr(info, "volume_max", 100.0) or 100.0)
@@ -6019,6 +6226,14 @@ def main() -> int:
     backtest.add_argument("--basket", required=True)
     backtest.add_argument("--output", required=True)
 
+    replicate = sub.add_parser("replicate-basket")
+    replicate.add_argument("--settings", required=True)
+    replicate.add_argument("--basket", required=True)
+    replicate.add_argument("--cache-root", required=True)
+    replicate.add_argument("--start", required=True)
+    replicate.add_argument("--end", required=True)
+    replicate.add_argument("--output", required=True)
+
     autotrade = sub.add_parser("autotrade")
     autotrade.add_argument("--settings", required=True)
     autotrade.add_argument("--basket", required=True)
@@ -6031,6 +6246,15 @@ def main() -> int:
             return run_analysis(Path(args.settings), Path(args.results), Path(args.summary))
         if args.command == "backtest-basket":
             return backtest_basket(Path(args.settings), Path(args.basket), Path(args.output))
+        if args.command == "replicate-basket":
+            return replicate_frozen_basket(
+                Path(args.settings),
+                Path(args.basket),
+                Path(args.cache_root),
+                Path(args.output),
+                args.start,
+                args.end,
+            )
         if args.command == "autotrade":
             return autotrade_basket(
                 Path(args.settings),

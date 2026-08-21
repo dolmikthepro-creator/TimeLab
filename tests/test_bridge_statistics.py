@@ -1,3 +1,4 @@
+import csv
 import tempfile
 import unittest
 from datetime import datetime, timezone
@@ -479,6 +480,46 @@ class StatisticsTests(unittest.TestCase):
         changed = dict(base)
         changed["leader_symbol"] = "USDJPY"
         self.assertNotEqual(bridge.candidate_identity(base), bridge.candidate_identity(changed))
+
+    def test_frozen_replication_reports_missing_cache_without_optimizing(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            settings_path = root / "settings.json"
+            basket_path = root / "basket.json"
+            output_path = root / "replication.csv"
+            bridge.atomic_write_json(settings_path, {
+                "symbols": ["EURUSD"],
+                "timeframe": "H1",
+                "margin_usd": 50,
+                "leverage": 100,
+            })
+            bridge.atomic_write_json(basket_path, {"candidates": [{
+                "replication_id": "frozen",
+                "symbol": "EURUSD",
+                "timeframe": "H1",
+                "direction": "SHORT",
+                "analysis_mode": "local_nbar",
+                "pattern_key": "squeeze_15",
+                "feature_suffix": "base",
+                "horizon_bars": 13,
+                "backtest_exit_mode": "fixed_tp",
+                "backtest_sl_atr": 5.0,
+                "backtest_tp_atr": 2.0,
+            }]})
+
+            code = bridge.replicate_frozen_basket(
+                settings_path,
+                basket_path,
+                root / "empty_cache",
+                output_path,
+                "2011-01-01",
+                "2024-08-04",
+            )
+
+            self.assertEqual(code, 2)
+            with output_path.open(encoding="utf-8-sig", newline="") as f:
+                rows = list(csv.DictReader(f, delimiter=";"))
+            self.assertEqual(rows[0]["replicated"], "no_data")
 
 
 if __name__ == "__main__":
