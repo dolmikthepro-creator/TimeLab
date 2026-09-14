@@ -147,14 +147,63 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\resource.h" />
+    <ClInclude Include="src\filter_expression.h" />
   </ItemGroup>
   <ItemGroup>
     <Image Include="assets\time_pattern.ico" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="bridge\trend_following_patterns.py">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <TargetPath>bridge\trend_following_patterns.py</TargetPath>
+    </None>
+    <None Include="bridge\research_score.py">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <TargetPath>bridge\research_score.py</TargetPath>
+    </None>
+    <None Include="bridge\saved_runs.py">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <TargetPath>bridge\saved_runs.py</TargetPath>
+    </None>
+    <None Include="bridge\flag_patterns.py">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <TargetPath>bridge\flag_patterns.py</TargetPath>
+    </None>
+    <None Include="bridge\trend_reversal_patterns.py">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <TargetPath>bridge\trend_reversal_patterns.py</TargetPath>
+    </None>
+    <None Include="bridge\mtf_reversal_patterns.py">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <TargetPath>bridge\mtf_reversal_patterns.py</TargetPath>
+    </None>
+    <None Include="bridge\sharp_sweep_patterns.py">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <TargetPath>bridge\sharp_sweep_patterns.py</TargetPath>
+    </None>
+    <None Include="bridge\level_acceptance_patterns.py">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <TargetPath>bridge\level_acceptance_patterns.py</TargetPath>
+    </None>
     <None Include="bridge\mt5_time_pattern_bridge.py">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <TargetPath>bridge\mt5_time_pattern_bridge.py</TargetPath>
+    </None>
+    <None Include="bridge\market_context.py">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <TargetPath>bridge\market_context.py</TargetPath>
+    </None>
+    <None Include="bridge\ev_patterns.py">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <TargetPath>bridge\ev_patterns.py</TargetPath>
+    </None>
+    <None Include="bridge\context_patterns.py">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <TargetPath>bridge\context_patterns.py</TargetPath>
+    </None>
+    <None Include="bridge\level_acceptance_v2.py">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <TargetPath>bridge\level_acceptance_v2.py</TargetPath>
     </None>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

@@ -1,0 +1,499 @@
+[
+  {
+    "capital": 1000.0,
+    "ending_usd": 503.0862738580895,
+    "profit_usd": -496.9137261419105,
+    "max_m15_dd_pct": 50.87171418052283,
+    "trades": 303,
+    "ev_usd": -1.6399792941977256,
+    "risk_pct": 1.0,
+    "stress": false,
+    "skipped": {
+      "min_lot": 52,
+      "usd_risk_cap": 1
+    },
+    "name": "M15",
+    "config": "M15:24:medium:structure"
+  },
+  {
+    "capital": 1000.0,
+    "ending_usd": 275.6259996523251,
+    "profit_usd": -724.3740003476748,
+    "max_m15_dd_pct": 72.8755873494481,
+    "trades": 311,
+    "ev_usd": -2.329176849992521,
+    "risk_pct": 1.0,
+    "stress": true,
+    "skipped": {
+      "min_lot": 45
+    },
+    "name": "M15",
+    "config": "M15:24:medium:structure"
+  },
+  {
+    "capital": 1000.0,
+    "ending_usd": 852.5733408628972,
+    "profit_usd": -147.42665913710277,
+    "max_m15_dd_pct": 14.764984878265706,
+    "trades": 56,
+    "ev_usd": -2.632618913162554,
+    "risk_pct": 1.0,
+    "stress": false,
+    "skipped": {},
+    "name": "M15_USDCHF",
+    "config": "M15:24:medium:structure"
+  },
+  {
+    "capital": 1000.0,
+    "ending_usd": 755.694563329342,
+    "profit_usd": -244.30543667065797,
+    "max_m15_dd_pct": 24.449147453282237,
+    "trades": 56,
+    "ev_usd": -4.362597083404611,
+    "risk_pct": 1.0,
+    "stress": true,
+    "skipped": {},
+    "name": "M15_USDCHF",
+    "config": "M15:24:medium:structure"
+  },
+  {
+    "capital": 1000.0,
+    "ending_usd": 825.0061404998607,
+    "profit_usd": -174.99385950013925,
+    "max_m15_dd_pct": 20.045364203974767,
+    "trades": 62,
+    "ev_usd": -2.8224816048409553,
+    "risk_pct": 1.0,
+    "stress": false,
+    "skipped": {},
+    "name": "M15_EURUSD",
+    "config": "M15:24:medium:structure"
+  },
+  {
+    "capital": 1000.0,
+    "ending_usd": 701.7640510000008,
+    "profit_usd": -298.2359489999992,
+    "max_m15_dd_pct": 31.49750991155869,
+    "trades": 62,
+    "ev_usd": -4.810257241935466,
+    "risk_pct": 1.0,
+    "stress": true,
+    "skipped": {},
+    "name": "M15_EURUSD",
+    "config": "M15:24:medium:structure"
+  },
+  {
+    "capital": 1000.0,
+    "ending_usd": 959.0343135691841,
+    "profit_usd": -40.965686430815936,
+    "max_m15_dd_pct": 13.700372591491346,
+    "trades": 112,
+    "ev_usd": -0.3657650574179921,
+    "risk_pct": 1.0,
+    "stress": false,
+    "skipped": {
+      "usd_risk_cap": 5,
+      "min_lot": 1
+    },
+    "name": "H1",
+    "config": "H1:24:medium:structure"
+  },
+  {
+    "capital": 1000.0,
+    "ending_usd": 881.2836860506978,
+    "profit_usd": -118.71631394930216,
+    "max_m15_dd_pct": 18.466501588772935,
+    "trades": 111,
+    "ev_usd": -1.0695163418856057,
+    "risk_pct": 1.0,
+    "stress": true,
+    "skipped": {
+      "usd_risk_cap": 6,
+      "min_lot": 1
+    },
+    "name": "H1",
+    "config": "H1:24:medium:structure"
+  },
+  {
+    "capital": 1000.0,
+    "ending_usd": 1013.1155544017905,
+    "profit_usd": 13.115554401790519,
+    "max_m15_dd_pct": 3.159225386881687,
+    "trades": 18,
+    "ev_usd": 0.7286419112105873,
+    "risk_pct": 1.0,
+    "stress": false,
+    "skipped": {},
+    "name": "H1_USDCHF",
+    "config": "H1:24:medium:structure"
+  },
+  {
+    "capital": 1000.0,
+    "ending_usd": 998.3480655144573,
+    "profit_usd": -1.6519344855427107,
+    "max_m15_dd_pct": 3.9197663759300267,
+    "trades": 18,
+    "ev_usd": -0.09177413808569851,
+    "risk_pct": 1.0,
+    "stress": true,
+    "skipped": {},
+    "name": "H1_USDCHF",
+    "config": "H1:24:medium:structure"
+  },
+  {
+    "capital": 1000.0,
+    "ending_usd": 1002.6476595000081,
+    "profit_usd": 2.6476595000081034,
+    "max_m15_dd_pct": 4.416826649666674,
+    "trades": 21,
+    "ev_usd": 0.1260790238099205,
+    "risk_pct": 1.0,
+    "stress": false,
+    "skipped": {},
+    "name": "H1_EURUSD",
+    "config": "H1:24:medium:structure"
+  },
+  {
+    "capital": 1000.0,
+    "ending_usd": 977.2075535000099,
+    "profit_usd": -22.792446499990092,
+    "max_m15_dd_pct": 5.136541414089611,
+    "trades": 21,
+    "ev_usd": -1.0853545952376298,
+    "risk_pct": 1.0,
+    "stress": true,
+    "skipped": {},
+    "name": "H1_EURUSD",
+    "config": "H1:24:medium:structure"
+  },
+  {
+    "capital": 1000.0,
+    "ending_usd": 722.0394990643424,
+    "profit_usd": -277.9605009356576,
+    "max_m15_dd_pct": 29.146790588013655,
+    "trades": 109,
+    "ev_usd": -2.550096338859246,
+    "risk_pct": 1.0,
+    "stress": false,
+    "skipped": {
+      "min_lot": 9
+    },
+    "name": "M15_H1",
+    "config": "M15_H1:24:medium:structure"
+  },
+  {
+    "capital": 1000.0,
+    "ending_usd": 570.2159076669784,
+    "profit_usd": -429.7840923330216,
+    "max_m15_dd_pct": 42.97840923330216,
+    "trades": 109,
+    "ev_usd": -3.9429733241561604,
+    "risk_pct": 1.0,
+    "stress": true,
+    "skipped": {
+      "min_lot": 9
+    },
+    "name": "M15_H1",
+    "config": "M15_H1:24:medium:structure"
+  },
+  {
+    "capital": 1000.0,
+    "ending_usd": 862.321822100143,
+    "profit_usd": -137.67817789985702,
+    "max_m15_dd_pct": 13.7678177899857,
+    "trades": 26,
+    "ev_usd": -5.295314534609883,
+    "risk_pct": 1.0,
+    "stress": false,
+    "skipped": {},
+    "name": "M15_H1_USDCHF",
+    "config": "M15_H1:24:medium:structure"
+  },
+  {
+    "capital": 1000.0,
+    "ending_usd": 831.8046776002316,
+    "profit_usd": -168.19532239976843,
+    "max_m15_dd_pct": 16.81953223997684,
+    "trades": 26,
+    "ev_usd": -6.469050861529553,
+    "risk_pct": 1.0,
+    "stress": true,
+    "skipped": {},
+    "name": "M15_H1_USDCHF",
+    "config": "M15_H1:24:medium:structure"
+  },
+  {
+    "capital": 1000.0,
+    "ending_usd": 933.9384032499757,
+    "profit_usd": -66.06159675002425,
+    "max_m15_dd_pct": 8.236596875450184,
+    "trades": 23,
+    "ev_usd": -2.8722433369575784,
+    "risk_pct": 1.0,
+    "stress": false,
+    "skipped": {},
+    "name": "M15_H1_EURUSD",
+    "config": "M15_H1:24:medium:structure"
+  },
+  {
+    "capital": 1000.0,
+    "ending_usd": 863.4491510000221,
+    "profit_usd": -136.55084899997792,
+    "max_m15_dd_pct": 15.033620077430818,
+    "trades": 23,
+    "ev_usd": -5.936993434781656,
+    "risk_pct": 1.0,
+    "stress": true,
+    "skipped": {},
+    "name": "M15_H1_EURUSD",
+    "config": "M15_H1:24:medium:structure"
+  },
+  {
+    "capital": 1000.0,
+    "ending_usd": 1007.500860672122,
+    "profit_usd": 7.50086067212203,
+    "max_m15_dd_pct": 4.284266349626735,
+    "trades": 33,
+    "ev_usd": 0.2272988082461286,
+    "risk_pct": 1.0,
+    "stress": false,
+    "skipped": {
+      "usd_risk_cap": 2
+    },
+    "name": "H1_H4",
+    "config": "H1_H4:24:medium:structure"
+  },
+  {
+    "capital": 1000.0,
+    "ending_usd": 986.4613830890561,
+    "profit_usd": -13.538616910943915,
+    "max_m15_dd_pct": 4.608320440167413,
+    "trades": 33,
+    "ev_usd": -0.41026111851346475,
+    "risk_pct": 1.0,
+    "stress": true,
+    "skipped": {
+      "usd_risk_cap": 2
+    },
+    "name": "H1_H4",
+    "config": "H1_H4:24:medium:structure"
+  },
+  {
+    "capital": 1000.0,
+    "ending_usd": 1003.9634285934653,
+    "profit_usd": 3.9634285934653235,
+    "max_m15_dd_pct": 3.0200201912840843,
+    "trades": 7,
+    "ev_usd": 0.5662040847807505,
+    "risk_pct": 1.0,
+    "stress": false,
+    "skipped": {},
+    "name": "H1_H4_USDCHF",
+    "config": "H1_H4:24:medium:structure"
+  },
+  {
+    "capital": 1000.0,
+    "ending_usd": 1000.2851486252075,
+    "profit_usd": 0.28514862520751194,
+    "max_m15_dd_pct": 3.1890632980144233,
+    "trades": 7,
+    "ev_usd": 0.04073551788678589,
+    "risk_pct": 1.0,
+    "stress": true,
+    "skipped": {},
+    "name": "H1_H4_USDCHF",
+    "config": "H1_H4:24:medium:structure"
+  },
+  {
+    "capital": 1000.0,
+    "ending_usd": 1011.5609597499985,
+    "profit_usd": 11.56095974999846,
+    "max_m15_dd_pct": 1.96196961133361,
+    "trades": 8,
+    "ev_usd": 1.4451199687498257,
+    "risk_pct": 1.0,
+    "stress": false,
+    "skipped": {},
+    "name": "H1_H4_EURUSD",
+    "config": "H1_H4:24:medium:structure"
+  },
+  {
+    "capital": 1000.0,
+    "ending_usd": 1004.6927359999967,
+    "profit_usd": 4.692735999996671,
+    "max_m15_dd_pct": 1.884826999106027,
+    "trades": 8,
+    "ev_usd": 0.5865919999995673,
+    "risk_pct": 1.0,
+    "stress": true,
+    "skipped": {},
+    "name": "H1_H4_EURUSD",
+    "config": "H1_H4:24:medium:structure"
+  },
+  {
+    "capital": 1000.0,
+    "ending_usd": 1057.4976773172157,
+    "profit_usd": 57.497677317215675,
+    "max_m15_dd_pct": 12.980723279022577,
+    "trades": 163,
+    "ev_usd": 0.3527464866086854,
+    "risk_pct": 1.0,
+    "stress": false,
+    "skipped": {
+      "max_positions": 1,
+      "usd_risk_cap": 14
+    },
+    "name": "H1_to_M15",
+    "config": "H1_to_M15:24:medium:structure"
+  },
+  {
+    "capital": 1000.0,
+    "ending_usd": 844.6993387413078,
+    "profit_usd": -155.30066125869223,
+    "max_m15_dd_pct": 21.470003578484206,
+    "trades": 163,
+    "ev_usd": -0.952764792998112,
+    "risk_pct": 1.0,
+    "stress": true,
+    "skipped": {
+      "usd_risk_cap": 14,
+      "min_lot": 1
+    },
+    "name": "H1_to_M15",
+    "config": "H1_to_M15:24:medium:structure"
+  },
+  {
+    "capital": 1000.0,
+    "ending_usd": 995.9506478066103,
+    "profit_usd": -4.049352193389723,
+    "max_m15_dd_pct": 5.380567567484323,
+    "trades": 27,
+    "ev_usd": -0.14997600716257992,
+    "risk_pct": 1.0,
+    "stress": false,
+    "skipped": {},
+    "name": "H1_to_M15_USDCHF",
+    "config": "H1_to_M15:24:medium:structure"
+  },
+  {
+    "capital": 1000.0,
+    "ending_usd": 958.2234785955584,
+    "profit_usd": -41.77652140444161,
+    "max_m15_dd_pct": 8.252661484170751,
+    "trades": 27,
+    "ev_usd": -1.5472785705348693,
+    "risk_pct": 1.0,
+    "stress": true,
+    "skipped": {},
+    "name": "H1_to_M15_USDCHF",
+    "config": "H1_to_M15:24:medium:structure"
+  },
+  {
+    "capital": 1000.0,
+    "ending_usd": 986.3499137500132,
+    "profit_usd": -13.65008624998677,
+    "max_m15_dd_pct": 6.896141989477199,
+    "trades": 35,
+    "ev_usd": -0.3900024642853474,
+    "risk_pct": 1.0,
+    "stress": false,
+    "skipped": {},
+    "name": "H1_to_M15_EURUSD",
+    "config": "H1_to_M15:24:medium:structure"
+  },
+  {
+    "capital": 1000.0,
+    "ending_usd": 945.5198050000173,
+    "profit_usd": -54.4801949999827,
+    "max_m15_dd_pct": 8.950752782632685,
+    "trades": 35,
+    "ev_usd": -1.5565769999995058,
+    "risk_pct": 1.0,
+    "stress": true,
+    "skipped": {},
+    "name": "H1_to_M15_EURUSD",
+    "config": "H1_to_M15:24:medium:structure"
+  },
+  {
+    "capital": 1000.0,
+    "ending_usd": 1067.1798820035988,
+    "profit_usd": 67.17988200359878,
+    "max_m15_dd_pct": 5.753845006892106,
+    "trades": 52,
+    "ev_usd": 1.2919208077615234,
+    "risk_pct": 1.0,
+    "stress": false,
+    "skipped": {
+      "usd_risk_cap": 4
+    },
+    "name": "H1_to_M15_H4",
+    "config": "H1_to_M15_H4:24:medium:structure"
+  },
+  {
+    "capital": 1000.0,
+    "ending_usd": 978.2236629876862,
+    "profit_usd": -21.776337012313775,
+    "max_m15_dd_pct": 8.0757595349323,
+    "trades": 52,
+    "ev_usd": -0.41877571177526274,
+    "risk_pct": 1.0,
+    "stress": true,
+    "skipped": {
+      "usd_risk_cap": 4
+    },
+    "name": "H1_to_M15_H4",
+    "config": "H1_to_M15_H4:24:medium:structure"
+  },
+  {
+    "capital": 1000.0,
+    "ending_usd": 1026.6466059298125,
+    "profit_usd": 26.646605929812495,
+    "max_m15_dd_pct": 3.576148435103934,
+    "trades": 10,
+    "ev_usd": 2.664660592981253,
+    "risk_pct": 1.0,
+    "stress": false,
+    "skipped": {},
+    "name": "H1_to_M15_H4_USDCHF",
+    "config": "H1_to_M15_H4:24:medium:structure"
+  },
+  {
+    "capital": 1000.0,
+    "ending_usd": 1013.8768447095246,
+    "profit_usd": 13.876844709524562,
+    "max_m15_dd_pct": 3.7738404440670705,
+    "trades": 10,
+    "ev_usd": 1.387684470952458,
+    "risk_pct": 1.0,
+    "stress": true,
+    "skipped": {},
+    "name": "H1_to_M15_H4_USDCHF",
+    "config": "H1_to_M15_H4:24:medium:structure"
+  },
+  {
+    "capital": 1000.0,
+    "ending_usd": 1036.3579907499902,
+    "profit_usd": 36.35799074999022,
+    "max_m15_dd_pct": 1.5778303192374472,
+    "trades": 10,
+    "ev_usd": 3.635799074999009,
+    "risk_pct": 1.0,
+    "stress": false,
+    "skipped": {},
+    "name": "H1_to_M15_H4_EURUSD",
+    "config": "H1_to_M15_H4:24:medium:structure"
+  },
+  {
+    "capital": 1000.0,
+    "ending_usd": 1018.2322164999928,
+    "profit_usd": 18.232216499992774,
+    "max_m15_dd_pct": 1.5685274812784051,
+    "trades": 10,
+    "ev_usd": 1.8232216499992666,
+    "risk_pct": 1.0,
+    "stress": true,
+    "skipped": {},
+    "name": "H1_to_M15_H4_EURUSD",
+    "config": "H1_to_M15_H4:24:medium:structure"
+  }
+]

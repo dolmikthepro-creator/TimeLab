@@ -1,0 +1,78 @@
+{
+  "status": "PASS",
+  "rows": 756,
+  "checks": [
+    {
+      "tf": "H1",
+      "symbol": "EURUSD",
+      "rows": 54
+    },
+    {
+      "tf": "H1",
+      "symbol": "GBPUSD",
+      "rows": 54
+    },
+    {
+      "tf": "H1",
+      "symbol": "USDJPY",
+      "rows": 54
+    },
+    {
+      "tf": "H1",
+      "symbol": "USDCHF",
+      "rows": 54
+    },
+    {
+      "tf": "H1",
+      "symbol": "USDCAD",
+      "rows": 54
+    },
+    {
+      "tf": "H1",
+      "symbol": "AUDUSD",
+      "rows": 54
+    },
+    {
+      "tf": "H1",
+      "symbol": "NZDUSD",
+      "rows": 54
+    },
+    {
+      "tf": "D1",
+      "symbol": "EURUSD",
+      "rows": 54
+    },
+    {
+      "tf": "D1",
+      "symbol": "GBPUSD",
+      "rows": 54
+    },
+    {
+      "tf": "D1",
+      "symbol": "USDJPY",
+      "rows": 54
+    },
+    {
+      "tf": "D1",
+      "symbol": "USDCHF",
+      "rows": 54
+    },
+    {
+      "tf": "D1",
+      "symbol": "USDCAD",
+      "rows": 54
+    },
+    {
+      "tf": "D1",
+      "symbol": "AUDUSD",
+      "rows": 54
+    },
+    {
+      "tf": "D1",
+      "symbol": "NZDUSD",
+      "rows": 54
+    }
+  ],
+  "autotrade_blocked": true,
+  "note": "App uses 60/20/20 splits and settings costs; strict research uses fixed separate protocol. Not numerically interchangeable."
+}

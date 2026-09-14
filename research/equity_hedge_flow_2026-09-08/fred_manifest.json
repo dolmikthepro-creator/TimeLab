@@ -1,0 +1,16 @@
+[
+  {
+    "symbol": "SP500",
+    "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=SP500&cosd=2017-12-01&coed=2026-08-21",
+    "ok": true,
+    "n": 2276,
+    "sha256": "01a4359e4be4cec85d11097136cba14901cbc54daf67fead810de57c4be00c4d"
+  },
+  {
+    "symbol": "NIKKEI225",
+    "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=NIKKEI225&cosd=2017-12-01&coed=2026-08-21",
+    "ok": true,
+    "n": 2276,
+    "sha256": "08ce6b12f963a8f194751ce3dab4a484f1f035c6e66337e4d80c8a19f81de0dd"
+  }
+]

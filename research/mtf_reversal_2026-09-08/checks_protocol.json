@@ -1,0 +1,23 @@
+{
+  "source_hash": "7552b6853a06b01985df18c04f587bb279e5dc8490bf9ba49cc3c875569b8b5b",
+  "tick_helper_hash": "599e46f3836dd74195964668ecf92d631bf18c11ef6acc838d9dcb91afd0e04e",
+  "selected": {
+    "M15": "M15:48:strong:fade",
+    "H1": "H1:48:strong:fade",
+    "M15_H1": "M15_H1:24:strong:fade",
+    "H1_H4": "H1_H4:48:strong:break_retest",
+    "H1_to_M15": "H1_to_M15:48:strong:fade",
+    "H1_to_M15_H4": "H1_to_M15_H4:48:strong:break_retest"
+  },
+  "fixed_rule_benchmark": {
+    "M15": "M15:24:medium:structure",
+    "H1": "H1:24:medium:structure",
+    "M15_H1": "M15_H1:24:medium:structure",
+    "H1_H4": "H1_H4:24:medium:structure",
+    "H1_to_M15": "H1_to_M15:24:medium:structure",
+    "H1_to_M15_H4": "H1_to_M15_H4:24:medium:structure"
+  },
+  "benchmark_reason": "Previous-task USDCHF/EURUSD H1 24bar medium structure is transferred to all6 architectures with same rule. Declared after primary study, no finalyear ranking. M15 clock horizon differs; H1 vs H1_to_M15 is the same setup and frozen stop.",
+  "tick_window": "2026-04-01..2026-07-10 all7pairs. First quote scheduled+1sec and+5min, actual bidask, stress3xspread. Individual riskunit paths, not tickcapital portfolios.",
+  "test_hash": "7de899c304161f074793d33bf6287e1c171fabc2f0d2789fc2cba151c3db4095"
+}

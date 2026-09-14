@@ -1,0 +1,36 @@
+﻿{
+  "protocol": "behavior fixed on Train; candidate selection on Validation with global BH-FDR; Test/tick archive unopened",
+  "train_period": "2025-04-11..2025-10-31",
+  "validation_period": "2025-11-01..2026-03-31",
+  "modeled_round_trip_cost_usd": 0.8500000000000001,
+  "notional_usd": 5000.0,
+  "fdr_q_limit": 0.1,
+  "candidates": [
+    {
+      "symbol": "XAUUSD",
+      "timeframe": "M5",
+      "analysis_mode": "symbol_symmetric_anomaly",
+      "pattern_family": "body_1.5",
+      "behavior": "CONTINUATION",
+      "horizon_bars": 1,
+      "train_trades": 1541,
+      "train_avg_r": 0.0216328,
+      "train_profit_factor": 1.04922926,
+      "validation_trades": 1133,
+      "validation_avg_r": 0.03242524,
+      "validation_profit_factor": 1.07237889,
+      "validation_positive_folds_pct": 100.0,
+      "validation_worst_fold_r": 0.01139816,
+      "validation_p_value": 0.20996637427054926,
+      "validation_fdr_q": 1.0,
+      "pretest_eligible": 1,
+      "modeled_round_trip_cost_usd": 0.28546763,
+      "modeled_round_trip_cost_bps": 0.57093526,
+      "score": 0.7281616,
+      "candidate_tier": "EXPLORATORY_CHAMPION",
+      "discovery_fdr_pass": 0,
+      "replication_id": "xauusd_m5_body_1.5_continuation_1"
+    }
+  ],
+  "candidate_sha256": "F3FA991E2EBB5609625FEA5C6E50CB9897FC2FB8D80237E00987016E7B9D8019"
+}

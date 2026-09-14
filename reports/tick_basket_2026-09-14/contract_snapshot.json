@@ -1,0 +1,41 @@
+{
+  "server": "ICMarketsSC-Demo",
+  "currency": "USD",
+  "commission_assumption": 7.0,
+  "contracts": {
+    "GBPUSD": {
+      "trade_contract_size": 100000.0,
+      "volume_min": 0.01,
+      "volume_step": 0.01,
+      "volume_max": 200.0,
+      "trade_tick_size": 1e-05,
+      "currency_base": "GBP",
+      "currency_profit": "USD",
+      "trade_stops_level": 0,
+      "point": 1e-05
+    },
+    "USDJPY": {
+      "trade_contract_size": 100000.0,
+      "volume_min": 0.01,
+      "volume_step": 0.01,
+      "volume_max": 200.0,
+      "trade_tick_size": 0.001,
+      "currency_base": "USD",
+      "currency_profit": "JPY",
+      "trade_stops_level": 0,
+      "point": 0.001
+    },
+    "XAUUSD": {
+      "trade_contract_size": 100.0,
+      "volume_min": 0.01,
+      "volume_step": 0.01,
+      "volume_max": 100.0,
+      "trade_tick_size": 0.01,
+      "currency_base": "XAU",
+      "currency_profit": "USD",
+      "trade_stops_level": 0,
+      "point": 0.01
+    }
+  },
+  "source": "current contract specifications; no account identifiers or trades read"
+}

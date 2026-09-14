@@ -1,0 +1,50 @@
+﻿[
+  {
+    "timeframe": "M2",
+    "datasets": 48,
+    "beam_candidates": 4117,
+    "development_candidates": 238
+  },
+  {
+    "timeframe": "M1",
+    "datasets": 48,
+    "beam_candidates": 3991,
+    "development_candidates": 144
+  },
+  {
+    "timeframe": "M5",
+    "datasets": 48,
+    "beam_candidates": 4301,
+    "development_candidates": 240
+  },
+  {
+    "timeframe": "M15",
+    "datasets": 48,
+    "beam_candidates": 4224,
+    "development_candidates": 179
+  },
+  {
+    "timeframe": "M30",
+    "datasets": 48,
+    "beam_candidates": 3840,
+    "development_candidates": 181
+  },
+  {
+    "timeframe": "H4",
+    "datasets": 36,
+    "beam_candidates": 3409,
+    "development_candidates": 261
+  },
+  {
+    "timeframe": "D1",
+    "datasets": 36,
+    "beam_candidates": 3456,
+    "development_candidates": 160
+  },
+  {
+    "timeframe": "H1",
+    "datasets": 48,
+    "beam_candidates": 4608,
+    "development_candidates": 274
+  }
+]

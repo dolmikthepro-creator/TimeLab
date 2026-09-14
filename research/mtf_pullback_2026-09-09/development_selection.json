@@ -1,0 +1,11 @@
+{
+  "none_market": "none_market:48:strong:structure",
+  "none_limit25": "none_limit25:48:strong:structure",
+  "none_limit50": "none_limit50:24:medium:two_closes",
+  "strict_market": "strict_market:48:strong:two_closes",
+  "strict_limit25": "strict_limit25:48:strong:two_closes",
+  "strict_limit50": "strict_limit50:48:strong:two_closes",
+  "relaxed_market": "relaxed_market:24:medium:two_closes",
+  "relaxed_limit25": "relaxed_limit25:24:medium:two_closes",
+  "relaxed_limit50": "relaxed_limit50:24:medium:two_closes"
+}

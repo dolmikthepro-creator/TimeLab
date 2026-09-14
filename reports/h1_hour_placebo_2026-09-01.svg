@@ -1,0 +1,381 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="1113" viewBox="0 0 1180 1113">
+<defs>
+<filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity="0.12"/></filter>
+</defs>
+<rect width="1180" height="1113" fill="#f8fafc"/>
+<text x="45" y="55" font-family="Segoe UI, Arial" font-size="27" font-weight="700" fill="#0f172a">Контроль времени: одна H1-форма на каждом часу</text>
+<text x="45" y="84" font-family="Segoe UI, Arial" font-size="15" fill="#475569">Не меняем свечи и правила — меняем только час входа, 02:00–22:00 UTC</text>
+<rect x="45" y="112" width="250" height="88" rx="12" fill="#ffffff" filter="url(#shadow)"/>
+<text x="62" y="140" font-family="Segoe UI, Arial" font-size="13" fill="#64748b">22:00 · Final Test</text>
+<text x="62" y="177" font-family="Segoe UI, Arial" font-size="24" font-weight="700" fill="#14532d">63.85% · N=130</text>
+<rect x="320" y="112" width="250" height="88" rx="12" fill="#ffffff" filter="url(#shadow)"/>
+<text x="337" y="140" font-family="Segoe UI, Arial" font-size="13" fill="#64748b">Место среди 21 часа</text>
+<text x="337" y="177" font-family="Segoe UI, Arial" font-size="24" font-weight="700" fill="#0f172a">1 из 21</text>
+<rect x="595" y="112" width="250" height="88" rx="12" fill="#ffffff" filter="url(#shadow)"/>
+<text x="612" y="140" font-family="Segoe UI, Arial" font-size="13" fill="#64748b">Поправка Holm</text>
+<text x="612" y="177" font-family="Segoe UI, Arial" font-size="24" font-weight="700" fill="#0f172a">q = 0.0212</text>
+<rect x="870" y="112" width="250" height="88" rx="12" fill="#ffffff" filter="url(#shadow)"/>
+<text x="887" y="140" font-family="Segoe UI, Arial" font-size="13" fill="#64748b">Все другие часы</text>
+<text x="887" y="177" font-family="Segoe UI, Arial" font-size="24" font-weight="700" fill="#0f172a">52.02% · N=2084</text>
+<text x="45" y="232" font-family="Segoe UI, Arial" font-size="15" font-weight="600" fill="#334155">Разница 22:00 против остальных: +11.83 п.п.; p=0.0044</text>
+<rect x="45" y="250" width="17" height="17" rx="3" fill="#fca5a5"/>
+<text x="69" y="264" font-family="Segoe UI, Arial" font-size="12" fill="#475569">&lt;50%</text>
+<rect x="130" y="250" width="17" height="17" rx="3" fill="#e2e8f0"/>
+<text x="154" y="264" font-family="Segoe UI, Arial" font-size="12" fill="#475569">≈50%</text>
+<rect x="222" y="250" width="17" height="17" rx="3" fill="#86efac"/>
+<text x="246" y="264" font-family="Segoe UI, Arial" font-size="12" fill="#475569">60–65%</text>
+<rect x="330" y="250" width="17" height="17" rx="3" fill="#16a34a"/>
+<text x="354" y="264" font-family="Segoe UI, Arial" font-size="12" fill="#475569">≥70%</text>
+<rect x="435" y="247" width="19" height="23" rx="3" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+<text x="463" y="264" font-family="Segoe UI, Arial" font-size="12" fill="#475569">выбранный час 22:00</text>
+<rect x="45" y="300" width="80" height="30" rx="4" fill="#1e293b"/>
+<text x="85.0" y="320" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" font-weight="700" fill="#ffffff">UTC</text>
+<rect x="130" y="300" width="205" height="30" rx="4" fill="#1e293b"/>
+<text x="232.5" y="320" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" font-weight="700" fill="#ffffff">Train</text>
+<rect x="340" y="300" width="205" height="30" rx="4" fill="#1e293b"/>
+<text x="442.5" y="320" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" font-weight="700" fill="#ffffff">Validation</text>
+<rect x="550" y="300" width="205" height="30" rx="4" fill="#1e293b"/>
+<text x="652.5" y="320" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" font-weight="700" fill="#ffffff">Calibration</text>
+<rect x="760" y="300" width="205" height="30" rx="4" fill="#1e293b"/>
+<text x="862.5" y="320" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" font-weight="700" fill="#ffffff">FINAL TEST</text>
+<rect x="970" y="300" width="165" height="30" rx="4" fill="#1e293b"/>
+<text x="1052.5" y="320" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" font-weight="700" fill="#ffffff">Final Holm q</text>
+<rect x="45" y="334" width="80" height="28" rx="4" fill="#ffffff"/>
+<text x="85" y="353" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="600" fill="#0f172a">02:00</text>
+<rect x="130" y="334" width="205" height="28" rx="4" fill="#bbf7d0"/>
+<text x="192" y="353" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">55.4%</text>
+<text x="277" y="353" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=177</text>
+<rect x="340" y="334" width="205" height="28" rx="4" fill="#16a34a"/>
+<text x="402" y="353" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#ffffff">76.6%</text>
+<text x="487" y="353" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#ffffff">N=47</text>
+<rect x="550" y="334" width="205" height="28" rx="4" fill="#fecaca"/>
+<text x="612" y="353" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">47.1%</text>
+<text x="697" y="353" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=17</text>
+<rect x="760" y="334" width="205" height="28" rx="4" fill="#86efac"/>
+<text x="822" y="353" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">63.2%</text>
+<text x="907" y="353" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=38</text>
+<rect x="970" y="334" width="165" height="28" rx="4" fill="#ffffff"/>
+<text x="1052.5" y="353" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" font-weight="500" fill="#0f172a">1.0000</text>
+<rect x="45" y="368" width="80" height="28" rx="4" fill="#ffffff"/>
+<text x="85" y="387" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="600" fill="#0f172a">03:00</text>
+<rect x="130" y="368" width="205" height="28" rx="4" fill="#dcfce7"/>
+<text x="192" y="387" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">54.3%</text>
+<text x="277" y="387" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=258</text>
+<rect x="340" y="368" width="205" height="28" rx="4" fill="#dcfce7"/>
+<text x="402" y="387" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">54.3%</text>
+<text x="487" y="387" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=70</text>
+<rect x="550" y="368" width="205" height="28" rx="4" fill="#fecaca"/>
+<text x="612" y="387" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">48.3%</text>
+<text x="697" y="387" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=87</text>
+<rect x="760" y="368" width="205" height="28" rx="4" fill="#e2e8f0"/>
+<text x="822" y="387" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">50.6%</text>
+<text x="907" y="387" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=85</text>
+<rect x="970" y="368" width="165" height="28" rx="4" fill="#ffffff"/>
+<text x="1052.5" y="387" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" font-weight="500" fill="#0f172a">1.0000</text>
+<rect x="45" y="402" width="80" height="28" rx="4" fill="#ffffff"/>
+<text x="85" y="421" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="600" fill="#0f172a">04:00</text>
+<rect x="130" y="402" width="205" height="28" rx="4" fill="#bbf7d0"/>
+<text x="192" y="421" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">57.8%</text>
+<text x="277" y="421" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=232</text>
+<rect x="340" y="402" width="205" height="28" rx="4" fill="#fecaca"/>
+<text x="402" y="421" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">48.3%</text>
+<text x="487" y="421" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=120</text>
+<rect x="550" y="402" width="205" height="28" rx="4" fill="#e2e8f0"/>
+<text x="612" y="421" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">50.5%</text>
+<text x="697" y="421" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=105</text>
+<rect x="760" y="402" width="205" height="28" rx="4" fill="#bbf7d0"/>
+<text x="822" y="421" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">57.1%</text>
+<text x="907" y="421" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=133</text>
+<rect x="970" y="402" width="165" height="28" rx="4" fill="#ffffff"/>
+<text x="1052.5" y="421" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" font-weight="500" fill="#0f172a">1.0000</text>
+<rect x="45" y="436" width="80" height="28" rx="4" fill="#ffffff"/>
+<text x="85" y="455" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="600" fill="#0f172a">05:00</text>
+<rect x="130" y="436" width="205" height="28" rx="4" fill="#bbf7d0"/>
+<text x="192" y="455" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">58.6%</text>
+<text x="277" y="455" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=266</text>
+<rect x="340" y="436" width="205" height="28" rx="4" fill="#dcfce7"/>
+<text x="402" y="455" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">52.5%</text>
+<text x="487" y="455" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=120</text>
+<rect x="550" y="436" width="205" height="28" rx="4" fill="#4ade80"/>
+<text x="612" y="455" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">68.8%</text>
+<text x="697" y="455" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=80</text>
+<rect x="760" y="436" width="205" height="28" rx="4" fill="#bbf7d0"/>
+<text x="822" y="455" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">57.8%</text>
+<text x="907" y="455" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=109</text>
+<rect x="970" y="436" width="165" height="28" rx="4" fill="#ffffff"/>
+<text x="1052.5" y="455" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" font-weight="500" fill="#0f172a">1.0000</text>
+<rect x="45" y="470" width="80" height="28" rx="4" fill="#ffffff"/>
+<text x="85" y="489" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="600" fill="#0f172a">06:00</text>
+<rect x="130" y="470" width="205" height="28" rx="4" fill="#e2e8f0"/>
+<text x="192" y="489" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">50.5%</text>
+<text x="277" y="489" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=204</text>
+<rect x="340" y="470" width="205" height="28" rx="4" fill="#bbf7d0"/>
+<text x="402" y="489" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">55.0%</text>
+<text x="487" y="489" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=120</text>
+<rect x="550" y="470" width="205" height="28" rx="4" fill="#bbf7d0"/>
+<text x="612" y="489" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">55.3%</text>
+<text x="697" y="489" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=76</text>
+<rect x="760" y="470" width="205" height="28" rx="4" fill="#bbf7d0"/>
+<text x="822" y="489" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">59.4%</text>
+<text x="907" y="489" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=64</text>
+<rect x="970" y="470" width="165" height="28" rx="4" fill="#ffffff"/>
+<text x="1052.5" y="489" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" font-weight="500" fill="#0f172a">1.0000</text>
+<rect x="45" y="504" width="80" height="28" rx="4" fill="#ffffff"/>
+<text x="85" y="523" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="600" fill="#0f172a">07:00</text>
+<rect x="130" y="504" width="205" height="28" rx="4" fill="#fecaca"/>
+<text x="192" y="523" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">49.3%</text>
+<text x="277" y="523" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=146</text>
+<rect x="340" y="504" width="205" height="28" rx="4" fill="#fecaca"/>
+<text x="402" y="523" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">47.8%</text>
+<text x="487" y="523" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=90</text>
+<rect x="550" y="504" width="205" height="28" rx="4" fill="#86efac"/>
+<text x="612" y="523" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">60.0%</text>
+<text x="697" y="523" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=50</text>
+<rect x="760" y="504" width="205" height="28" rx="4" fill="#dcfce7"/>
+<text x="822" y="523" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">52.5%</text>
+<text x="907" y="523" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=61</text>
+<rect x="970" y="504" width="165" height="28" rx="4" fill="#ffffff"/>
+<text x="1052.5" y="523" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" font-weight="500" fill="#0f172a">1.0000</text>
+<rect x="45" y="538" width="80" height="28" rx="4" fill="#ffffff"/>
+<text x="85" y="557" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="600" fill="#0f172a">08:00</text>
+<rect x="130" y="538" width="205" height="28" rx="4" fill="#bbf7d0"/>
+<text x="192" y="557" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">56.1%</text>
+<text x="277" y="557" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=180</text>
+<rect x="340" y="538" width="205" height="28" rx="4" fill="#bbf7d0"/>
+<text x="402" y="557" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">58.6%</text>
+<text x="487" y="557" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=87</text>
+<rect x="550" y="538" width="205" height="28" rx="4" fill="#bbf7d0"/>
+<text x="612" y="557" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">58.7%</text>
+<text x="697" y="557" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=63</text>
+<rect x="760" y="538" width="205" height="28" rx="4" fill="#fca5a5"/>
+<text x="822" y="557" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">43.9%</text>
+<text x="907" y="557" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=82</text>
+<rect x="970" y="538" width="165" height="28" rx="4" fill="#ffffff"/>
+<text x="1052.5" y="557" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" font-weight="500" fill="#0f172a">1.0000</text>
+<rect x="45" y="572" width="80" height="28" rx="4" fill="#ffffff"/>
+<text x="85" y="591" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="600" fill="#0f172a">09:00</text>
+<rect x="130" y="572" width="205" height="28" rx="4" fill="#86efac"/>
+<text x="192" y="591" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">63.3%</text>
+<text x="277" y="591" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=300</text>
+<rect x="340" y="572" width="205" height="28" rx="4" fill="#dcfce7"/>
+<text x="402" y="591" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">52.3%</text>
+<text x="487" y="591" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=111</text>
+<rect x="550" y="572" width="205" height="28" rx="4" fill="#dcfce7"/>
+<text x="612" y="591" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">54.8%</text>
+<text x="697" y="591" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=84</text>
+<rect x="760" y="572" width="205" height="28" rx="4" fill="#bbf7d0"/>
+<text x="822" y="591" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">57.4%</text>
+<text x="907" y="591" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=61</text>
+<rect x="970" y="572" width="165" height="28" rx="4" fill="#ffffff"/>
+<text x="1052.5" y="591" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" font-weight="500" fill="#0f172a">1.0000</text>
+<rect x="45" y="606" width="80" height="28" rx="4" fill="#ffffff"/>
+<text x="85" y="625" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="600" fill="#0f172a">10:00</text>
+<rect x="130" y="606" width="205" height="28" rx="4" fill="#bbf7d0"/>
+<text x="192" y="625" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">55.6%</text>
+<text x="277" y="625" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=387</text>
+<rect x="340" y="606" width="205" height="28" rx="4" fill="#e2e8f0"/>
+<text x="402" y="625" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">50.0%</text>
+<text x="487" y="625" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=152</text>
+<rect x="550" y="606" width="205" height="28" rx="4" fill="#e2e8f0"/>
+<text x="612" y="625" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">50.4%</text>
+<text x="697" y="625" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=135</text>
+<rect x="760" y="606" width="205" height="28" rx="4" fill="#fecaca"/>
+<text x="822" y="625" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">48.2%</text>
+<text x="907" y="625" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=114</text>
+<rect x="970" y="606" width="165" height="28" rx="4" fill="#ffffff"/>
+<text x="1052.5" y="625" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" font-weight="500" fill="#0f172a">1.0000</text>
+<rect x="45" y="640" width="80" height="28" rx="4" fill="#ffffff"/>
+<text x="85" y="659" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="600" fill="#0f172a">11:00</text>
+<rect x="130" y="640" width="205" height="28" rx="4" fill="#dcfce7"/>
+<text x="192" y="659" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">54.5%</text>
+<text x="277" y="659" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=413</text>
+<rect x="340" y="640" width="205" height="28" rx="4" fill="#fecaca"/>
+<text x="402" y="659" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">48.9%</text>
+<text x="487" y="659" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=233</text>
+<rect x="550" y="640" width="205" height="28" rx="4" fill="#dcfce7"/>
+<text x="612" y="659" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">54.2%</text>
+<text x="697" y="659" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=155</text>
+<rect x="760" y="640" width="205" height="28" rx="4" fill="#fecaca"/>
+<text x="822" y="659" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">48.8%</text>
+<text x="907" y="659" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=162</text>
+<rect x="970" y="640" width="165" height="28" rx="4" fill="#ffffff"/>
+<text x="1052.5" y="659" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" font-weight="500" fill="#0f172a">1.0000</text>
+<rect x="45" y="674" width="80" height="28" rx="4" fill="#ffffff"/>
+<text x="85" y="693" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="600" fill="#0f172a">12:00</text>
+<rect x="130" y="674" width="205" height="28" rx="4" fill="#dcfce7"/>
+<text x="192" y="693" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">53.1%</text>
+<text x="277" y="693" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=416</text>
+<rect x="340" y="674" width="205" height="28" rx="4" fill="#dcfce7"/>
+<text x="402" y="693" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">53.8%</text>
+<text x="487" y="693" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=195</text>
+<rect x="550" y="674" width="205" height="28" rx="4" fill="#e2e8f0"/>
+<text x="612" y="693" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">50.8%</text>
+<text x="697" y="693" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=124</text>
+<rect x="760" y="674" width="205" height="28" rx="4" fill="#fecaca"/>
+<text x="822" y="693" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">46.3%</text>
+<text x="907" y="693" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=123</text>
+<rect x="970" y="674" width="165" height="28" rx="4" fill="#ffffff"/>
+<text x="1052.5" y="693" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" font-weight="500" fill="#0f172a">1.0000</text>
+<rect x="45" y="708" width="80" height="28" rx="4" fill="#ffffff"/>
+<text x="85" y="727" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="600" fill="#0f172a">13:00</text>
+<rect x="130" y="708" width="205" height="28" rx="4" fill="#86efac"/>
+<text x="192" y="727" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">63.1%</text>
+<text x="277" y="727" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=360</text>
+<rect x="340" y="708" width="205" height="28" rx="4" fill="#86efac"/>
+<text x="402" y="727" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">60.0%</text>
+<text x="487" y="727" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=165</text>
+<rect x="550" y="708" width="205" height="28" rx="4" fill="#dcfce7"/>
+<text x="612" y="727" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">52.2%</text>
+<text x="697" y="727" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=115</text>
+<rect x="760" y="708" width="205" height="28" rx="4" fill="#dcfce7"/>
+<text x="822" y="727" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">54.3%</text>
+<text x="907" y="727" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=116</text>
+<rect x="970" y="708" width="165" height="28" rx="4" fill="#ffffff"/>
+<text x="1052.5" y="727" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" font-weight="500" fill="#0f172a">1.0000</text>
+<rect x="45" y="742" width="80" height="28" rx="4" fill="#ffffff"/>
+<text x="85" y="761" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="600" fill="#0f172a">14:00</text>
+<rect x="130" y="742" width="205" height="28" rx="4" fill="#e2e8f0"/>
+<text x="192" y="761" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">51.1%</text>
+<text x="277" y="761" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=325</text>
+<rect x="340" y="742" width="205" height="28" rx="4" fill="#bbf7d0"/>
+<text x="402" y="761" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">57.0%</text>
+<text x="487" y="761" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=207</text>
+<rect x="550" y="742" width="205" height="28" rx="4" fill="#fecaca"/>
+<text x="612" y="761" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">45.7%</text>
+<text x="697" y="761" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=116</text>
+<rect x="760" y="742" width="205" height="28" rx="4" fill="#bbf7d0"/>
+<text x="822" y="761" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">57.6%</text>
+<text x="907" y="761" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=99</text>
+<rect x="970" y="742" width="165" height="28" rx="4" fill="#ffffff"/>
+<text x="1052.5" y="761" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" font-weight="500" fill="#0f172a">1.0000</text>
+<rect x="45" y="776" width="80" height="28" rx="4" fill="#ffffff"/>
+<text x="85" y="795" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="600" fill="#0f172a">15:00</text>
+<rect x="130" y="776" width="205" height="28" rx="4" fill="#e2e8f0"/>
+<text x="192" y="795" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">51.0%</text>
+<text x="277" y="795" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=388</text>
+<rect x="340" y="776" width="205" height="28" rx="4" fill="#e2e8f0"/>
+<text x="402" y="795" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">50.9%</text>
+<text x="487" y="795" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=165</text>
+<rect x="550" y="776" width="205" height="28" rx="4" fill="#bbf7d0"/>
+<text x="612" y="795" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">55.0%</text>
+<text x="697" y="795" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=140</text>
+<rect x="760" y="776" width="205" height="28" rx="4" fill="#bbf7d0"/>
+<text x="822" y="795" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">59.7%</text>
+<text x="907" y="795" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=124</text>
+<rect x="970" y="776" width="165" height="28" rx="4" fill="#ffffff"/>
+<text x="1052.5" y="795" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" font-weight="500" fill="#0f172a">0.3845</text>
+<rect x="45" y="810" width="80" height="28" rx="4" fill="#ffffff"/>
+<text x="85" y="829" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="600" fill="#0f172a">16:00</text>
+<rect x="130" y="810" width="205" height="28" rx="4" fill="#dcfce7"/>
+<text x="192" y="829" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">52.7%</text>
+<text x="277" y="829" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=455</text>
+<rect x="340" y="810" width="205" height="28" rx="4" fill="#e2e8f0"/>
+<text x="402" y="829" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">50.3%</text>
+<text x="487" y="829" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=187</text>
+<rect x="550" y="810" width="205" height="28" rx="4" fill="#dcfce7"/>
+<text x="612" y="829" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">52.6%</text>
+<text x="697" y="829" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=173</text>
+<rect x="760" y="810" width="205" height="28" rx="4" fill="#fecaca"/>
+<text x="822" y="829" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">46.6%</text>
+<text x="907" y="829" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=148</text>
+<rect x="970" y="810" width="165" height="28" rx="4" fill="#ffffff"/>
+<text x="1052.5" y="829" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" font-weight="500" fill="#0f172a">1.0000</text>
+<rect x="45" y="844" width="80" height="28" rx="4" fill="#ffffff"/>
+<text x="85" y="863" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="600" fill="#0f172a">17:00</text>
+<rect x="130" y="844" width="205" height="28" rx="4" fill="#dcfce7"/>
+<text x="192" y="863" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">54.5%</text>
+<text x="277" y="863" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=602</text>
+<rect x="340" y="844" width="205" height="28" rx="4" fill="#dcfce7"/>
+<text x="402" y="863" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">52.2%</text>
+<text x="487" y="863" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=182</text>
+<rect x="550" y="844" width="205" height="28" rx="4" fill="#e2e8f0"/>
+<text x="612" y="863" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">50.0%</text>
+<text x="697" y="863" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=144</text>
+<rect x="760" y="844" width="205" height="28" rx="4" fill="#bbf7d0"/>
+<text x="822" y="863" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">55.6%</text>
+<text x="907" y="863" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=142</text>
+<rect x="970" y="844" width="165" height="28" rx="4" fill="#ffffff"/>
+<text x="1052.5" y="863" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" font-weight="500" fill="#0f172a">1.0000</text>
+<rect x="45" y="878" width="80" height="28" rx="4" fill="#ffffff"/>
+<text x="85" y="897" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="600" fill="#0f172a">18:00</text>
+<rect x="130" y="878" width="205" height="28" rx="4" fill="#86efac"/>
+<text x="192" y="897" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">61.0%</text>
+<text x="277" y="897" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=510</text>
+<rect x="340" y="878" width="205" height="28" rx="4" fill="#bbf7d0"/>
+<text x="402" y="897" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">56.1%</text>
+<text x="487" y="897" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=205</text>
+<rect x="550" y="878" width="205" height="28" rx="4" fill="#bbf7d0"/>
+<text x="612" y="897" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">57.3%</text>
+<text x="697" y="897" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=131</text>
+<rect x="760" y="878" width="205" height="28" rx="4" fill="#fecaca"/>
+<text x="822" y="897" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">49.2%</text>
+<text x="907" y="897" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=128</text>
+<rect x="970" y="878" width="165" height="28" rx="4" fill="#ffffff"/>
+<text x="1052.5" y="897" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" font-weight="500" fill="#0f172a">1.0000</text>
+<rect x="45" y="912" width="80" height="28" rx="4" fill="#ffffff"/>
+<text x="85" y="931" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="600" fill="#0f172a">19:00</text>
+<rect x="130" y="912" width="205" height="28" rx="4" fill="#86efac"/>
+<text x="192" y="931" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">60.3%</text>
+<text x="277" y="931" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=302</text>
+<rect x="340" y="912" width="205" height="28" rx="4" fill="#dcfce7"/>
+<text x="402" y="931" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">52.3%</text>
+<text x="487" y="931" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=176</text>
+<rect x="550" y="912" width="205" height="28" rx="4" fill="#fecaca"/>
+<text x="612" y="931" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">47.5%</text>
+<text x="697" y="931" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=158</text>
+<rect x="760" y="912" width="205" height="28" rx="4" fill="#dcfce7"/>
+<text x="822" y="931" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">54.3%</text>
+<text x="907" y="931" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=138</text>
+<rect x="970" y="912" width="165" height="28" rx="4" fill="#ffffff"/>
+<text x="1052.5" y="931" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" font-weight="500" fill="#0f172a">1.0000</text>
+<rect x="45" y="946" width="80" height="28" rx="4" fill="#ffffff"/>
+<text x="85" y="965" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="600" fill="#0f172a">20:00</text>
+<rect x="130" y="946" width="205" height="28" rx="4" fill="#bbf7d0"/>
+<text x="192" y="965" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">56.0%</text>
+<text x="277" y="965" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=209</text>
+<rect x="340" y="946" width="205" height="28" rx="4" fill="#4ade80"/>
+<text x="402" y="965" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">65.8%</text>
+<text x="487" y="965" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=146</text>
+<rect x="550" y="946" width="205" height="28" rx="4" fill="#bbf7d0"/>
+<text x="612" y="965" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">56.8%</text>
+<text x="697" y="965" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=125</text>
+<rect x="760" y="946" width="205" height="28" rx="4" fill="#fca5a5"/>
+<text x="822" y="965" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">39.7%</text>
+<text x="907" y="965" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=63</text>
+<rect x="970" y="946" width="165" height="28" rx="4" fill="#ffffff"/>
+<text x="1052.5" y="965" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" font-weight="500" fill="#0f172a">1.0000</text>
+<rect x="45" y="980" width="80" height="28" rx="4" fill="#ffffff"/>
+<text x="85" y="999" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="600" fill="#0f172a">21:00</text>
+<rect x="130" y="980" width="205" height="28" rx="4" fill="#86efac"/>
+<text x="192" y="999" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">60.7%</text>
+<text x="277" y="999" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=377</text>
+<rect x="340" y="980" width="205" height="28" rx="4" fill="#e2e8f0"/>
+<text x="402" y="999" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">50.5%</text>
+<text x="487" y="999" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=103</text>
+<rect x="550" y="980" width="205" height="28" rx="4" fill="#dcfce7"/>
+<text x="612" y="999" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">52.7%</text>
+<text x="697" y="999" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=93</text>
+<rect x="760" y="980" width="205" height="28" rx="4" fill="#fca5a5"/>
+<text x="822" y="999" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">43.6%</text>
+<text x="907" y="999" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=94</text>
+<rect x="970" y="980" width="165" height="28" rx="4" fill="#ffffff"/>
+<text x="1052.5" y="999" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" font-weight="500" fill="#0f172a">1.0000</text>
+<rect x="39" y="1012" width="1102" height="32" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+<rect x="45" y="1014" width="80" height="28" rx="4" fill="#fef3c7"/>
+<text x="85" y="1033" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">22:00</text>
+<rect x="130" y="1014" width="205" height="28" rx="4" fill="#4ade80"/>
+<text x="192" y="1033" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">66.8%</text>
+<text x="277" y="1033" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=331</text>
+<rect x="340" y="1014" width="205" height="28" rx="4" fill="#86efac"/>
+<text x="402" y="1033" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">61.2%</text>
+<text x="487" y="1033" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=147</text>
+<rect x="550" y="1014" width="205" height="28" rx="4" fill="#86efac"/>
+<text x="612" y="1033" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">61.2%</text>
+<text x="697" y="1033" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=152</text>
+<rect x="760" y="1014" width="205" height="28" rx="4" fill="#86efac"/>
+<text x="822" y="1033" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="700" fill="#0f172a">63.8%</text>
+<text x="907" y="1033" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" fill="#0f172a">N=130</text>
+<rect x="970" y="1014" width="165" height="28" rx="4" fill="#dcfce7"/>
+<text x="1052.5" y="1033" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" font-weight="700" fill="#0f172a">0.0212</text>
+<text x="45" y="1091" font-family="Segoe UI, Arial" font-size="12" fill="#64748b">Hit = направление следующей H1-свечи против импульса; N = число независимых событий.</text>
+</svg>

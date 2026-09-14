@@ -1,0 +1,24 @@
+{
+  "top5": [
+    "D1:ev_inside_long:h1",
+    "D1:ev_pullback_long:h2",
+    "D1:ev_pullback_long:h1",
+    "D1:ev_inside_both:h1",
+    "D1:ev_pullback_long:h3"
+  ],
+  "per_tf": {
+    "M15": "M15:ev_inside_short:h3",
+    "M30": "M30:ev_engulf_short:h6",
+    "H1": "H1:ev_band_reentry_both:h6",
+    "H4": "H4:ev_pullback_long:h3",
+    "D1": "D1:ev_inside_long:h1"
+  },
+  "economic_pass": [
+    "D1:ev_inside_long:h1",
+    "D1:ev_pullback_long:h2",
+    "D1:ev_pullback_long:h1",
+    "D1:ev_inside_both:h1"
+  ],
+  "status": "research_only",
+  "note": "Rank frozen using Train/Validation/Calibration only; no OldTest selection."
+}

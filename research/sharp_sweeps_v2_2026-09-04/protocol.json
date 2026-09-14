@@ -1,0 +1,1225 @@
+{
+  "declared_utc": "2026-09-04T18:17:43.083272+00:00",
+  "protocol": {
+    "version": "sharp_sweeps_v2",
+    "rules": [
+      {
+        "key": "l5_both_base",
+        "lookback": 5,
+        "side": "both",
+        "filter": "base",
+        "conditions": {}
+      },
+      {
+        "key": "l5_both_volume_v1",
+        "lookback": 5,
+        "side": "both",
+        "filter": "volume_v1",
+        "conditions": {
+          "volume_prev_min": 2.0,
+          "volume_mean_min": 1.5
+        }
+      },
+      {
+        "key": "l5_both_volume_mean125",
+        "lookback": 5,
+        "side": "both",
+        "filter": "volume_mean125",
+        "conditions": {
+          "volume_mean_min": 1.25
+        }
+      },
+      {
+        "key": "l5_both_overshoot25",
+        "lookback": 5,
+        "side": "both",
+        "filter": "overshoot25",
+        "conditions": {
+          "overshoot_min": 0.25
+        }
+      },
+      {
+        "key": "l5_both_return25",
+        "lookback": 5,
+        "side": "both",
+        "filter": "return25",
+        "conditions": {
+          "return_depth_min": 0.25
+        }
+      },
+      {
+        "key": "l5_both_fast",
+        "lookback": 5,
+        "side": "both",
+        "filter": "fast",
+        "conditions": {
+          "delay_max": 1
+        }
+      },
+      {
+        "key": "l5_both_pretrend",
+        "lookback": 5,
+        "side": "both",
+        "filter": "pretrend",
+        "conditions": {
+          "pretrend_min": 0.5,
+          "pretrend_max": 2.0
+        }
+      },
+      {
+        "key": "l5_both_calm",
+        "lookback": 5,
+        "side": "both",
+        "filter": "calm",
+        "conditions": {
+          "atr_ratio_max": 1.0
+        }
+      },
+      {
+        "key": "l5_both_new_york",
+        "lookback": 5,
+        "side": "both",
+        "filter": "new_york",
+        "conditions": {
+          "hour_min": 12,
+          "hour_max": 20
+        }
+      },
+      {
+        "key": "l5_both_volume_return25",
+        "lookback": 5,
+        "side": "both",
+        "filter": "volume_return25",
+        "conditions": {
+          "volume_mean_min": 1.25,
+          "return_depth_min": 0.25
+        }
+      },
+      {
+        "key": "l5_upper_base",
+        "lookback": 5,
+        "side": "upper",
+        "filter": "base",
+        "conditions": {}
+      },
+      {
+        "key": "l5_upper_volume_v1",
+        "lookback": 5,
+        "side": "upper",
+        "filter": "volume_v1",
+        "conditions": {
+          "volume_prev_min": 2.0,
+          "volume_mean_min": 1.5
+        }
+      },
+      {
+        "key": "l5_upper_volume_mean125",
+        "lookback": 5,
+        "side": "upper",
+        "filter": "volume_mean125",
+        "conditions": {
+          "volume_mean_min": 1.25
+        }
+      },
+      {
+        "key": "l5_upper_overshoot25",
+        "lookback": 5,
+        "side": "upper",
+        "filter": "overshoot25",
+        "conditions": {
+          "overshoot_min": 0.25
+        }
+      },
+      {
+        "key": "l5_upper_return25",
+        "lookback": 5,
+        "side": "upper",
+        "filter": "return25",
+        "conditions": {
+          "return_depth_min": 0.25
+        }
+      },
+      {
+        "key": "l5_upper_fast",
+        "lookback": 5,
+        "side": "upper",
+        "filter": "fast",
+        "conditions": {
+          "delay_max": 1
+        }
+      },
+      {
+        "key": "l5_upper_pretrend",
+        "lookback": 5,
+        "side": "upper",
+        "filter": "pretrend",
+        "conditions": {
+          "pretrend_min": 0.5,
+          "pretrend_max": 2.0
+        }
+      },
+      {
+        "key": "l5_upper_calm",
+        "lookback": 5,
+        "side": "upper",
+        "filter": "calm",
+        "conditions": {
+          "atr_ratio_max": 1.0
+        }
+      },
+      {
+        "key": "l5_upper_new_york",
+        "lookback": 5,
+        "side": "upper",
+        "filter": "new_york",
+        "conditions": {
+          "hour_min": 12,
+          "hour_max": 20
+        }
+      },
+      {
+        "key": "l5_upper_volume_return25",
+        "lookback": 5,
+        "side": "upper",
+        "filter": "volume_return25",
+        "conditions": {
+          "volume_mean_min": 1.25,
+          "return_depth_min": 0.25
+        }
+      },
+      {
+        "key": "l5_lower_base",
+        "lookback": 5,
+        "side": "lower",
+        "filter": "base",
+        "conditions": {}
+      },
+      {
+        "key": "l5_lower_volume_v1",
+        "lookback": 5,
+        "side": "lower",
+        "filter": "volume_v1",
+        "conditions": {
+          "volume_prev_min": 2.0,
+          "volume_mean_min": 1.5
+        }
+      },
+      {
+        "key": "l5_lower_volume_mean125",
+        "lookback": 5,
+        "side": "lower",
+        "filter": "volume_mean125",
+        "conditions": {
+          "volume_mean_min": 1.25
+        }
+      },
+      {
+        "key": "l5_lower_overshoot25",
+        "lookback": 5,
+        "side": "lower",
+        "filter": "overshoot25",
+        "conditions": {
+          "overshoot_min": 0.25
+        }
+      },
+      {
+        "key": "l5_lower_return25",
+        "lookback": 5,
+        "side": "lower",
+        "filter": "return25",
+        "conditions": {
+          "return_depth_min": 0.25
+        }
+      },
+      {
+        "key": "l5_lower_fast",
+        "lookback": 5,
+        "side": "lower",
+        "filter": "fast",
+        "conditions": {
+          "delay_max": 1
+        }
+      },
+      {
+        "key": "l5_lower_pretrend",
+        "lookback": 5,
+        "side": "lower",
+        "filter": "pretrend",
+        "conditions": {
+          "pretrend_min": 0.5,
+          "pretrend_max": 2.0
+        }
+      },
+      {
+        "key": "l5_lower_calm",
+        "lookback": 5,
+        "side": "lower",
+        "filter": "calm",
+        "conditions": {
+          "atr_ratio_max": 1.0
+        }
+      },
+      {
+        "key": "l5_lower_new_york",
+        "lookback": 5,
+        "side": "lower",
+        "filter": "new_york",
+        "conditions": {
+          "hour_min": 12,
+          "hour_max": 20
+        }
+      },
+      {
+        "key": "l5_lower_volume_return25",
+        "lookback": 5,
+        "side": "lower",
+        "filter": "volume_return25",
+        "conditions": {
+          "volume_mean_min": 1.25,
+          "return_depth_min": 0.25
+        }
+      },
+      {
+        "key": "l10_both_base",
+        "lookback": 10,
+        "side": "both",
+        "filter": "base",
+        "conditions": {}
+      },
+      {
+        "key": "l10_both_volume_v1",
+        "lookback": 10,
+        "side": "both",
+        "filter": "volume_v1",
+        "conditions": {
+          "volume_prev_min": 2.0,
+          "volume_mean_min": 1.5
+        }
+      },
+      {
+        "key": "l10_both_volume_mean125",
+        "lookback": 10,
+        "side": "both",
+        "filter": "volume_mean125",
+        "conditions": {
+          "volume_mean_min": 1.25
+        }
+      },
+      {
+        "key": "l10_both_overshoot25",
+        "lookback": 10,
+        "side": "both",
+        "filter": "overshoot25",
+        "conditions": {
+          "overshoot_min": 0.25
+        }
+      },
+      {
+        "key": "l10_both_return25",
+        "lookback": 10,
+        "side": "both",
+        "filter": "return25",
+        "conditions": {
+          "return_depth_min": 0.25
+        }
+      },
+      {
+        "key": "l10_both_fast",
+        "lookback": 10,
+        "side": "both",
+        "filter": "fast",
+        "conditions": {
+          "delay_max": 1
+        }
+      },
+      {
+        "key": "l10_both_pretrend",
+        "lookback": 10,
+        "side": "both",
+        "filter": "pretrend",
+        "conditions": {
+          "pretrend_min": 0.5,
+          "pretrend_max": 2.0
+        }
+      },
+      {
+        "key": "l10_both_calm",
+        "lookback": 10,
+        "side": "both",
+        "filter": "calm",
+        "conditions": {
+          "atr_ratio_max": 1.0
+        }
+      },
+      {
+        "key": "l10_both_new_york",
+        "lookback": 10,
+        "side": "both",
+        "filter": "new_york",
+        "conditions": {
+          "hour_min": 12,
+          "hour_max": 20
+        }
+      },
+      {
+        "key": "l10_both_volume_return25",
+        "lookback": 10,
+        "side": "both",
+        "filter": "volume_return25",
+        "conditions": {
+          "volume_mean_min": 1.25,
+          "return_depth_min": 0.25
+        }
+      },
+      {
+        "key": "l10_upper_base",
+        "lookback": 10,
+        "side": "upper",
+        "filter": "base",
+        "conditions": {}
+      },
+      {
+        "key": "l10_upper_volume_v1",
+        "lookback": 10,
+        "side": "upper",
+        "filter": "volume_v1",
+        "conditions": {
+          "volume_prev_min": 2.0,
+          "volume_mean_min": 1.5
+        }
+      },
+      {
+        "key": "l10_upper_volume_mean125",
+        "lookback": 10,
+        "side": "upper",
+        "filter": "volume_mean125",
+        "conditions": {
+          "volume_mean_min": 1.25
+        }
+      },
+      {
+        "key": "l10_upper_overshoot25",
+        "lookback": 10,
+        "side": "upper",
+        "filter": "overshoot25",
+        "conditions": {
+          "overshoot_min": 0.25
+        }
+      },
+      {
+        "key": "l10_upper_return25",
+        "lookback": 10,
+        "side": "upper",
+        "filter": "return25",
+        "conditions": {
+          "return_depth_min": 0.25
+        }
+      },
+      {
+        "key": "l10_upper_fast",
+        "lookback": 10,
+        "side": "upper",
+        "filter": "fast",
+        "conditions": {
+          "delay_max": 1
+        }
+      },
+      {
+        "key": "l10_upper_pretrend",
+        "lookback": 10,
+        "side": "upper",
+        "filter": "pretrend",
+        "conditions": {
+          "pretrend_min": 0.5,
+          "pretrend_max": 2.0
+        }
+      },
+      {
+        "key": "l10_upper_calm",
+        "lookback": 10,
+        "side": "upper",
+        "filter": "calm",
+        "conditions": {
+          "atr_ratio_max": 1.0
+        }
+      },
+      {
+        "key": "l10_upper_new_york",
+        "lookback": 10,
+        "side": "upper",
+        "filter": "new_york",
+        "conditions": {
+          "hour_min": 12,
+          "hour_max": 20
+        }
+      },
+      {
+        "key": "l10_upper_volume_return25",
+        "lookback": 10,
+        "side": "upper",
+        "filter": "volume_return25",
+        "conditions": {
+          "volume_mean_min": 1.25,
+          "return_depth_min": 0.25
+        }
+      },
+      {
+        "key": "l10_lower_base",
+        "lookback": 10,
+        "side": "lower",
+        "filter": "base",
+        "conditions": {}
+      },
+      {
+        "key": "l10_lower_volume_v1",
+        "lookback": 10,
+        "side": "lower",
+        "filter": "volume_v1",
+        "conditions": {
+          "volume_prev_min": 2.0,
+          "volume_mean_min": 1.5
+        }
+      },
+      {
+        "key": "l10_lower_volume_mean125",
+        "lookback": 10,
+        "side": "lower",
+        "filter": "volume_mean125",
+        "conditions": {
+          "volume_mean_min": 1.25
+        }
+      },
+      {
+        "key": "l10_lower_overshoot25",
+        "lookback": 10,
+        "side": "lower",
+        "filter": "overshoot25",
+        "conditions": {
+          "overshoot_min": 0.25
+        }
+      },
+      {
+        "key": "l10_lower_return25",
+        "lookback": 10,
+        "side": "lower",
+        "filter": "return25",
+        "conditions": {
+          "return_depth_min": 0.25
+        }
+      },
+      {
+        "key": "l10_lower_fast",
+        "lookback": 10,
+        "side": "lower",
+        "filter": "fast",
+        "conditions": {
+          "delay_max": 1
+        }
+      },
+      {
+        "key": "l10_lower_pretrend",
+        "lookback": 10,
+        "side": "lower",
+        "filter": "pretrend",
+        "conditions": {
+          "pretrend_min": 0.5,
+          "pretrend_max": 2.0
+        }
+      },
+      {
+        "key": "l10_lower_calm",
+        "lookback": 10,
+        "side": "lower",
+        "filter": "calm",
+        "conditions": {
+          "atr_ratio_max": 1.0
+        }
+      },
+      {
+        "key": "l10_lower_new_york",
+        "lookback": 10,
+        "side": "lower",
+        "filter": "new_york",
+        "conditions": {
+          "hour_min": 12,
+          "hour_max": 20
+        }
+      },
+      {
+        "key": "l10_lower_volume_return25",
+        "lookback": 10,
+        "side": "lower",
+        "filter": "volume_return25",
+        "conditions": {
+          "volume_mean_min": 1.25,
+          "return_depth_min": 0.25
+        }
+      },
+      {
+        "key": "l20_both_base",
+        "lookback": 20,
+        "side": "both",
+        "filter": "base",
+        "conditions": {}
+      },
+      {
+        "key": "l20_both_volume_v1",
+        "lookback": 20,
+        "side": "both",
+        "filter": "volume_v1",
+        "conditions": {
+          "volume_prev_min": 2.0,
+          "volume_mean_min": 1.5
+        }
+      },
+      {
+        "key": "l20_both_volume_mean125",
+        "lookback": 20,
+        "side": "both",
+        "filter": "volume_mean125",
+        "conditions": {
+          "volume_mean_min": 1.25
+        }
+      },
+      {
+        "key": "l20_both_overshoot25",
+        "lookback": 20,
+        "side": "both",
+        "filter": "overshoot25",
+        "conditions": {
+          "overshoot_min": 0.25
+        }
+      },
+      {
+        "key": "l20_both_return25",
+        "lookback": 20,
+        "side": "both",
+        "filter": "return25",
+        "conditions": {
+          "return_depth_min": 0.25
+        }
+      },
+      {
+        "key": "l20_both_fast",
+        "lookback": 20,
+        "side": "both",
+        "filter": "fast",
+        "conditions": {
+          "delay_max": 1
+        }
+      },
+      {
+        "key": "l20_both_pretrend",
+        "lookback": 20,
+        "side": "both",
+        "filter": "pretrend",
+        "conditions": {
+          "pretrend_min": 0.5,
+          "pretrend_max": 2.0
+        }
+      },
+      {
+        "key": "l20_both_calm",
+        "lookback": 20,
+        "side": "both",
+        "filter": "calm",
+        "conditions": {
+          "atr_ratio_max": 1.0
+        }
+      },
+      {
+        "key": "l20_both_new_york",
+        "lookback": 20,
+        "side": "both",
+        "filter": "new_york",
+        "conditions": {
+          "hour_min": 12,
+          "hour_max": 20
+        }
+      },
+      {
+        "key": "l20_both_volume_return25",
+        "lookback": 20,
+        "side": "both",
+        "filter": "volume_return25",
+        "conditions": {
+          "volume_mean_min": 1.25,
+          "return_depth_min": 0.25
+        }
+      },
+      {
+        "key": "l20_upper_base",
+        "lookback": 20,
+        "side": "upper",
+        "filter": "base",
+        "conditions": {}
+      },
+      {
+        "key": "l20_upper_volume_v1",
+        "lookback": 20,
+        "side": "upper",
+        "filter": "volume_v1",
+        "conditions": {
+          "volume_prev_min": 2.0,
+          "volume_mean_min": 1.5
+        }
+      },
+      {
+        "key": "l20_upper_volume_mean125",
+        "lookback": 20,
+        "side": "upper",
+        "filter": "volume_mean125",
+        "conditions": {
+          "volume_mean_min": 1.25
+        }
+      },
+      {
+        "key": "l20_upper_overshoot25",
+        "lookback": 20,
+        "side": "upper",
+        "filter": "overshoot25",
+        "conditions": {
+          "overshoot_min": 0.25
+        }
+      },
+      {
+        "key": "l20_upper_return25",
+        "lookback": 20,
+        "side": "upper",
+        "filter": "return25",
+        "conditions": {
+          "return_depth_min": 0.25
+        }
+      },
+      {
+        "key": "l20_upper_fast",
+        "lookback": 20,
+        "side": "upper",
+        "filter": "fast",
+        "conditions": {
+          "delay_max": 1
+        }
+      },
+      {
+        "key": "l20_upper_pretrend",
+        "lookback": 20,
+        "side": "upper",
+        "filter": "pretrend",
+        "conditions": {
+          "pretrend_min": 0.5,
+          "pretrend_max": 2.0
+        }
+      },
+      {
+        "key": "l20_upper_calm",
+        "lookback": 20,
+        "side": "upper",
+        "filter": "calm",
+        "conditions": {
+          "atr_ratio_max": 1.0
+        }
+      },
+      {
+        "key": "l20_upper_new_york",
+        "lookback": 20,
+        "side": "upper",
+        "filter": "new_york",
+        "conditions": {
+          "hour_min": 12,
+          "hour_max": 20
+        }
+      },
+      {
+        "key": "l20_upper_volume_return25",
+        "lookback": 20,
+        "side": "upper",
+        "filter": "volume_return25",
+        "conditions": {
+          "volume_mean_min": 1.25,
+          "return_depth_min": 0.25
+        }
+      },
+      {
+        "key": "l20_lower_base",
+        "lookback": 20,
+        "side": "lower",
+        "filter": "base",
+        "conditions": {}
+      },
+      {
+        "key": "l20_lower_volume_v1",
+        "lookback": 20,
+        "side": "lower",
+        "filter": "volume_v1",
+        "conditions": {
+          "volume_prev_min": 2.0,
+          "volume_mean_min": 1.5
+        }
+      },
+      {
+        "key": "l20_lower_volume_mean125",
+        "lookback": 20,
+        "side": "lower",
+        "filter": "volume_mean125",
+        "conditions": {
+          "volume_mean_min": 1.25
+        }
+      },
+      {
+        "key": "l20_lower_overshoot25",
+        "lookback": 20,
+        "side": "lower",
+        "filter": "overshoot25",
+        "conditions": {
+          "overshoot_min": 0.25
+        }
+      },
+      {
+        "key": "l20_lower_return25",
+        "lookback": 20,
+        "side": "lower",
+        "filter": "return25",
+        "conditions": {
+          "return_depth_min": 0.25
+        }
+      },
+      {
+        "key": "l20_lower_fast",
+        "lookback": 20,
+        "side": "lower",
+        "filter": "fast",
+        "conditions": {
+          "delay_max": 1
+        }
+      },
+      {
+        "key": "l20_lower_pretrend",
+        "lookback": 20,
+        "side": "lower",
+        "filter": "pretrend",
+        "conditions": {
+          "pretrend_min": 0.5,
+          "pretrend_max": 2.0
+        }
+      },
+      {
+        "key": "l20_lower_calm",
+        "lookback": 20,
+        "side": "lower",
+        "filter": "calm",
+        "conditions": {
+          "atr_ratio_max": 1.0
+        }
+      },
+      {
+        "key": "l20_lower_new_york",
+        "lookback": 20,
+        "side": "lower",
+        "filter": "new_york",
+        "conditions": {
+          "hour_min": 12,
+          "hour_max": 20
+        }
+      },
+      {
+        "key": "l20_lower_volume_return25",
+        "lookback": 20,
+        "side": "lower",
+        "filter": "volume_return25",
+        "conditions": {
+          "volume_mean_min": 1.25,
+          "return_depth_min": 0.25
+        }
+      },
+      {
+        "key": "l50_both_base",
+        "lookback": 50,
+        "side": "both",
+        "filter": "base",
+        "conditions": {}
+      },
+      {
+        "key": "l50_both_volume_v1",
+        "lookback": 50,
+        "side": "both",
+        "filter": "volume_v1",
+        "conditions": {
+          "volume_prev_min": 2.0,
+          "volume_mean_min": 1.5
+        }
+      },
+      {
+        "key": "l50_both_volume_mean125",
+        "lookback": 50,
+        "side": "both",
+        "filter": "volume_mean125",
+        "conditions": {
+          "volume_mean_min": 1.25
+        }
+      },
+      {
+        "key": "l50_both_overshoot25",
+        "lookback": 50,
+        "side": "both",
+        "filter": "overshoot25",
+        "conditions": {
+          "overshoot_min": 0.25
+        }
+      },
+      {
+        "key": "l50_both_return25",
+        "lookback": 50,
+        "side": "both",
+        "filter": "return25",
+        "conditions": {
+          "return_depth_min": 0.25
+        }
+      },
+      {
+        "key": "l50_both_fast",
+        "lookback": 50,
+        "side": "both",
+        "filter": "fast",
+        "conditions": {
+          "delay_max": 1
+        }
+      },
+      {
+        "key": "l50_both_pretrend",
+        "lookback": 50,
+        "side": "both",
+        "filter": "pretrend",
+        "conditions": {
+          "pretrend_min": 0.5,
+          "pretrend_max": 2.0
+        }
+      },
+      {
+        "key": "l50_both_calm",
+        "lookback": 50,
+        "side": "both",
+        "filter": "calm",
+        "conditions": {
+          "atr_ratio_max": 1.0
+        }
+      },
+      {
+        "key": "l50_both_new_york",
+        "lookback": 50,
+        "side": "both",
+        "filter": "new_york",
+        "conditions": {
+          "hour_min": 12,
+          "hour_max": 20
+        }
+      },
+      {
+        "key": "l50_both_volume_return25",
+        "lookback": 50,
+        "side": "both",
+        "filter": "volume_return25",
+        "conditions": {
+          "volume_mean_min": 1.25,
+          "return_depth_min": 0.25
+        }
+      },
+      {
+        "key": "l50_upper_base",
+        "lookback": 50,
+        "side": "upper",
+        "filter": "base",
+        "conditions": {}
+      },
+      {
+        "key": "l50_upper_volume_v1",
+        "lookback": 50,
+        "side": "upper",
+        "filter": "volume_v1",
+        "conditions": {
+          "volume_prev_min": 2.0,
+          "volume_mean_min": 1.5
+        }
+      },
+      {
+        "key": "l50_upper_volume_mean125",
+        "lookback": 50,
+        "side": "upper",
+        "filter": "volume_mean125",
+        "conditions": {
+          "volume_mean_min": 1.25
+        }
+      },
+      {
+        "key": "l50_upper_overshoot25",
+        "lookback": 50,
+        "side": "upper",
+        "filter": "overshoot25",
+        "conditions": {
+          "overshoot_min": 0.25
+        }
+      },
+      {
+        "key": "l50_upper_return25",
+        "lookback": 50,
+        "side": "upper",
+        "filter": "return25",
+        "conditions": {
+          "return_depth_min": 0.25
+        }
+      },
+      {
+        "key": "l50_upper_fast",
+        "lookback": 50,
+        "side": "upper",
+        "filter": "fast",
+        "conditions": {
+          "delay_max": 1
+        }
+      },
+      {
+        "key": "l50_upper_pretrend",
+        "lookback": 50,
+        "side": "upper",
+        "filter": "pretrend",
+        "conditions": {
+          "pretrend_min": 0.5,
+          "pretrend_max": 2.0
+        }
+      },
+      {
+        "key": "l50_upper_calm",
+        "lookback": 50,
+        "side": "upper",
+        "filter": "calm",
+        "conditions": {
+          "atr_ratio_max": 1.0
+        }
+      },
+      {
+        "key": "l50_upper_new_york",
+        "lookback": 50,
+        "side": "upper",
+        "filter": "new_york",
+        "conditions": {
+          "hour_min": 12,
+          "hour_max": 20
+        }
+      },
+      {
+        "key": "l50_upper_volume_return25",
+        "lookback": 50,
+        "side": "upper",
+        "filter": "volume_return25",
+        "conditions": {
+          "volume_mean_min": 1.25,
+          "return_depth_min": 0.25
+        }
+      },
+      {
+        "key": "l50_lower_base",
+        "lookback": 50,
+        "side": "lower",
+        "filter": "base",
+        "conditions": {}
+      },
+      {
+        "key": "l50_lower_volume_v1",
+        "lookback": 50,
+        "side": "lower",
+        "filter": "volume_v1",
+        "conditions": {
+          "volume_prev_min": 2.0,
+          "volume_mean_min": 1.5
+        }
+      },
+      {
+        "key": "l50_lower_volume_mean125",
+        "lookback": 50,
+        "side": "lower",
+        "filter": "volume_mean125",
+        "conditions": {
+          "volume_mean_min": 1.25
+        }
+      },
+      {
+        "key": "l50_lower_overshoot25",
+        "lookback": 50,
+        "side": "lower",
+        "filter": "overshoot25",
+        "conditions": {
+          "overshoot_min": 0.25
+        }
+      },
+      {
+        "key": "l50_lower_return25",
+        "lookback": 50,
+        "side": "lower",
+        "filter": "return25",
+        "conditions": {
+          "return_depth_min": 0.25
+        }
+      },
+      {
+        "key": "l50_lower_fast",
+        "lookback": 50,
+        "side": "lower",
+        "filter": "fast",
+        "conditions": {
+          "delay_max": 1
+        }
+      },
+      {
+        "key": "l50_lower_pretrend",
+        "lookback": 50,
+        "side": "lower",
+        "filter": "pretrend",
+        "conditions": {
+          "pretrend_min": 0.5,
+          "pretrend_max": 2.0
+        }
+      },
+      {
+        "key": "l50_lower_calm",
+        "lookback": 50,
+        "side": "lower",
+        "filter": "calm",
+        "conditions": {
+          "atr_ratio_max": 1.0
+        }
+      },
+      {
+        "key": "l50_lower_new_york",
+        "lookback": 50,
+        "side": "lower",
+        "filter": "new_york",
+        "conditions": {
+          "hour_min": 12,
+          "hour_max": 20
+        }
+      },
+      {
+        "key": "l50_lower_volume_return25",
+        "lookback": 50,
+        "side": "lower",
+        "filter": "volume_return25",
+        "conditions": {
+          "volume_mean_min": 1.25,
+          "return_depth_min": 0.25
+        }
+      }
+    ],
+    "symbols": [
+      "EURUSD",
+      "GBPUSD",
+      "USDJPY",
+      "USDCHF",
+      "USDCAD",
+      "AUDUSD",
+      "NZDUSD"
+    ],
+    "timeframes": [
+      "M1",
+      "M2",
+      "M5",
+      "M15",
+      "M30",
+      "H1",
+      "H4",
+      "D1"
+    ],
+    "horizons": {
+      "M1": [
+        1,
+        3,
+        6
+      ],
+      "M2": [
+        1,
+        3,
+        6
+      ],
+      "M5": [
+        1,
+        3,
+        6
+      ],
+      "M15": [
+        1,
+        3,
+        6
+      ],
+      "M30": [
+        1,
+        3,
+        6
+      ],
+      "H1": [
+        1,
+        3,
+        6
+      ],
+      "H4": [
+        1,
+        3,
+        6
+      ],
+      "D1": [
+        1,
+        2,
+        3
+      ]
+    },
+    "source_hashes": {
+      "D:\\Парный_трейдинг\\TimePatern\\research\\sharp_sweep_search_v2.py": "c780710b9b51bb39002506ac792873cca7da11a11d2a72475e919cc56183da03",
+      "D:\\Парный_трейдинг\\TimePatern\\bridge\\flag_patterns.py": "414471cce84dbbf28822b37021a957932a5c1be264b77db1a53c184324608f07",
+      "D:\\Парный_трейдинг\\TimePatern\\bridge\\mt5_time_pattern_bridge.py": "a458bb6f5b1e2d86f771f1d55a9914d8e41d7cb309c709f8d9e307aaeeb94b09",
+      "research/ic_markets_symbol_costs_2026-08-21.json": "9b43f374fb799552fb8730876bfe4dcff02a769aab415e199586733daab0bdac"
+    },
+    "cutoff_exclusive": "2026-08-27T00:00:00+00:00",
+    "minimum_counts": {
+      "M1": [
+        60,
+        25,
+        20
+      ],
+      "M2": [
+        60,
+        25,
+        20
+      ],
+      "M5": [
+        60,
+        25,
+        20
+      ],
+      "M15": [
+        60,
+        25,
+        20
+      ],
+      "M30": [
+        60,
+        25,
+        20
+      ],
+      "H1": [
+        60,
+        25,
+        20
+      ],
+      "H4": [
+        30,
+        10,
+        10
+      ],
+      "D1": [
+        30,
+        10,
+        10
+      ]
+    },
+    "selection": "Per TF, Train/Validation/Calibration each need count gate, hit>52%, net at 2x costs>0. Rank minimum hit, minimum net2, total count. OldTest is evaluated only after selection.",
+    "limitations": "Targeted follow-up after v1 M30 finding; all history has been examined in earlier waves. No independent holdout, multiplicity correction, SL/TP, portfolio, live orders or broker refresh.",
+    "seed": 26090492
+  }
+}

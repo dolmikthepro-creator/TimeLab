@@ -1,0 +1,238 @@
+{
+  "version": "ev_patterns_v1",
+  "spec": {
+    "atr": 20,
+    "trend_fast": 20,
+    "trend_slow": 50,
+    "trend_slope": 5,
+    "donchian": 20,
+    "break_buffer_atr": 0.05,
+    "nr_period": 7,
+    "nr_max_atr": 0.8,
+    "band_std": 2.0,
+    "warmup": 55
+  },
+  "catalog": {
+    "ev_donchian_long": {
+      "family": "donchian",
+      "side": 1,
+      "label": "Пробой экстремума 20 свечей · LONG",
+      "fixed_relation": "CONTINUATION",
+      "trade_direction": "LONG",
+      "candle_shape": "Пробой экстремума 20 свечей",
+      "wick_profile": "Фиксированное правило; без подбора SL/TP"
+    },
+    "ev_donchian_short": {
+      "family": "donchian",
+      "side": -1,
+      "label": "Пробой экстремума 20 свечей · SHORT",
+      "fixed_relation": "CONTINUATION",
+      "trade_direction": "SHORT",
+      "candle_shape": "Пробой экстремума 20 свечей",
+      "wick_profile": "Фиксированное правило; без подбора SL/TP"
+    },
+    "ev_donchian_both": {
+      "family": "donchian",
+      "side": 0,
+      "label": "Пробой экстремума 20 свечей · BOTH",
+      "fixed_relation": "CONTINUATION",
+      "trade_direction": "BOTH",
+      "candle_shape": "Пробой экстремума 20 свечей",
+      "wick_profile": "Фиксированное правило; без подбора SL/TP"
+    },
+    "ev_nr7_long": {
+      "family": "nr7",
+      "side": 1,
+      "label": "Самая узкая свеча из 7 → пробой · LONG",
+      "fixed_relation": "CONTINUATION",
+      "trade_direction": "LONG",
+      "candle_shape": "Самая узкая свеча из 7 → пробой",
+      "wick_profile": "Фиксированное правило; без подбора SL/TP"
+    },
+    "ev_nr7_short": {
+      "family": "nr7",
+      "side": -1,
+      "label": "Самая узкая свеча из 7 → пробой · SHORT",
+      "fixed_relation": "CONTINUATION",
+      "trade_direction": "SHORT",
+      "candle_shape": "Самая узкая свеча из 7 → пробой",
+      "wick_profile": "Фиксированное правило; без подбора SL/TP"
+    },
+    "ev_nr7_both": {
+      "family": "nr7",
+      "side": 0,
+      "label": "Самая узкая свеча из 7 → пробой · BOTH",
+      "fixed_relation": "CONTINUATION",
+      "trade_direction": "BOTH",
+      "candle_shape": "Самая узкая свеча из 7 → пробой",
+      "wick_profile": "Фиксированное правило; без подбора SL/TP"
+    },
+    "ev_pullback_long": {
+      "family": "pullback",
+      "side": 1,
+      "label": "Откат к SMA20 → возврат по тренду · LONG",
+      "fixed_relation": "CONTINUATION",
+      "trade_direction": "LONG",
+      "candle_shape": "Откат к SMA20 → возврат по тренду",
+      "wick_profile": "Фиксированное правило; без подбора SL/TP"
+    },
+    "ev_pullback_short": {
+      "family": "pullback",
+      "side": -1,
+      "label": "Откат к SMA20 → возврат по тренду · SHORT",
+      "fixed_relation": "CONTINUATION",
+      "trade_direction": "SHORT",
+      "candle_shape": "Откат к SMA20 → возврат по тренду",
+      "wick_profile": "Фиксированное правило; без подбора SL/TP"
+    },
+    "ev_pullback_both": {
+      "family": "pullback",
+      "side": 0,
+      "label": "Откат к SMA20 → возврат по тренду · BOTH",
+      "fixed_relation": "CONTINUATION",
+      "trade_direction": "BOTH",
+      "candle_shape": "Откат к SMA20 → возврат по тренду",
+      "wick_profile": "Фиксированное правило; без подбора SL/TP"
+    },
+    "ev_engulf_long": {
+      "family": "engulf",
+      "side": 1,
+      "label": "Поглощение по тренду SMA20/50 · LONG",
+      "fixed_relation": "CONTINUATION",
+      "trade_direction": "LONG",
+      "candle_shape": "Поглощение по тренду SMA20/50",
+      "wick_profile": "Фиксированное правило; без подбора SL/TP"
+    },
+    "ev_engulf_short": {
+      "family": "engulf",
+      "side": -1,
+      "label": "Поглощение по тренду SMA20/50 · SHORT",
+      "fixed_relation": "CONTINUATION",
+      "trade_direction": "SHORT",
+      "candle_shape": "Поглощение по тренду SMA20/50",
+      "wick_profile": "Фиксированное правило; без подбора SL/TP"
+    },
+    "ev_engulf_both": {
+      "family": "engulf",
+      "side": 0,
+      "label": "Поглощение по тренду SMA20/50 · BOTH",
+      "fixed_relation": "CONTINUATION",
+      "trade_direction": "BOTH",
+      "candle_shape": "Поглощение по тренду SMA20/50",
+      "wick_profile": "Фиксированное правило; без подбора SL/TP"
+    },
+    "ev_band_reentry_long": {
+      "family": "band_reentry",
+      "side": 1,
+      "label": "Возврат внутрь полосы 2σ · LONG",
+      "fixed_relation": "CONTINUATION",
+      "trade_direction": "LONG",
+      "candle_shape": "Возврат внутрь полосы 2σ",
+      "wick_profile": "Фиксированное правило; без подбора SL/TP"
+    },
+    "ev_band_reentry_short": {
+      "family": "band_reentry",
+      "side": -1,
+      "label": "Возврат внутрь полосы 2σ · SHORT",
+      "fixed_relation": "CONTINUATION",
+      "trade_direction": "SHORT",
+      "candle_shape": "Возврат внутрь полосы 2σ",
+      "wick_profile": "Фиксированное правило; без подбора SL/TP"
+    },
+    "ev_band_reentry_both": {
+      "family": "band_reentry",
+      "side": 0,
+      "label": "Возврат внутрь полосы 2σ · BOTH",
+      "fixed_relation": "CONTINUATION",
+      "trade_direction": "BOTH",
+      "candle_shape": "Возврат внутрь полосы 2σ",
+      "wick_profile": "Фиксированное правило; без подбора SL/TP"
+    },
+    "ev_inside_long": {
+      "family": "inside",
+      "side": 1,
+      "label": "Внутренняя свеча → пробой по тренду · LONG",
+      "fixed_relation": "CONTINUATION",
+      "trade_direction": "LONG",
+      "candle_shape": "Внутренняя свеча → пробой по тренду",
+      "wick_profile": "Фиксированное правило; без подбора SL/TP"
+    },
+    "ev_inside_short": {
+      "family": "inside",
+      "side": -1,
+      "label": "Внутренняя свеча → пробой по тренду · SHORT",
+      "fixed_relation": "CONTINUATION",
+      "trade_direction": "SHORT",
+      "candle_shape": "Внутренняя свеча → пробой по тренду",
+      "wick_profile": "Фиксированное правило; без подбора SL/TP"
+    },
+    "ev_inside_both": {
+      "family": "inside",
+      "side": 0,
+      "label": "Внутренняя свеча → пробой по тренду · BOTH",
+      "fixed_relation": "CONTINUATION",
+      "trade_direction": "BOTH",
+      "candle_shape": "Внутренняя свеча → пробой по тренду",
+      "wick_profile": "Фиксированное правило; без подбора SL/TP"
+    }
+  },
+  "tfs": [
+    "M15",
+    "M30",
+    "H1",
+    "H4",
+    "D1"
+  ],
+  "symbols": [
+    "EURUSD",
+    "GBPUSD",
+    "USDJPY",
+    "USDCHF",
+    "USDCAD",
+    "AUDUSD",
+    "NZDUSD"
+  ],
+  "horizons": {
+    "M15": [
+      1,
+      3,
+      6
+    ],
+    "M30": [
+      1,
+      3,
+      6
+    ],
+    "H1": [
+      1,
+      3,
+      6
+    ],
+    "H4": [
+      1,
+      3,
+      6
+    ],
+    "D1": [
+      1,
+      2,
+      3
+    ]
+  },
+  "cutoff": "2026-08-27T00:00:00+00:00",
+  "seed": 26090531,
+  "replicates": 4000,
+  "hashes": {
+    "ev_patterns.py": "bf8fd85892297421f3e8f7d3e380814082bb497462191ede708446cbcad1d0e7",
+    "flag_patterns.py": "414471cce84dbbf28822b37021a957932a5c1be264b77db1a53c184324608f07",
+    "flag_pattern_study.py": "91f188b6d7c2bee0f6aa35b6f4d572c2707d63891b50ec9b701be958aa234003",
+    "alternative_pattern_search_v6.py": "592e1a2d7d2abb330f2fef033474a269896dec4d55a48c3611c0ff29461faff1",
+    "spike_retrace_strategy_test.py": "1197df166a5a196f8ecfce2309a2e3e2f8608dbd0f7d40bb3e5671f8a359f59d"
+  },
+  "runner_sha": "95ad01ffd4ace3d6aed9d3f59dd9d7703606dcdc6697f55c874bf301a5a9b381",
+  "cost_sha": "9b43f374fb799552fb8730876bfe4dcff02a769aab415e199586733daab0bdac",
+  "selection": "270 combinations. No win-rate gate. N>=60/25/25 in Train/Val/Cal. Rank by minimum phase EV at 2x costs, then development EV2, then N. Freeze top one per TF plus top five global before OldTest. Economic gate separately: floor2>0, >=4 pairs positive with N>=10, leave-one-pair-out EV2>0. Never replace after OldTest.",
+  "splits": "Same pre-existing common calendar 50/20/15/15 boundaries per TF as flags. USDCAD excluded only from determining boundaries. No outcome crossing a boundary. All historical data previously explored, not independent holdout.",
+  "execution": "Read cache only, exclude bars >=2026-08-27 before detection. Next open after signal, exit close after 1/3/6 (D1 1/2/3) bars, no stops/targets. One nonoverlapping observation per pair/rule/horizon. App 23-02 UTC gate, intraday gaps rejected, D1 gaps <=4 days. Snapshot spread/slippage/commission; no swap or historical bid/ask. ATR20 before signal used as movement scale, not stop loss or account return.",
+  "inference": "Shared calendar-month bootstrap EV2 CI, monthly sign flips maxT across all 270 development EV2 tests. Symmetric monthly sums assumed, no correction for earlier searches. Matched paired control by same pair/phase/month/hour/side/horizon and ATR ratio .8..1.25, closest time without outcome matching; control is disjoint from ALL signal windows for this horizon, no reused/overlapping control windows within rule. Diagnostic only, not additional selection."
+}

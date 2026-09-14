@@ -1,0 +1,15 @@
+﻿{
+  "trades": 18,
+  "net_pnl_usd": -121.86,
+  "ev_usd": -6.77,
+  "win_rate_pct": 38.89,
+  "avg_r": -0.092202,
+  "profit_factor": 0.644304,
+  "max_drawdown_r": 2.908754,
+  "block_ci_low": -0.33603,
+  "block_ci_high": 0.150835,
+  "symbol": "XAUUSD",
+  "files_read_only": 92,
+  "hourly_bars": 2105,
+  "period": "2026-04-01..2026-08-31"
+}

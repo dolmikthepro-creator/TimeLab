@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "declared_date": "2026-09-08",
+  "rules": "Monthend UKbankday buyUSDJPY if JP outperformUS otherwise sell,15:00..16:00London; opposite position16:00..18:00; same post rule conditional on prior15:00H1bidbody confirming predicted flow. Control pre trade one UKbankday earlier, equity data lag recomputed. All directions and windows fixed, no fitted threshold.",
+  "sha256": {
+    "equity_hedge_flow_study.py": "aca64eb717ec51b15601ee5be8fb43902976b1303d3e4d76812ffc008004a48b",
+    "institutional_flow_study.py": "349f49df430500ecb0bf8801430ec456f4be6f9e6efe5a4a8b5162c55894c606",
+    "SP500.csv": "01a4359e4be4cec85d11097136cba14901cbc54daf67fead810de57c4be00c4d",
+    "NIKKEI225.csv": "08ce6b12f963a8f194751ce3dab4a484f1f035c6e66337e4d80c8a19f81de0dd"
+  },
+  "signal": "Japan Nikkei225 monthly log price-return less US SP500, last common close STRICTLY BEFORE London event day minus last common close before current month. Max7calendar-day stale quotes. Local-currency price indexes, no dividends/marketcap/hedge ratios; two-country proxy, not full paper replication. Current downloaded historical closes, not vintage snapshots; no macro revised data.",
+  "cost_and_money": "Historical bid bars: assumed1bp spread +.5bp RT slippage +$7/contractlot RT. Stress: quoted1.5bp spread doubled by stress engine (=3bp), 1bp RT slippage, $14/lot. Tick: actual two-sided quotes +.5bp RT +$7/lot; stress twice actual spread +1bp +$14/lot. No rollover/carry charge because every position closes within broker day. Current fee schedule is an assumption, not historical verification. 1000USD, fixed.01lot perpair, <=10x aggregate entry notional, fixed alphabetical admission, no compounding lot increases or target fitting, fixed time exits no SL. Daily CLOSED equity DD understates intraday risk. Every planned exit is same date, no future-exit window exclusion.",
+  "validation": "Dev2018..2023 and Late2024..2026-08-21 reported for all3+1. Source idea known before study1, implementation follows observed calendar failure. No untouched holdout, no per-rule discovery claim with roughly12days/year. Tickcheck Jan-Aug2026 at1s and5min delay. All outcomes saved.",
+  "source": "https://www.ecb.europa.eu/events/pdf/conferences/131216/Third_FX_Workshop_MELVIN_PRINS_Equity%20hedging%20and%20exchange%20rates%20Nov%202013.pdf"
+}

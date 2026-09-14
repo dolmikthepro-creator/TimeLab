@@ -1,0 +1,26 @@
+{
+  "keys": [
+    "relative_momentum_24:H1:exit1:fx:none",
+    "relative_momentum_120:H1:exit1:fx:none"
+  ],
+  "selected": [
+    {
+      "family": "relative_momentum_24",
+      "hours": 1,
+      "exit_style": 1,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "relative_momentum_120",
+      "hours": 1,
+      "exit_style": 1,
+      "universe": "fx",
+      "filter": "none"
+    }
+  ],
+  "raw_reliable": 0,
+  "development_confirmed": 0,
+  "uses_test_for_selection": false,
+  "status": "research_only"
+}

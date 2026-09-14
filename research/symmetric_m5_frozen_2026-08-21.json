@@ -1,0 +1,6 @@
+﻿{
+  "protocol": "symmetric event direction; Train/Validation only; pooled cross-instrument FDR",
+  "train_period": "2025-04-11..2025-10-31",
+  "validation_period": "2025-11-01..2026-03-31",
+  "candidates": []
+}

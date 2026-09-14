@@ -1,0 +1,104 @@
+{
+  "status": "PASS",
+  "grid": [
+    {
+      "symbol": "EURUSD",
+      "quarters": 2784,
+      "complete_weekday_grid": true
+    },
+    {
+      "symbol": "GBPUSD",
+      "quarters": 2784,
+      "complete_weekday_grid": true
+    },
+    {
+      "symbol": "USDJPY",
+      "quarters": 2784,
+      "complete_weekday_grid": true
+    },
+    {
+      "symbol": "USDCHF",
+      "quarters": 2784,
+      "complete_weekday_grid": true
+    },
+    {
+      "symbol": "AUDUSD",
+      "quarters": 2784,
+      "complete_weekday_grid": true
+    },
+    {
+      "symbol": "NZDUSD",
+      "quarters": 2784,
+      "complete_weekday_grid": true
+    },
+    {
+      "symbol": "USDCAD",
+      "quarters": 2784,
+      "complete_weekday_grid": true
+    }
+  ],
+  "overlap_differences": [
+    {
+      "symbol": "USDCHF",
+      "time": "2026-07-06T04:45:00",
+      "difference_ticks": 2.000000000002
+    },
+    {
+      "symbol": "USDCHF",
+      "time": "2026-07-06T07:00:00",
+      "difference_ticks": 3.000000000008551
+    },
+    {
+      "symbol": "USDCHF",
+      "time": "2026-07-06T08:00:00",
+      "difference_ticks": 26.999999999999243
+    },
+    {
+      "symbol": "AUDUSD",
+      "time": "2026-07-06T04:45:00",
+      "difference_ticks": 4.000000000004
+    },
+    {
+      "symbol": "AUDUSD",
+      "time": "2026-07-06T07:00:00",
+      "difference_ticks": 1.0000000000065512
+    },
+    {
+      "symbol": "AUDUSD",
+      "time": "2026-07-06T08:00:00",
+      "difference_ticks": 19.999999999997797
+    },
+    {
+      "symbol": "NZDUSD",
+      "time": "2026-07-06T04:45:00",
+      "difference_ticks": 2.9999999999974487
+    },
+    {
+      "symbol": "NZDUSD",
+      "time": "2026-07-06T07:00:00",
+      "difference_ticks": 0.9999999999954489
+    },
+    {
+      "symbol": "NZDUSD",
+      "time": "2026-07-06T08:00:00",
+      "difference_ticks": 31.000000000003244
+    },
+    {
+      "symbol": "USDCAD",
+      "time": "2026-07-06T04:45:00",
+      "difference_ticks": 3.000000000019653
+    },
+    {
+      "symbol": "USDCAD",
+      "time": "2026-07-06T07:00:00",
+      "difference_ticks": 1.0000000000065512
+    },
+    {
+      "symbol": "USDCAD",
+      "time": "2026-07-06T08:00:00",
+      "difference_ticks": 19.00000000001345
+    }
+  ],
+  "orders_checked": 21,
+  "note": "Complete observed bid quarter grid; not a guarantee every underlying quote was captured. Original cache is unchanged."
+}

@@ -1,0 +1,3 @@
+﻿exit_variant;signal_key;hold_bars;sl_atr;tp_atr;activation_atr;trail_atr;development_floor_r;plateau_median_floor_r;plateau_positive_pct;final_events;final_hit_pct;final_mean_r;final_profit_factor;final_block_ci_low_r;final_block_ci_high_r;portfolio_net_profit_usd;portfolio_return_pct;portfolio_max_drawdown_pct;development_exit_stable
+smart_trailing_frozen;sweep20_r10_w25_immediate;2;1.0;;1.0;1.0;0.0299540213;0.0190411789;100.0;142;56.338028169;0.0504856417;1.1525942998;-0.1277935279;0.2308849206;337.5557922812;3.3755579228;3.6060411572;1
+fixed_best_development;sweep20_r10_w25_immediate;2;2.5;2.0;;;0.0022661387;-0.0007730558;50.0;142;57.7464788732;0.0190014954;1.1266580778;-0.0722318275;0.1053031298;132.5650727134;1.3256507271;2.4213983075;0

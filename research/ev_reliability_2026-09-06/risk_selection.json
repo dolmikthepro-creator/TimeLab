@@ -1,0 +1,17 @@
+{
+  "range_reentry:H4:exit0:fx_gold:none": {
+    "eligible_risks": [],
+    "illustration_risk": 0.005,
+    "approved_in_development": false
+  },
+  "trend_pullback:H1:exit1:fx_gold:none": {
+    "eligible_risks": [],
+    "illustration_risk": 0.005,
+    "approved_in_development": false
+  },
+  "breakout55:H1:exit1:fx:none": {
+    "eligible_risks": [],
+    "illustration_risk": 0.005,
+    "approved_in_development": false
+  }
+}

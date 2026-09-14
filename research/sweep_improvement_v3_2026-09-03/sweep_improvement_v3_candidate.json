@@ -1,0 +1,42 @@
+{
+  "strategy": "sweep_improvement_v3",
+  "status": "RESEARCH_ONLY_NOT_LIVE",
+  "autotrade_enabled": false,
+  "created_utc": "2026-09-03T15:56:36.052999+00:00",
+  "selection_data": "Train/Validation/Calibration before 2026-07-15 only",
+  "clean_forward_start": "2026-09-02",
+  "clean_forward_was_used": false,
+  "variant_count": 24,
+  "selected": "atr_normal_le120",
+  "selected_rule": {
+    "name": "atr_normal_le120",
+    "label": "D1 ATR20 ≤1,2× ATR100",
+    "family": "volatility",
+    "min_close_quality": 0.0,
+    "min_body_d1_atr": 0.0,
+    "min_depth_inside_atr": 0.0,
+    "require_level_retest": false,
+    "min_h1_volume_ratio": 0.0,
+    "max_chase_atr": null,
+    "max_delay_bars": 48,
+    "confirm_hour_max": 15,
+    "min_d1_volume_ratio": 0.0,
+    "min_atr_ratio100": null,
+    "max_atr_ratio100": 1.2,
+    "max_d1_range_atr": null,
+    "min_d1_wick": 0.0,
+    "min_d1_closeback_atr": 0.0,
+    "trend_min": null,
+    "trend_max": null
+  },
+  "runner_up": "trend_extension_0_2",
+  "development": {
+    "development_floor_net_atr": 0.02779960362935466,
+    "development_floor_double_cost_atr": 0.011105653622816793,
+    "development_floor_hit_pct": 51.52173913043478,
+    "development_median_net_atr": 0.04722666829304445,
+    "development_score": 0.022912320696077904,
+    "eligible": 1
+  },
+  "decision": "Do not replace the existing live monitor; start a separate future shadow only after review"
+}

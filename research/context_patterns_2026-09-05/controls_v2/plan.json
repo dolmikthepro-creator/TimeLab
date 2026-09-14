@@ -1,0 +1,8 @@
+{
+  "script_sha256": "8dc49595ea32f4a41d62327dfed95136f561ec04382b1d2ec9e6d6820fd6dad8",
+  "purpose": "Correct a detected contamination of nearest-time control outcomes by signal candles. Do not change pattern definitions, returns, samples or frozen selection.",
+  "timing": "Declared after v1 outcomes were inspected; explicitly a correctness repair, not a new independent test.",
+  "matching": "Same symbol, chronological phase, calendar quarter, UTC weekday and UTC hour, horizon and predicted direction. Control ATR20 0.8..1.25 times event reference ATR. Exclude signal bars of all families. Select near event in bar order without using returns; no control reuse within a pair/rule/horizon.",
+  "separation": "At least 7 calendar days between entry times, 42 days for D1. Additionally control outcome must not intersect [signal minus 30 observed bars, event exit].",
+  "limits": "Sparse short periods can have no admissible controls. Missing comparisons remain missing. v1 control hits, deltas and their significance are withdrawn. Other pattern outcomes remain valid under their stated modeling assumptions. Still retrospective observed history. No rule re-selection."
+}

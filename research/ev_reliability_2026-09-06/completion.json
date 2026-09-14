@@ -1,0 +1,463 @@
+{
+  "status": "research_only",
+  "selected": [
+    {
+      "family": "range_reentry",
+      "hours": 4,
+      "exit_style": 0,
+      "universe": "fx_gold",
+      "filter": "none"
+    },
+    {
+      "family": "trend_pullback",
+      "hours": 1,
+      "exit_style": 1,
+      "universe": "fx_gold",
+      "filter": "none"
+    },
+    {
+      "family": "breakout55",
+      "hours": 1,
+      "exit_style": 1,
+      "universe": "fx",
+      "filter": "none"
+    }
+  ],
+  "keys": [
+    "range_reentry:H4:exit0:fx_gold:none",
+    "trend_pullback:H1:exit1:fx_gold:none",
+    "breakout55:H1:exit1:fx:none"
+  ],
+  "tested": 72,
+  "raw_reliable": 0,
+  "development_confirmed": 0,
+  "uses_test_for_selection": false,
+  "risk_selection": {
+    "range_reentry:H4:exit0:fx_gold:none": {
+      "eligible_risks": [],
+      "illustration_risk": 0.005,
+      "approved_in_development": false
+    },
+    "trend_pullback:H1:exit1:fx_gold:none": {
+      "eligible_risks": [],
+      "illustration_risk": 0.005,
+      "approved_in_development": false
+    },
+    "breakout55:H1:exit1:fx:none": {
+      "eligible_risks": [],
+      "illustration_risk": 0.005,
+      "approved_in_development": false
+    }
+  },
+  "latest_year": [
+    {
+      "variant": "range_reentry:H4:exit0:fx_gold:none",
+      "artifact": "candidate_1_risk0.5",
+      "capital": 1000.0,
+      "ending_equity": 1023.3697867611609,
+      "profit_usd": 23.369786761160867,
+      "return_pct": 2.336978676116086,
+      "max_dd_pct": 6.471596548405429,
+      "trades": 76,
+      "ev_usd": 0.3074971942258066,
+      "pf": 1.1611820481783477,
+      "skipped": {
+        "below_min_lot": 26,
+        "usd_direction_cap": 5
+      },
+      "risk_pct": 0.5,
+      "stress": false,
+      "start_ms": 1755734400000,
+      "end_ms": 1787270400000,
+      "reached_2000": false,
+      "min_equity": 950.3717424243392
+    },
+    {
+      "variant": "range_reentry:H4:exit0:fx_gold:none",
+      "artifact": "candidate_1_risk0.5_stress",
+      "capital": 1000.0,
+      "ending_equity": 992.0119269463772,
+      "profit_usd": -7.98807305362277,
+      "return_pct": -0.7988073053622813,
+      "max_dd_pct": 8.536285947467045,
+      "trades": 75,
+      "ev_usd": -0.10650764071497211,
+      "pf": 0.9485807828591788,
+      "skipped": {
+        "below_min_lot": 28,
+        "usd_direction_cap": 4
+      },
+      "risk_pct": 0.5,
+      "stress": true,
+      "start_ms": 1755734400000,
+      "end_ms": 1787270400000,
+      "reached_2000": false,
+      "min_equity": 926.4786698010519
+    },
+    {
+      "variant": "range_reentry:H4:exit0:fx_gold:none",
+      "artifact": "candidate_1_risk1",
+      "capital": 1000.0,
+      "ending_equity": 1145.9460491111479,
+      "profit_usd": 145.9460491111479,
+      "return_pct": 14.594604911114795,
+      "max_dd_pct": 12.81532515284884,
+      "trades": 89,
+      "ev_usd": 1.6398432484398606,
+      "pf": 1.4551863246174148,
+      "skipped": {
+        "usd_direction_cap": 9,
+        "below_min_lot": 9
+      },
+      "risk_pct": 1.0,
+      "stress": false,
+      "start_ms": 1755734400000,
+      "end_ms": 1787270400000,
+      "reached_2000": false,
+      "min_equity": 903.2128971033756
+    },
+    {
+      "variant": "range_reentry:H4:exit0:fx_gold:none",
+      "artifact": "candidate_1_risk1_stress",
+      "capital": 1000.0,
+      "ending_equity": 1031.9071486343098,
+      "profit_usd": 31.907148634309806,
+      "return_pct": 3.190714863430988,
+      "max_dd_pct": 16.64764305623704,
+      "trades": 88,
+      "ev_usd": 0.36258123448079116,
+      "pf": 1.0908349343263497,
+      "skipped": {
+        "usd_direction_cap": 10,
+        "below_min_lot": 9
+      },
+      "risk_pct": 1.0,
+      "stress": true,
+      "start_ms": 1755734400000,
+      "end_ms": 1787270400000,
+      "reached_2000": false,
+      "min_equity": 857.3592008271194
+    },
+    {
+      "variant": "range_reentry:H4:exit0:fx_gold:none",
+      "artifact": "candidate_1_risk2",
+      "capital": 1000.0,
+      "ending_equity": 1140.1616138903212,
+      "profit_usd": 140.16161389032118,
+      "return_pct": 14.016161389032122,
+      "max_dd_pct": 24.74436716674653,
+      "trades": 79,
+      "ev_usd": 1.7741976441812801,
+      "pf": 1.2160700230370267,
+      "skipped": {
+        "usd_direction_cap": 11,
+        "notional_cap": 8,
+        "below_min_lot": 9
+      },
+      "risk_pct": 2.0,
+      "stress": false,
+      "start_ms": 1755734400000,
+      "end_ms": 1787270400000,
+      "reached_2000": false,
+      "min_equity": 814.0066409191334
+    },
+    {
+      "variant": "range_reentry:H4:exit0:fx_gold:none",
+      "artifact": "candidate_1_risk2_stress",
+      "capital": 1000.0,
+      "ending_equity": 927.8881798783893,
+      "profit_usd": -72.11182012161066,
+      "return_pct": -7.211182012161066,
+      "max_dd_pct": 31.327523334437046,
+      "trades": 78,
+      "ev_usd": -0.924510514379621,
+      "pf": 0.8945895876165629,
+      "skipped": {
+        "notional_cap": 9,
+        "usd_direction_cap": 11,
+        "below_min_lot": 9
+      },
+      "risk_pct": 2.0,
+      "stress": true,
+      "start_ms": 1755734400000,
+      "end_ms": 1787270400000,
+      "reached_2000": false,
+      "min_equity": 731.8540024797338
+    },
+    {
+      "variant": "trend_pullback:H1:exit1:fx_gold:none",
+      "artifact": "candidate_2_risk0.5",
+      "capital": 1000.0,
+      "ending_equity": 796.9183757284051,
+      "profit_usd": -203.08162427159493,
+      "return_pct": -20.308162427159495,
+      "max_dd_pct": 21.999595961339455,
+      "trades": 562,
+      "ev_usd": -0.36135520333023946,
+      "pf": 0.8251622606846847,
+      "skipped": {
+        "usd_direction_cap": 198,
+        "below_min_lot": 118,
+        "max_positions": 22
+      },
+      "risk_pct": 0.5,
+      "stress": false,
+      "start_ms": 1755734400000,
+      "end_ms": 1787270400000,
+      "reached_2000": false,
+      "min_equity": 784.6787784133236
+    },
+    {
+      "variant": "trend_pullback:H1:exit1:fx_gold:none",
+      "artifact": "candidate_2_risk0.5_stress",
+      "capital": 1000.0,
+      "ending_equity": 541.7152179270661,
+      "profit_usd": -458.2847820729339,
+      "return_pct": -45.82847820729339,
+      "max_dd_pct": 47.66620873842471,
+      "trades": 536,
+      "ev_usd": -0.8550089217778603,
+      "pf": 0.5924497367500193,
+      "skipped": {
+        "usd_direction_cap": 161,
+        "below_min_lot": 183,
+        "max_positions": 20
+      },
+      "risk_pct": 0.5,
+      "stress": true,
+      "start_ms": 1755734400000,
+      "end_ms": 1787270400000,
+      "reached_2000": false,
+      "min_equity": 525.9771881097039
+    },
+    {
+      "variant": "trend_pullback:H1:exit1:fx_gold:none",
+      "artifact": "candidate_2_risk1",
+      "capital": 1000.0,
+      "ending_equity": 504.2473825670082,
+      "profit_usd": -495.7526174329918,
+      "return_pct": -49.57526174329918,
+      "max_dd_pct": 51.98247161757084,
+      "trades": 497,
+      "ev_usd": -0.9974901759215133,
+      "pf": 0.7476644643902454,
+      "skipped": {
+        "usd_direction_cap": 210,
+        "below_min_lot": 107,
+        "notional_cap": 80,
+        "max_positions": 6
+      },
+      "risk_pct": 1.0,
+      "stress": false,
+      "start_ms": 1755734400000,
+      "end_ms": 1787270400000,
+      "reached_2000": false,
+      "min_equity": 488.8904139916576
+    },
+    {
+      "variant": "trend_pullback:H1:exit1:fx_gold:none",
+      "artifact": "candidate_2_risk1_stress",
+      "capital": 1000.0,
+      "ending_equity": 241.15162168685688,
+      "profit_usd": -758.8483783131431,
+      "return_pct": -75.88483783131431,
+      "max_dd_pct": 76.95127022487715,
+      "trades": 495,
+      "ev_usd": -1.5330270268952388,
+      "pf": 0.5436223074179847,
+      "skipped": {
+        "usd_direction_cap": 199,
+        "below_min_lot": 136,
+        "notional_cap": 62,
+        "max_positions": 8
+      },
+      "risk_pct": 1.0,
+      "stress": true,
+      "start_ms": 1755734400000,
+      "end_ms": 1787270400000,
+      "reached_2000": false,
+      "min_equity": 234.13763149506957
+    },
+    {
+      "variant": "trend_pullback:H1:exit1:fx_gold:none",
+      "artifact": "candidate_2_risk2",
+      "capital": 1000.0,
+      "ending_equity": 494.1585419880447,
+      "profit_usd": -505.8414580119553,
+      "return_pct": -50.584145801195525,
+      "max_dd_pct": 61.87980570790381,
+      "trades": 278,
+      "ev_usd": -1.8195735899710603,
+      "pf": 0.787271824767312,
+      "skipped": {
+        "notional_cap": 483,
+        "usd_direction_cap": 42,
+        "below_min_lot": 97
+      },
+      "risk_pct": 2.0,
+      "stress": false,
+      "start_ms": 1755734400000,
+      "end_ms": 1787270400000,
+      "reached_2000": false,
+      "min_equity": 475.4235244490985
+    },
+    {
+      "variant": "trend_pullback:H1:exit1:fx_gold:none",
+      "artifact": "candidate_2_risk2_stress",
+      "capital": 1000.0,
+      "ending_equity": 200.03600639600305,
+      "profit_usd": -799.963993603997,
+      "return_pct": -79.99639936039969,
+      "max_dd_pct": 82.60908474248097,
+      "trades": 302,
+      "ev_usd": -2.648887396039723,
+      "pf": 0.5906514914295125,
+      "skipped": {
+        "notional_cap": 450,
+        "usd_direction_cap": 48,
+        "below_min_lot": 100
+      },
+      "risk_pct": 2.0,
+      "stress": true,
+      "start_ms": 1755734400000,
+      "end_ms": 1787270400000,
+      "reached_2000": false,
+      "min_equity": 193.09921072428864
+    },
+    {
+      "variant": "breakout55:H1:exit1:fx:none",
+      "artifact": "candidate_3_risk0.5",
+      "capital": 1000.0,
+      "ending_equity": 837.5780932237658,
+      "profit_usd": -162.4219067762342,
+      "return_pct": -16.242190677623427,
+      "max_dd_pct": 19.400239896479388,
+      "trades": 418,
+      "ev_usd": -0.3885691549670681,
+      "pf": 0.8177030866412718,
+      "skipped": {
+        "usd_direction_cap": 190,
+        "below_min_lot": 8,
+        "max_positions": 4
+      },
+      "risk_pct": 0.5,
+      "stress": false,
+      "start_ms": 1755734400000,
+      "end_ms": 1787270400000,
+      "reached_2000": false,
+      "min_equity": 807.5685338264377
+    },
+    {
+      "variant": "breakout55:H1:exit1:fx:none",
+      "artifact": "candidate_3_risk0.5_stress",
+      "capital": 1000.0,
+      "ending_equity": 614.5042943573053,
+      "profit_usd": -385.4957056426947,
+      "return_pct": -38.54957056426947,
+      "max_dd_pct": 41.01582113919048,
+      "trades": 419,
+      "ev_usd": -0.9200374836341177,
+      "pf": 0.5786201624291483,
+      "skipped": {
+        "usd_direction_cap": 158,
+        "below_min_lot": 39,
+        "max_positions": 4
+      },
+      "risk_pct": 0.5,
+      "stress": true,
+      "start_ms": 1755734400000,
+      "end_ms": 1787270400000,
+      "reached_2000": false,
+      "min_equity": 589.8661734715906
+    },
+    {
+      "variant": "breakout55:H1:exit1:fx:none",
+      "artifact": "candidate_3_risk1",
+      "capital": 1000.0,
+      "ending_equity": 691.9781536278555,
+      "profit_usd": -308.0218463721445,
+      "return_pct": -30.802184637214445,
+      "max_dd_pct": 32.71970616500854,
+      "trades": 371,
+      "ev_usd": -0.8302475643454046,
+      "pf": 0.8178607015433551,
+      "skipped": {
+        "usd_direction_cap": 211,
+        "notional_cap": 38
+      },
+      "risk_pct": 1.0,
+      "stress": false,
+      "start_ms": 1755734400000,
+      "end_ms": 1787270400000,
+      "reached_2000": false,
+      "min_equity": 672.8029383499146
+    },
+    {
+      "variant": "breakout55:H1:exit1:fx:none",
+      "artifact": "candidate_3_risk1_stress",
+      "capital": 1000.0,
+      "ending_equity": 381.1519939941112,
+      "profit_usd": -618.8480060058888,
+      "return_pct": -61.884800600588875,
+      "max_dd_pct": 62.7943420477606,
+      "trades": 386,
+      "ev_usd": -1.603233176181058,
+      "pf": 0.5834088349597033,
+      "skipped": {
+        "usd_direction_cap": 202,
+        "notional_cap": 31,
+        "below_min_lot": 1
+      },
+      "risk_pct": 1.0,
+      "stress": true,
+      "start_ms": 1755734400000,
+      "end_ms": 1787270400000,
+      "reached_2000": false,
+      "min_equity": 372.0565795223941
+    },
+    {
+      "variant": "breakout55:H1:exit1:fx:none",
+      "artifact": "candidate_3_risk2",
+      "capital": 1000.0,
+      "ending_equity": 906.2928685407485,
+      "profit_usd": -93.70713145925151,
+      "return_pct": -9.370713145925148,
+      "max_dd_pct": 29.228227770634994,
+      "trades": 211,
+      "ev_usd": -0.44410962776895874,
+      "pf": 0.9572564936080104,
+      "skipped": {
+        "notional_cap": 386,
+        "usd_direction_cap": 23
+      },
+      "risk_pct": 2.0,
+      "stress": false,
+      "start_ms": 1755734400000,
+      "end_ms": 1787270400000,
+      "reached_2000": false,
+      "min_equity": 794.4957628867633
+    },
+    {
+      "variant": "breakout55:H1:exit1:fx:none",
+      "artifact": "candidate_3_risk2_stress",
+      "capital": 1000.0,
+      "ending_equity": 501.16427296445113,
+      "profit_usd": -498.83572703554887,
+      "return_pct": -49.88357270355489,
+      "max_dd_pct": 53.79877465858088,
+      "trades": 212,
+      "ev_usd": -2.352998712431833,
+      "pf": 0.7539203454548636,
+      "skipped": {
+        "notional_cap": 371,
+        "usd_direction_cap": 37
+      },
+      "risk_pct": 2.0,
+      "stress": true,
+      "start_ms": 1755734400000,
+      "end_ms": 1787270400000,
+      "reached_2000": false,
+      "min_equity": 465.93128637255904
+    }
+  ]
+}

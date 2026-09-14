@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="760" viewBox="0 0 1280 760">
+<rect width="100%" height="100%" fill="#07111f"/>
+<style>.t{font-family:Segoe UI,Arial,sans-serif;fill:#f8fafc}.m{font-family:Segoe UI,Arial,sans-serif;fill:#94a3b8}.g{fill:#34d399}.a{fill:#fbbf24}.r{fill:#fb7185}</style>
+<text x="54" y="68" class="t" font-size="31" font-weight="700">Institutional Sweep v2</text>
+<text x="54" y="101" class="m" font-size="16">USD breadth · score без outcome-fitting · H1 confirmation · currency exposure cap</text>
+<rect x="54" y="142" width="370" height="220" rx="18" fill="#111f33" stroke="#26364e"/>
+<text x="78" y="181" class="t" font-size="19" font-weight="700">Baseline D1</text>
+<text x="78" y="229" class="m" font-size="14">Сделок</text><text x="78" y="260" class="t" font-size="29" font-weight="700">142</text>
+<text x="189" y="229" class="m" font-size="14">Mean R</text><text x="189" y="260" fill="#10b981" font-family="Segoe UI,Arial" font-size="29" font-weight="700">0.050</text>
+<text x="309" y="229" class="m" font-size="14">PF</text><text x="309" y="260" class="t" font-size="29" font-weight="700">1.15</text>
+<text x="78" y="307" class="m" font-size="14">95% block CI</text>
+<text x="78" y="337" class="t" font-size="18">-0.131 … 0.230</text>
+<rect x="456" y="142" width="370" height="220" rx="18" fill="#111f33" stroke="#26364e"/>
+<text x="480" y="181" class="t" font-size="19" font-weight="700">h1_reversal</text>
+<text x="480" y="229" class="m" font-size="14">Сделок</text><text x="480" y="260" class="t" font-size="29" font-weight="700">134</text>
+<text x="591" y="229" class="m" font-size="14">Mean R</text><text x="591" y="260" fill="#10b981" font-family="Segoe UI,Arial" font-size="29" font-weight="700">0.019</text>
+<text x="711" y="229" class="m" font-size="14">PF</text><text x="711" y="260" class="t" font-size="29" font-weight="700">1.07</text>
+<text x="480" y="307" class="m" font-size="14">95% block CI</text>
+<text x="480" y="337" class="t" font-size="18">-0.139 … 0.166</text>
+<rect x="858" y="142" width="370" height="220" rx="18" fill="#111f33" stroke="#26364e"/>
+<text x="882" y="181" class="t" font-size="19" font-weight="700">Новый forward</text>
+<text x="882" y="229" class="m" font-size="14">Сделок</text><text x="882" y="260" class="t" font-size="29" font-weight="700">10</text>
+<text x="993" y="229" class="m" font-size="14">Mean R</text><text x="993" y="260" fill="#10b981" font-family="Segoe UI,Arial" font-size="29" font-weight="700">0.474</text>
+<text x="1113" y="229" class="m" font-size="14">PF</text><text x="1113" y="260" class="t" font-size="29" font-weight="700">3.22</text>
+<text x="882" y="307" class="m" font-size="14">95% block CI</text>
+<text x="882" y="337" class="t" font-size="18">-0.194 … 1.329</text>
+<text x="54" y="421" class="t" font-size="23" font-weight="700">Портфель на старом Final</text>
+<rect x="54" y="449" width="1172" height="160" rx="18" fill="#111f33" stroke="#26364e"/>
+<text x="84" y="490" class="m" font-size="15">Без валютного лимита</text>
+<text x="84" y="530" class="t" font-size="28" font-weight="700">1.00%</text>
+<text x="84" y="566" class="m" font-size="16">DD 3.14% · 130 сделок</text>
+<text x="635" y="490" class="m" font-size="15">Currency cap 1%</text>
+<text x="635" y="530" class="t" font-size="28" font-weight="700">-0.16%</text>
+<text x="635" y="566" class="m" font-size="16">DD 3.14% · 123 сделок</text>
+<text x="54" y="674" class="m" font-size="15">Forward после 2026-07-14 не участвовал в выборе варианта. CME/news-фильтр применяется только при наличии отдельного входного файла.</text>
+</svg>

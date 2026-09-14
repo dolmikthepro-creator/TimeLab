@@ -1,0 +1,11 @@
+{
+  "status": "research_only",
+  "variants": 12,
+  "keys": [
+    "slow_momentum_63:H24:exit0:fx_gold:none",
+    "slow_momentum_252:H24:exit0:fx_gold:none"
+  ],
+  "raw_reliable": 0,
+  "development_confirmed": 0,
+  "uses_test_for_selection": false
+}

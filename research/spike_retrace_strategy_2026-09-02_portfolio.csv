@@ -1,0 +1,2 @@
+﻿common_start_utc;common_end_utc;starting_equity_usd;ending_equity_usd;net_profit_usd;return_pct;max_drawdown_usd;max_drawdown_pct_of_start;trades;win_rate_pct;mean_r;profit_factor;skipped_overlap_or_risk;risk_per_trade_pct;max_simultaneous_positions
+2024-01-19;2026-07-11;10000.0;10337.5557922812;337.5557922812;3.3755579228;360.6041157225;3.6060411572;137;56.9343065693;0.0515431264;1.1571819411;2;0.5;4

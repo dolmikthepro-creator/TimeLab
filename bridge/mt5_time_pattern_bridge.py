@@ -18,6 +18,17 @@ from pathlib import Path
 
 import numpy as np
 
+if __package__:
+    from . import flag_patterns as flags
+    from . import sharp_sweep_patterns as sweeps
+    from . import level_acceptance_v2 as level_acceptance
+    from . import context_patterns, ev_patterns, trend_reversal_patterns, mtf_reversal_patterns, trend_following_patterns, research_score
+else:
+    import flag_patterns as flags
+    import sharp_sweep_patterns as sweeps
+    import level_acceptance_v2 as level_acceptance
+    import context_patterns, ev_patterns, trend_reversal_patterns, mtf_reversal_patterns, trend_following_patterns, research_score
+
 try:
     import MetaTrader5 as mt5
 except Exception:  # pragma: no cover - reported at runtime.
@@ -237,12 +248,37 @@ def rates_to_bars(rates) -> list[dict]:
     return [dedup[key] for key in sorted(dedup)]
 
 
+ANALYSIS_MODES = ("time_windows", "weekday_time_windows", "local_nbar", "streak_reversal",
+                  "level_structure", "cross_asset_lead_lag", "pattern_search", "flag_patterns",
+                  "sharp_sweeps", "level_acceptance", "context_patterns", "ev_patterns",
+                  "trend_reversal", "mtf_reversal", "trend_following")
+
+
+def selected_analysis_modes(settings: dict) -> list[str]:
+    values = settings.get("analysis_modes", [settings.get("analysis_mode", "time_windows")])
+    if not isinstance(values, list) or not values:
+        raise ValueError("Выберите хотя бы один режим исследования (analysis_modes — список).")
+    modes = list(dict.fromkeys(str(value).strip().lower() for value in values))
+    unknown = [mode for mode in modes if mode not in ANALYSIS_MODES]
+    if unknown:
+        raise ValueError(f"Неизвестные режимы исследования: {', '.join(unknown)}")
+    return modes
+
+
+def modes_for_timeframe(modes: list[str], timeframe: str, selected_timeframes: list[str]) -> list[str]:
+    required = {"mtf_reversal": "M15", "trend_reversal": "H1"}
+    return [mode for mode in modes if (timeframe == required[mode] if mode in required
+                                      else timeframe in selected_timeframes)]
+
+
 def read_settings(path: Path) -> dict:
     with path.open("r", encoding="utf-8-sig") as f:
         settings = json.load(f)
 
     settings.setdefault("symbols", ["EURUSD", "GBPUSD", "USDJPY", "USDCHF", "USDCAD", "AUDUSD", "NZDUSD", "XAUUSD", "BTCUSD"])
     settings.setdefault("analysis_mode", "time_windows")
+    settings["analysis_modes"] = selected_analysis_modes(settings)
+    settings["analysis_mode"] = settings["analysis_modes"][0]
     settings.setdefault("timeframe", "H1")
     settings.setdefault("global_timeframes", False)
     settings.setdefault("source", "mt5_ticks")
@@ -314,6 +350,10 @@ def read_settings(path: Path) -> dict:
     settings["level_cluster_atr_mult"] = max(0.05, min(2.0, float(settings.get("level_cluster_atr_mult", 0.35))))
     settings["level_max_role_flips"] = max(0, min(4, int(float(settings.get("level_max_role_flips", 1)))))
     settings.setdefault("row_limit", 600)
+    # Old saved settings/research scripts retain their original selection policy.
+    settings.setdefault("result_selection", "legacy_ranked")
+    if settings["result_selection"] not in ("legacy_ranked", "profitable_all_samples"):
+        raise ValueError("Unknown result_selection policy")
     requested_timeframes = settings.get("timeframes")
     if settings.get("global_timeframes"):
         requested_timeframes = requested_timeframes or GLOBAL_TIMEFRAMES
@@ -904,6 +944,27 @@ def calc_direction_stats(
     return rate, avg_move_pct, avg_pnl, total_pnl
 
 
+def pattern_direction_metrics(
+    selected_returns: list[float],
+    notional: float,
+    commission: float,
+) -> dict:
+    """Direction-first metrics for research-only patterns.
+
+    Hit and its confidence interval answer only whether the endpoint moved in
+    the predicted direction. EV, PF and drawdown still include modeled costs,
+    so a small but correctly signed move is not presented as a profitable
+    trade. This separation is intentional because pattern_search does not
+    choose exits.
+    """
+    directional = sample_metrics(selected_returns, "LONG", 1.0, 0.0)
+    costed = sample_metrics(selected_returns, "LONG", notional, commission)
+    costed["rate"] = directional["rate"]
+    costed["ci_low"] = directional["ci_low"]
+    costed["ci_high"] = directional["ci_high"]
+    return costed
+
+
 def chronological_day_split(days: list[str], settings: dict) -> tuple[set[str], set[str], set[str], tuple[int, int]]:
     """Return chronological Train/Validation/Test day sets with every partition non-empty."""
     if len(days) < 3:
@@ -954,17 +1015,33 @@ def sample_metrics(raw_returns: list[float], direction: str, notional: float, co
     wins = 0
     losses = gross_profit = total = 0.0
     cumulative = peak = drawdown = 0.0
-    for raw_return in raw_returns:
-        pnl = raw_return * direction_multiplier * notional - commission
-        total += pnl
-        if pnl > 0.0:
-            wins += 1
-            gross_profit += pnl
-        elif pnl < 0.0:
-            losses -= pnl
-        cumulative += pnl
-        peak = max(peak, cumulative)
-        drawdown = max(drawdown, peak - cumulative)
+    pnl_array = None
+    if len(raw_returns) >= 64:
+        values = np.asarray(raw_returns, dtype=np.float64) * direction_multiplier * notional - commission
+        if np.all(np.isfinite(values)):
+            pnl_array = values
+    if pnl_array is not None:
+        # cumsum keeps the original chronological addition order (unlike np.sum).
+        equity = np.r_[0.0, np.cumsum(pnl_array)]
+        total = float(equity[-1])
+        positive = pnl_array[pnl_array > 0.0]
+        negative = -pnl_array[pnl_array < 0.0]
+        wins = len(positive)
+        gross_profit = float(np.cumsum(positive)[-1]) if len(positive) else 0.0
+        losses = float(np.cumsum(negative)[-1]) if len(negative) else 0.0
+        drawdown = float(np.max(np.maximum.accumulate(equity) - equity))
+    else:
+        for raw_return in raw_returns:
+            pnl = raw_return * direction_multiplier * notional - commission
+            total += pnl
+            if pnl > 0.0:
+                wins += 1
+                gross_profit += pnl
+            elif pnl < 0.0:
+                losses -= pnl
+            cumulative += pnl
+            peak = max(peak, cumulative)
+            drawdown = max(drawdown, peak - cumulative)
     n = len(raw_returns)
     probability = wins / n
     # Wilson 95% interval is stable for both small and large samples.
@@ -1021,6 +1098,7 @@ def reliability_fields(
     walk_forward_positive = 100.0 * sum(value > 0.0 for value in fold_evs) / len(fold_evs) if fold_evs else 0.0
     return {
         "validation_rate": round(validation["rate"], 2),
+        "_ev_samples": (train["ev"], validation["ev"], test["ev"]),
         "ev_validation_usd": round(validation["ev"], 2),
         "validation_obs": validation["count"],
         "profit_factor_oos": round(test["pf"], 3),
@@ -1029,6 +1107,7 @@ def reliability_fields(
         "oos_win_rate_ci_high": round(test["ci_high"], 2),
         "stability_score": round(stability, 2),
         "walk_forward_positive_pct": round(walk_forward_positive, 2),
+        **research_score.development_score(train_returns, validation_returns, direction, notional, commission),
     }
 
 
@@ -1057,7 +1136,23 @@ def optional_float(row: dict, key: str) -> float | None:
         return None
 
 
+def saves_all_profitable(settings: dict) -> bool:
+    return settings.get("result_selection") == "profitable_all_samples"
+
+
+def row_has_positive_ev_on_all_samples(row: dict) -> bool:
+    if any(row_int(row, key) <= 0 for key in ("in_obs", "validation_obs", "out_obs")):
+        return False
+    # Test is explicitly a user-requested historical filter, never a Score input.
+    values = row.get("_ev_samples", tuple(optional_float(row, key) for key in
+                                         ("ev_in_usd", "ev_validation_usd", "ev_oos_usd")))
+    return len(values) == 3 and all(value is not None and math.isfinite(value) and value > 0.0
+                                   for value in values)
+
+
 def row_passes_display_gate(row: dict, settings: dict) -> bool:
+    if saves_all_profitable(settings):
+        return row_has_positive_ev_on_all_samples(row)
     if bool(settings.get("require_nonnegative_ev", True)):
         # Final Test remains invisible to candidate selection.
         if row_float(row, "ev_in_usd") < 0.0 or row_float(row, "ev_validation_usd") < 0.0:
@@ -1072,16 +1167,52 @@ def row_passes_display_gate(row: dict, settings: dict) -> bool:
 
 
 def filter_display_rows(rows: list[dict], settings: dict) -> list[dict]:
+    if saves_all_profitable(settings):
+        return [row for row in rows if row_has_positive_ev_on_all_samples(row)]
+    if len(settings.get("analysis_modes", [])) > 1:
+        return [row for row in rows if filter_display_rows([row],
+                {**settings, "analysis_modes": [], "analysis_mode": row.get("analysis_mode", "time_windows")})]
+    # Pattern Search is an event-study mode.  It must show both positive and
+    # negative validation results so the user can judge whether the event is
+    # continuation or reversal; the strict EV gate belongs to the trading
+    # candidate modes.
+    mode = str(settings.get("analysis_mode", "")).lower()
+    if mode in ("flag_patterns", "sharp_sweeps", "level_acceptance", "context_patterns", "ev_patterns", "trend_reversal", "mtf_reversal", "trend_following"):
+        # This is a catalogue, not trading admission. Sparse events remain
+        # visible with an explicit small-sample warning and their real counts.
+        return [r for r in rows if sum(row_int(r, k) for k in ("in_obs", "validation_obs", "out_obs")) > 0]
+    if mode == "pattern_search":
+        minimum = max(10, int(settings.get("min_observations", 20)))
+        return [
+            row for row in rows
+            if row_int(row, "in_obs") >= minimum and row_int(row, "validation_obs") >= minimum
+        ]
     return [row for row in rows if row_passes_display_gate(row, settings)]
 
 
 def result_rank_key(row: dict) -> tuple[float, float, int, float]:
+    if row.get("score_version") == research_score.VERSION:
+        return (row_float(row, "score"), row_float(row, "score_edge", -math.inf),
+                row_int(row, "validation_obs"), row_float(row, "score_conservative_edge", -math.inf))
+    if str(row.get("analysis_mode", "")).lower() in ("ev_patterns", "trend_reversal", "mtf_reversal", "trend_following"):
+        # No win-rate or Test endpoint is involved in EV catalogue truncation.
+        enough = row_int(row, "in_obs") >= 30 and row_int(row, "validation_obs") >= 10
+        floor = min(row_float(row, "ev_in_usd"), row_float(row, "ev_validation_usd"))
+        return (float(enough), floor, row_int(row, "validation_obs"), row_float(row, "ev_validation_usd"))
     return (
         row_float(row, "score"),
         row_float(row, "validation_rate"),
         row_int(row, "validation_obs"),
         row_float(row, "ev_validation_usd"),
     )
+
+
+def select_result_rows(rows: list[dict], settings: dict, balanced: bool = True) -> list[dict]:
+    if saves_all_profitable(settings):
+        return sorted(filter_display_rows(rows, settings), key=result_rank_key, reverse=True)
+    if not balanced:
+        return sorted(rows, key=result_rank_key, reverse=True)[:int(settings["row_limit"])]
+    return select_balanced_result_rows(rows, int(settings["row_limit"]))
 
 
 def select_balanced_result_rows(rows: list[dict], row_limit: int) -> list[dict]:
@@ -1093,9 +1224,9 @@ def select_balanced_result_rows(rows: list[dict], row_limit: int) -> list[dict]:
     if len(ordered) <= limit:
         return ordered
 
-    groups: dict[tuple[str, str], list[dict]] = defaultdict(list)
+    groups: dict[tuple[str, str, str], list[dict]] = defaultdict(list)
     for row in ordered:
-        groups[(str(row.get("symbol", "")), str(row.get("timeframe", "")))].append(row)
+        groups[(str(row.get("symbol", "")), str(row.get("timeframe", "")), str(row.get("analysis_mode", "")))].append(row)
 
     balanced_budget = max(1, limit // 2)
     quota = max(1, balanced_budget // len(groups))
@@ -1299,13 +1430,15 @@ def build_local_features(
     adx_values = rolling_mean_optional(dx_values, adx_period)
 
     features: list[dict] = []
+    feature_cache: dict[tuple[str, ...], dict] = {}
     for i, bar in enumerate(bars):
         atr_key, atr_label = classify_atr24(atr_pct[i], atr_low, atr_high)
         adx_key, adx_label = classify_adx(adx_values[i])
         di_key, di_label = classify_di(plus_di_values[i], minus_di_values[i])
         body_key, body_label, wick_key, wick_label = classify_candle_shape(bar)
-        features.append(
-            {
+        feature_key = (atr_key, adx_key, di_key, body_key, wick_key)
+        if feature_key not in feature_cache:
+            feature_cache[feature_key] = {
                 "atr_key": atr_key,
                 "atr_label": atr_label,
                 "adx_key": adx_key,
@@ -1317,7 +1450,7 @@ def build_local_features(
                 "wick_key": wick_key,
                 "wick_label": wick_label,
             }
-        )
+        features.append(feature_cache[feature_key])
     return features, (atr_low, atr_high)
 
 
@@ -1492,6 +1625,62 @@ def local_thresholds(bars: list[dict], n_bars: int) -> tuple[float, float, float
     squeeze = float(np.percentile(np.asarray(ranges, dtype=np.float64), 30))
     wide = float(np.percentile(np.asarray(ranges, dtype=np.float64), 70))
     return impulse, squeeze, wide
+
+
+class LocalPatternEntries:
+    """Compact indices/bit masks instead of per-candle strings and dictionaries."""
+    def __init__(self, indices, codes, labels):
+        self.indices = array("I", np.asarray(indices, dtype=np.uint32).tobytes())
+        self.codes = codes.tobytes()
+        self.lookup = tuple(tuple(label for bit, label in enumerate(labels) if code & (1 << bit))
+                            for code in range(256))
+
+    def __iter__(self):
+        return ((index, self.lookup[code]) for index, code in zip(self.indices, self.codes))
+
+
+def prepare_local_pattern_entries(prices, n_bars, train_end, max_end):
+    """Same definitions and Train percentiles as local_thresholds/local_pattern_matches."""
+    opens, highs, lows, closes = prices
+    n = int(n_bars)
+    first_open = opens[:len(opens)-n+1]
+    last_close = closes[n-1:]
+    valid = first_open > 0.0
+    denominator = np.where(valid, first_open, 1.0)
+    returns = (last_close - first_open) / denominator
+    high = np.lib.stride_tricks.sliding_window_view(highs, n).max(axis=1)
+    low = np.lib.stride_tricks.sliding_window_view(lows, n).min(axis=1)
+    ranges = (high-low) / denominator
+    calibration_count = max(0, train_end-n+1)
+    calibration = valid[:calibration_count]
+    if np.any(calibration):
+        thresholds = (float(np.percentile(np.abs(returns[:calibration_count][calibration]), 70)),
+                      float(np.percentile(ranges[:calibration_count][calibration], 30)),
+                      float(np.percentile(ranges[:calibration_count][calibration], 70)))
+    else:
+        thresholds = (0.0, 0.0, 0.0)
+
+    def all_true(values, width):
+        failures = np.r_[0, np.cumsum(~values, dtype=np.int64)]
+        return failures[width:] == failures[:-width]
+
+    up = closes > opens if n == 1 else all_true(closes[1:] > closes[:-1], n-1)
+    down = closes < opens if n == 1 else all_true(closes[1:] < closes[:-1], n-1)
+    impulse, squeeze, wide = thresholds
+    masks = (up, down, all_true(closes > opens, n), all_true(closes < opens, n),
+             (impulse > 0.0) & (returns >= impulse), (impulse > 0.0) & (returns <= -impulse),
+             (squeeze > 0.0) & (ranges <= squeeze), (wide > 0.0) & (ranges >= wide))
+    codes = np.zeros(len(returns), dtype=np.uint8)
+    for bit, mask in enumerate(masks):
+        codes |= mask.astype(np.uint8) << bit
+    codes[~valid] = 0
+    codes = codes[:max(0, max_end-n+2)]
+    matched = np.flatnonzero(codes)
+    labels = ((f"close_up_{n}", f"{n} close-up"), (f"close_down_{n}", f"{n} close-down"),
+              (f"bullish_{n}", f"{n} бычьих свечей"), (f"bearish_{n}", f"{n} медвежьих свечей"),
+              (f"impulse_up_{n}", f"импульс вверх {n} бар."), (f"impulse_down_{n}", f"импульс вниз {n} бар."),
+              (f"squeeze_{n}", f"сжатие {n} бар."), (f"wide_{n}", f"широкий диапазон {n} бар."))
+    return thresholds, LocalPatternEntries(matched+n-1, codes[matched], labels)
 
 
 def local_pattern_matches(bars: list[dict], end_idx: int, n_bars: int, thresholds: tuple[float, float, float]) -> list[tuple[str, str]]:
@@ -2174,8 +2363,6 @@ def analyze_symbol(
                     }
                 )
 
-            stability = min(in_rate, validation_rate) - 50.0
-            score = stability * math.sqrt(max(1, len(validation_returns))) + avg_pnl_validation
             row = {
                     "symbol": symbol,
                     "source": source_label,
@@ -2202,7 +2389,6 @@ def analyze_symbol(
                     "avg_pnl_in_usd": round(avg_pnl_in, 2),
                     "avg_pnl_out_usd": round(avg_pnl_out, 2),
                     "total_pnl_out_usd": round(total_pnl_out, 2),
-                    "score": round(score, 4),
                     "_curve_points": curve_points,
                     "analysis_mode": "time_windows",
                     "pattern_key": f"time_{start_min}_{duration}",
@@ -2330,8 +2516,10 @@ def analyze_weekday_time_symbol(
                 if not row_passes_display_gate({
                     "ev_in_usd": train_metrics["ev"],
                     "ev_validation_usd": validation_metrics["ev"],
+                    "ev_oos_usd": test_metrics["ev"],
                     "in_obs": len(train_returns),
                     "validation_obs": len(validation_returns),
+                    "out_obs": len(test_returns),
                 }, settings):
                     continue
 
@@ -2347,8 +2535,6 @@ def analyze_weekday_time_symbol(
                         "pnl_usd": round(pnl, 4),
                         "cum_pnl_usd": round(cumulative, 4),
                     })
-                stability = min(train_metrics["rate"], validation_metrics["rate"]) - 50.0
-                score = stability * math.sqrt(max(1, len(validation_returns))) + validation_metrics["ev"]
                 row = {
                     "symbol": symbol,
                     "source": source_label,
@@ -2375,7 +2561,6 @@ def analyze_weekday_time_symbol(
                     "avg_pnl_in_usd": round(train_metrics["ev"], 2),
                     "avg_pnl_out_usd": round(test_metrics["ev"], 2),
                     "total_pnl_out_usd": round(test_metrics["total"], 2),
-                    "score": round(score, 4),
                     "_curve_points": curve_points,
                     "analysis_mode": "weekday_time_windows",
                     "pattern_key": f"weekday_time_{weekday}_{start_minute}_{duration}",
@@ -2453,13 +2638,21 @@ def analyze_local_symbol(
     progress(progress_start, f"Локальный N-bar {symbol}: подготовка признаков")
     train_bar_end = next((i for i, day in enumerate(day_by_index) if day not in in_days), len(bars))
     local_features, feature_atr_bounds = build_local_features(bars, tf_minutes, calibration_end=train_bar_end)
-    feature_variants_by_index = [local_feature_variants(feature) for feature in local_features]
+    variants_cache: dict[int, list[dict]] = {}
+    feature_variants_by_index = []
+    for feature in local_features:
+        identity = id(feature)
+        if identity not in variants_cache:
+            variants_cache[identity] = local_feature_variants(feature)
+        feature_variants_by_index.append(variants_cache[identity])
 
     prep_end = progress_start + (progress_end - progress_start) * 0.20
     scan_start = prep_end
     max_pattern_end = len(bars) - min_horizon - 1
-    pattern_entries_by_n: dict[int, list[tuple[int, list[tuple[str, str]]]]] = {}
+    pattern_entries_by_n: dict[int, LocalPatternEntries] = {}
     thresholds_by_n: dict[int, tuple[float, float, float]] = {}
+    prices = (np.asarray(open_prices), np.array([float(b["high"]) for b in bars]),
+              np.array([float(b["low"]) for b in bars]), np.asarray(close_prices))
     n_total = max(1, max_bars - min_bars + 1)
     for n_bars in range(min_bars, max_bars + 1):
         n_index = n_bars - min_bars
@@ -2467,14 +2660,8 @@ def analyze_local_symbol(
             progress_start + (prep_end - progress_start) * n_index / n_total,
             f"Локальный N-bar {symbol}: кэш паттернов N={n_bars}",
         )
-        thresholds = local_thresholds(bars[:train_bar_end], n_bars)
+        thresholds, entries = prepare_local_pattern_entries(prices, n_bars, train_bar_end, max_pattern_end)
         thresholds_by_n[n_bars] = thresholds
-        entries: list[tuple[int, list[tuple[str, str]]]] = []
-        if max_pattern_end >= n_bars - 1:
-            for end_idx in range(n_bars - 1, max_pattern_end + 1):
-                matches = local_pattern_matches(bars, end_idx, n_bars, thresholds)
-                if matches:
-                    entries.append((end_idx, matches))
         pattern_entries_by_n[n_bars] = entries
 
     candidates: dict[tuple[str, int, str], LocalCandidateStats] = {}
@@ -2579,10 +2766,12 @@ def analyze_local_symbol(
         validation_ev = validation_total_pnl / candidate.validation_count
         if not row_passes_display_gate(
             {
-                "ev_in_usd": round(avg_pnl_in, 2),
-                "ev_validation_usd": round(validation_ev, 2),
+                "ev_in_usd": avg_pnl_in,
+                "ev_validation_usd": validation_ev,
+                "ev_oos_usd": avg_pnl_out,
                 "in_obs": candidate.in_count,
                 "validation_obs": candidate.validation_count,
+                "out_obs": candidate.out_count,
             },
             settings,
         ):
@@ -2592,8 +2781,6 @@ def analyze_local_symbol(
         validation_rate = validation_wins * 100.0 / candidate.validation_count
         out_rate = out_wins * 100.0 / candidate.out_count
         all_rate = (in_wins + validation_wins + out_wins) * 100.0 / total_obs
-        stability = min(in_rate, validation_rate) - 50.0
-        score = stability * math.sqrt(max(1, candidate.validation_count)) + validation_ev
         try:
             candidate_n_bars = int(str(candidate_key[0]).rsplit("_", 1)[1])
         except (ValueError, IndexError):
@@ -2625,8 +2812,8 @@ def analyze_local_symbol(
                 "avg_pnl_in_usd": round(avg_pnl_in, 2),
                 "avg_pnl_out_usd": round(avg_pnl_out, 2),
                 "total_pnl_out_usd": round(total_pnl_out, 2),
-                "score": round(score, 4),
                 "_candidate_key": candidate_key,
+                "_ev_samples": (avg_pnl_in, validation_ev, avg_pnl_out),
                 "_curve_points": [],
                 "analysis_mode": "local_nbar",
                 "pattern_key": candidate_key[0],
@@ -2646,17 +2833,14 @@ def analyze_local_symbol(
         rows.append(row)
 
     rows = filter_display_rows(rows, settings)
-    rows = select_balanced_result_rows(rows, int(settings["row_limit"]))
 
     selected_keys = {row["_candidate_key"] for row in rows}
     if selected_keys:
-        direction_by_key = {row["_candidate_key"]: row["direction"] for row in rows}
-        curves_by_key: dict[tuple[str, int, str], list[dict]] = {key: [] for key in selected_keys}
+        curve_indices_by_key = {key: array("I") for key in selected_keys}
         returns_by_key = {
             key: (array("d"), array("d"), array("d"))
             for key in selected_keys
         }
-        cumulative_by_key = {key: 0.0 for key in selected_keys}
         for n_bars in range(min_bars, max_bars + 1):
             matched_entries = pattern_entries_by_n.get(n_bars, [])
             for horizon in range(min_horizon, max_horizon + 1):
@@ -2684,22 +2868,10 @@ def analyze_local_symbol(
                             if candidate_key not in selected_keys:
                                 continue
                             returns_by_key[candidate_key][period_code - 1].append(future_return)
-                            direction = direction_by_key[candidate_key]
-                            directional_return, pnl = trade_pnl_usd(future_return, direction, notional, commission_per_trade)
-                            cumulative_by_key[candidate_key] += pnl
-                            curves_by_key[candidate_key].append(
-                                {
-                                    "date": point_day,
-                                    "period": point_period,
-                                    "return_pct": round(directional_return * 100.0, 6),
-                                    "pnl_usd": round(pnl, 4),
-                                    "cum_pnl_usd": round(cumulative_by_key[candidate_key], 4),
-                                }
-                            )
+                            curve_indices_by_key[candidate_key].append(entry_idx)
 
         for row in rows:
             candidate_key = row["_candidate_key"]
-            row["_curve_points"] = curves_by_key.get(candidate_key, [])
             train_returns, validation_returns, test_returns = returns_by_key[candidate_key]
             row["all_rate"] = round(
                 sample_metrics(
@@ -2721,6 +2893,33 @@ def analyze_local_symbol(
                 )
             )
 
+    rows = select_result_rows(rows, settings)
+    rows_by_horizon: dict[int, list[dict]] = defaultdict(list)
+    for row in rows:
+        rows_by_horizon[int(row["horizon_bars"])].append(row)
+    for horizon, horizon_rows in rows_by_horizon.items():
+        # Related patterns often contain the same trade. Share its immutable
+        # rounded values, but accumulate each candidate's equity independently.
+        # Discard the lookup at each horizon so it cannot grow across the grid.
+        point_cache = {}
+        for row in horizon_rows:
+            cumulative = 0.0
+            direction = row["direction"]
+            for entry_idx in curve_indices_by_key[row["_candidate_key"]]:
+                cache_key = (entry_idx, direction)
+                point = point_cache.get(cache_key)
+                if point is None:
+                    exit_idx = entry_idx + horizon - 1
+                    raw = (close_prices[exit_idx] - open_prices[entry_idx]) / open_prices[entry_idx]
+                    directional, pnl = trade_pnl_usd(raw, direction, notional, commission_per_trade)
+                    period = "IN" if period_by_index[entry_idx] == 1 else "VALIDATION" if period_by_index[entry_idx] == 2 else "OOS"
+                    point = (pnl, day_by_index[entry_idx], period, round(directional*100, 6), round(pnl, 4))
+                    point_cache[cache_key] = point
+                pnl, day, period, return_pct, pnl_usd = point
+                cumulative += pnl
+                row["_curve_points"].append({"date": day, "period": period,
+                    "return_pct": return_pct, "pnl_usd": pnl_usd, "cum_pnl_usd": round(cumulative, 4)})
+
     first_dt = datetime.fromtimestamp(bars[0]["time"] / 1000, tz=timezone.utc).strftime("%Y-%m-%d")
     last_dt = datetime.fromtimestamp(bars[-1]["time"] / 1000, tz=timezone.utc).strftime("%Y-%m-%d")
     summary = (
@@ -2729,6 +2928,723 @@ def analyze_local_symbol(
         f"период свечей {first_dt}..{last_dt}."
     )
     attach_provenance(rows, days, (split_idx, validation_idx), bars)
+    return rows, summary
+
+
+def _pattern_previous_mean(values: np.ndarray, period: int) -> np.ndarray:
+    result = np.full(len(values), np.nan, dtype=np.float64)
+    if len(values) <= period:
+        return result
+    cumulative = np.concatenate(([0.0], np.cumsum(values, dtype=np.float64)))
+    result[period:] = (cumulative[period:-1] - cumulative[:-period - 1]) / period
+    return result
+
+
+def _pattern_previous_median(values: np.ndarray, period: int) -> np.ndarray:
+    result = np.full(len(values), np.nan, dtype=np.float64)
+    if len(values) <= period:
+        return result
+    windows = np.lib.stride_tricks.sliding_window_view(values, period)
+    result[period:] = np.median(windows[:-1], axis=1)
+    return result
+
+
+def _pattern_previous_extreme(values: np.ndarray, period: int, use_max: bool) -> np.ndarray:
+    result = np.full(len(values), np.nan, dtype=np.float64)
+    if len(values) <= period:
+        return result
+    windows = np.lib.stride_tricks.sliding_window_view(values, period)
+    result[period:] = (np.max if use_max else np.min)(windows[:-1], axis=1)
+    return result
+
+
+def pattern_search_masks(
+    bars: list[dict],
+    tf_minutes: int,
+) -> tuple[list[dict], dict[str, dict]]:
+    """Build candle, wick and volume events known completely at bar close.
+
+    Every pattern carries its own event side.  Body patterns use the candle
+    side; rejection patterns use the direction away from the dominant wick.
+    A later row decides whether that side continues or reverses using Train
+    only.  ATR and volume baselines are shifted one bar back so the current
+    bar cannot alter its own threshold.
+    """
+    clean = normalize_bars(sorted(bars, key=lambda item: item["time"]))
+    if not clean:
+        return [], {}
+
+    times = np.asarray([int(item["time"]) for item in clean], dtype=np.int64)
+    opens = np.asarray([float(item["open"]) for item in clean], dtype=np.float64)
+    highs = np.asarray([float(item["high"]) for item in clean], dtype=np.float64)
+    lows = np.asarray([float(item["low"]) for item in clean], dtype=np.float64)
+    closes = np.asarray([float(item["close"]) for item in clean], dtype=np.float64)
+    volumes = np.asarray([float(item.get("volume", 0.0)) for item in clean], dtype=np.float64)
+    previous_close = np.concatenate(([closes[0]], closes[:-1]))
+    true_range = np.maximum(
+        highs - lows,
+        np.maximum(np.abs(highs - previous_close), np.abs(lows - previous_close)),
+    )
+    atr_period = 20
+    atr = _pattern_previous_mean(true_range, atr_period)
+    candle_range = np.maximum(0.0, highs - lows)
+    body = closes - opens
+    direction = np.sign(body)
+    upper_wick = np.maximum(0.0, highs - np.maximum(opens, closes))
+    lower_wick = np.maximum(0.0, np.minimum(opens, closes) - lows)
+    upper_wick_fraction = np.divide(
+        upper_wick, candle_range, out=np.full(len(clean), np.nan), where=candle_range > 0.0
+    )
+    lower_wick_fraction = np.divide(
+        lower_wick, candle_range, out=np.full(len(clean), np.nan), where=candle_range > 0.0
+    )
+    close_position = np.divide(
+        closes - lows, candle_range, out=np.full(len(clean), np.nan), where=candle_range > 0.0
+    )
+    close_location = np.where(
+        direction > 0.0,
+        np.divide(closes - lows, candle_range, out=np.full(len(clean), np.nan), where=candle_range > 0.0),
+        np.divide(highs - closes, candle_range, out=np.full(len(clean), np.nan), where=candle_range > 0.0),
+    )
+    body_atr = np.divide(np.abs(body), atr, out=np.full(len(clean), np.nan), where=atr > 0.0)
+    range_atr = np.divide(candle_range, atr, out=np.full(len(clean), np.nan), where=atr > 0.0)
+    body_fraction = np.divide(np.abs(body), candle_range, out=np.zeros(len(clean)), where=candle_range > 0.0)
+    volume_previous = np.concatenate(([np.nan], volumes[:-1]))
+    volume_mean20 = _pattern_previous_mean(volumes, 20)
+    volume_median20 = _pattern_previous_median(volumes, 20)
+
+    previous_same = np.zeros(len(clean), dtype=bool)
+    previous_opposite = np.zeros(len(clean), dtype=bool)
+    previous_same[1:] = body[1:] * body[:-1] > 0.0
+    previous_opposite[1:] = body[1:] * body[:-1] < 0.0
+    prior3_same = np.zeros(len(clean), dtype=bool)
+    prior3_same[3:] = (body[1:-2] * body[:-3] > 0.0) & (body[2:-1] * body[1:-2] > 0.0)
+    prior3_move_atr = np.full(len(clean), np.nan, dtype=np.float64)
+    prior3_move_atr[3:] = np.divide(
+        direction[3:] * (closes[2:-1] - opens[:-3]),
+        atr[3:],
+        out=np.full(len(clean) - 3, np.nan),
+        where=np.isfinite(atr[3:]) & (atr[3:] > 0.0),
+    )
+    prior3_raw_move_atr = np.full(len(clean), np.nan, dtype=np.float64)
+    prior3_raw_move_atr[3:] = np.divide(
+        closes[2:-1] - opens[:-3],
+        atr[3:],
+        out=np.full(len(clean) - 3, np.nan),
+        where=np.isfinite(atr[3:]) & (atr[3:] > 0.0),
+    )
+    run3_same = np.zeros(len(clean), dtype=bool)
+    run3_same[2:] = (body[2:] * body[1:-1] > 0.0) & (body[1:-1] * body[:-2] > 0.0)
+    run3_move_atr = np.full(len(clean), np.nan, dtype=np.float64)
+    run3_move_atr[2:] = np.divide(
+        closes[2:] - opens[:-2],
+        atr[2:],
+        out=np.full(len(clean) - 2, np.nan),
+        where=np.isfinite(atr[2:]) & (atr[2:] > 0.0),
+    )
+    run2_move_atr = np.full(len(clean), np.nan, dtype=np.float64)
+    run2_move_atr[1:] = np.divide(
+        closes[1:] - opens[:-1],
+        atr[1:],
+        out=np.full(len(clean) - 1, np.nan),
+        where=np.isfinite(atr[1:]) & (atr[1:] > 0.0),
+    )
+    prior_high20 = _pattern_previous_extreme(highs, 20, True)
+    prior_low20 = _pattern_previous_extreme(lows, 20, False)
+    prior_high100 = _pattern_previous_extreme(highs, 100, True)
+    prior_low100 = _pattern_previous_extreme(lows, 100, False)
+    breakout20 = np.zeros(len(clean), dtype=bool)
+    breakout20[20:] = (
+        ((direction[20:] > 0.0) & (highs[20:] > prior_high20[20:]))
+        | ((direction[20:] < 0.0) & (lows[20:] < prior_low20[20:]))
+    )
+
+    previous_open = np.concatenate(([np.nan], opens[:-1]))
+    previous_close_body = np.concatenate(([np.nan], closes[:-1]))
+    previous_body = np.concatenate(([np.nan], body[:-1]))
+    previous_high = np.concatenate(([np.nan], highs[:-1]))
+    previous_low = np.concatenate(([np.nan], lows[:-1]))
+
+    range_valid = np.isfinite(atr) & (atr > 0.0) & (candle_range > 0.0)
+    valid = range_valid & (direction != 0.0)
+    volume_previous_ratio = np.divide(
+        volumes, volume_previous, out=np.full(len(clean), np.nan), where=volume_previous > 0.0
+    )
+    volume_mean_ratio = np.divide(
+        volumes, volume_mean20, out=np.full(len(clean), np.nan), where=volume_mean20 > 0.0
+    )
+    volume_median_ratio = np.divide(
+        volumes, volume_median20, out=np.full(len(clean), np.nan), where=volume_median20 > 0.0
+    )
+
+    lower_dominant = lower_wick_fraction > upper_wick_fraction
+    upper_dominant = upper_wick_fraction > lower_wick_fraction
+    lower_edge75 = (
+        range_valid
+        & (range_atr >= 0.75)
+        & lower_dominant
+        & (lower_wick_fraction >= 0.50)
+        & (close_position >= 0.75)
+    )
+    upper_edge25 = (
+        range_valid
+        & (range_atr >= 0.75)
+        & upper_dominant
+        & (upper_wick_fraction >= 0.50)
+        & (close_position <= 0.25)
+    )
+    strict_lower = (
+        range_valid
+        & (range_atr >= 1.0)
+        & (lower_wick_fraction >= 0.60)
+        & (upper_wick_fraction <= 0.10)
+        & (body_fraction <= 0.30)
+        & (close_position >= 0.70)
+    )
+    strict_upper = (
+        range_valid
+        & (range_atr >= 1.0)
+        & (upper_wick_fraction >= 0.60)
+        & (lower_wick_fraction <= 0.10)
+        & (body_fraction <= 0.30)
+        & (close_position <= 0.30)
+    )
+    false_lower = (
+        range_valid
+        & np.isfinite(prior_low20)
+        & (lows < prior_low20)
+        & (closes > prior_low20)
+        & (lower_wick_fraction >= 0.35)
+        & (close_position >= 0.55)
+        & (range_atr >= 0.75)
+    )
+    false_upper = (
+        range_valid
+        & np.isfinite(prior_high20)
+        & (highs > prior_high20)
+        & (closes < prior_high20)
+        & (upper_wick_fraction >= 0.35)
+        & (close_position <= 0.45)
+        & (range_atr >= 0.75)
+    )
+    outside_bar = (
+        valid
+        & (highs > previous_high)
+        & (lows < previous_low)
+        & (range_atr >= 1.0)
+        & (body_fraction >= 0.50)
+        & (close_location >= 0.75)
+    )
+    bullish_engulf = (
+        (body > 0.0)
+        & (previous_body < 0.0)
+        & (opens <= previous_close_body)
+        & (closes >= previous_open)
+    )
+    bearish_engulf = (
+        (body < 0.0)
+        & (previous_body > 0.0)
+        & (opens >= previous_close_body)
+        & (closes <= previous_open)
+    )
+    engulfing = valid & (body_atr >= 0.75) & (bullish_engulf | bearish_engulf)
+    high_volume_stall = (
+        range_valid
+        & (range_atr >= 1.0)
+        & (body_fraction <= 0.25)
+        & (volume_median_ratio >= 1.5)
+        & (np.abs(prior3_raw_move_atr) >= 1.0)
+    )
+    three_bar_run = valid & run3_same & (np.abs(run3_move_atr) >= 1.0)
+    entry_minutes = (((times + tf_minutes * 60 * 1000) // (60 * 1000)) % (24 * 60)).astype(np.int16)
+    late_h1_run_exhaustion = (
+        (tf_minutes == 60)
+        & valid
+        & previous_same
+        & (direction * run2_move_atr >= 0.50)
+        & (direction * run3_move_atr >= 1.0)
+        & (close_location >= 0.95)
+        & (entry_minutes == 22 * 60)
+    )
+    prior100_width = prior_high100 - prior_low100
+    position100 = np.divide(
+        closes - prior_low100,
+        prior100_width,
+        out=np.full(len(clean), np.nan),
+        where=np.isfinite(prior100_width) & (prior100_width > 0.0),
+    )
+    directional_position100 = np.where(direction > 0.0, position100, 1.0 - position100)
+    front_wick_fraction = np.where(direction > 0.0, upper_wick_fraction, lower_wick_fraction)
+    daily_extreme_impulse = (
+        (tf_minutes == 24 * 60)
+        & valid
+        & (range_atr >= 0.75)
+        & (body_fraction >= 0.25)
+        & (body_atr >= 1.50)
+        & (front_wick_fraction <= 0.20)
+        & (directional_position100 >= 0.80)
+    )
+
+    base = valid & (body_atr >= 1.0) & (close_location >= 0.90)
+    specs = {
+        "large_body_1atr": valid & (body_atr >= 1.0),
+        "large_body_1atr_close80": valid & (body_atr >= 1.0) & (close_location >= 0.80),
+        "large_body_1atr_close90": base,
+        "large_body_1atr_close95": valid & (body_atr >= 1.0) & (close_location >= 0.95),
+        "large_body_1atr_close90_volprev1.5": base & (volume_previous_ratio >= 1.5),
+        "large_body_1atr_close90_volprev2": base & (volume_previous_ratio >= 2.0),
+        "large_body_1atr_close90_volprev3": base & (volume_previous_ratio >= 3.0),
+        "large_body_1atr_close90_volmean2": base & (volume_mean_ratio >= 2.0),
+        "large_body_1atr_close90_volmedian2": base & (volume_median_ratio >= 2.0),
+        "large_body_1.5atr_close90_volprev2": valid & (body_atr >= 1.5) & (close_location >= 0.90) & (volume_previous_ratio >= 2.0),
+        "large_body_2atr_close90_volprev2": valid & (body_atr >= 2.0) & (close_location >= 0.90) & (volume_previous_ratio >= 2.0),
+        "wide_range_1.5atr_close90_volprev2": valid & (range_atr >= 1.5) & (close_location >= 0.90) & (volume_previous_ratio >= 2.0),
+        "wide_range_2atr_close90_volprev2": valid & (range_atr >= 2.0) & (close_location >= 0.90) & (volume_previous_ratio >= 2.0),
+        "body75_close90_volprev2": valid & (body_atr >= 1.0) & (body_fraction >= 0.75) & (close_location >= 0.90) & (volume_previous_ratio >= 2.0),
+        "close90_volprev2_and_median1.5": base & (volume_previous_ratio >= 2.0) & (volume_median_ratio >= 1.5),
+        "close90_volprev2_previous_same": base & (volume_previous_ratio >= 2.0) & previous_same,
+        "close90_volprev2_previous_opposite": base & (volume_previous_ratio >= 2.0) & previous_opposite,
+        "close90_volprev2_prior3_same": base & (volume_previous_ratio >= 2.0) & prior3_same,
+        "close90_volprev2_prior3_move1atr": base & (volume_previous_ratio >= 2.0) & (prior3_move_atr >= 1.0),
+        "close90_volprev2_breakout20": base & (volume_previous_ratio >= 2.0) & breakout20,
+        "close90_volprev2_not_breakout20": base & (volume_previous_ratio >= 2.0) & ~breakout20,
+        "large_body_close90_after_move1atr": base & (prior3_move_atr >= 1.0),
+        "large_body_close90_breakout20": base & breakout20,
+        "lower_wick_close75": lower_edge75,
+        "upper_wick_close25": upper_edge25,
+        "rejection_wick_close75": lower_edge75 | upper_edge25,
+        "pinbar_strict": strict_lower | strict_upper,
+        "rejection_wick_close75_volprev1.5": (lower_edge75 | upper_edge25) & (volume_previous_ratio >= 1.5),
+        "rejection_wick_close75_volprev2": (lower_edge75 | upper_edge25) & (volume_previous_ratio >= 2.0),
+        "rejection_wick_close75_volprev3": (lower_edge75 | upper_edge25) & (volume_previous_ratio >= 3.0),
+        "rejection_wick_close75_volmedian1.5": (lower_edge75 | upper_edge25) & (volume_median_ratio >= 1.5),
+        "rejection_wick_after_move1atr": (
+            (lower_edge75 & (prior3_raw_move_atr <= -1.0))
+            | (upper_edge25 & (prior3_raw_move_atr >= 1.0))
+        ),
+        "false_breakout20_rejection": false_lower | false_upper,
+        "outside_bar_close75": outside_bar,
+        "engulfing_body075": engulfing,
+        "high_volume_stall_after_move": high_volume_stall,
+        "three_bar_run_reversal_context": three_bar_run,
+        "three_bar_run_volmedian1.25": three_bar_run & (volume_median_ratio >= 1.25),
+        "three_bar_run_volmedian1.5": three_bar_run & (volume_median_ratio >= 1.5),
+        "three_bar_run_volmedian2": three_bar_run & (volume_median_ratio >= 2.0),
+        "late_h1_run_exhaustion": late_h1_run_exhaustion,
+        "daily_extreme_impulse_continuation": daily_extreme_impulse,
+        "volume_prev2_only": valid & (volume_previous_ratio >= 2.0),
+        "large_body_1atr_volprev2_no_close": valid & (body_atr >= 1.0) & (volume_previous_ratio >= 2.0),
+    }
+    rejection_sign = np.where(lower_edge75, 1.0, np.where(upper_edge25, -1.0, 0.0))
+    pinbar_sign = np.where(strict_lower, 1.0, np.where(strict_upper, -1.0, 0.0))
+    false_breakout_sign = np.where(false_lower, 1.0, np.where(false_upper, -1.0, 0.0))
+    event_signs = {
+        "lower_wick_close75": np.where(lower_edge75, 1.0, 0.0),
+        "upper_wick_close25": np.where(upper_edge25, -1.0, 0.0),
+        "rejection_wick_close75": rejection_sign,
+        "pinbar_strict": pinbar_sign,
+        "rejection_wick_close75_volprev1.5": rejection_sign,
+        "rejection_wick_close75_volprev2": rejection_sign,
+        "rejection_wick_close75_volprev3": rejection_sign,
+        "rejection_wick_close75_volmedian1.5": rejection_sign,
+        "rejection_wick_after_move1atr": rejection_sign,
+        "false_breakout20_rejection": false_breakout_sign,
+        "high_volume_stall_after_move": np.sign(prior3_raw_move_atr),
+    }
+    labels = {
+        "large_body_1atr": "Большое тело ≥1 ATR",
+        "large_body_1atr_close80": "Большое тело ≥1 ATR, закрытие у края ≥80%",
+        "large_body_1atr_close90": "Большое тело ≥1 ATR, закрытие у края ≥90%",
+        "large_body_1atr_close95": "Большое тело ≥1 ATR, закрытие у края ≥95%",
+        "large_body_1atr_close90_volprev1.5": "Большое тело + край 90% + объём ≥1,5× предыдущего",
+        "large_body_1atr_close90_volprev2": "Большое тело + край 90% + объём ≥2× предыдущего",
+        "large_body_1atr_close90_volprev3": "Большое тело + край 90% + объём ≥3× предыдущего",
+        "large_body_1atr_close90_volmean2": "Большое тело + край 90% + объём ≥2× среднего 20",
+        "large_body_1atr_close90_volmedian2": "Большое тело + край 90% + объём ≥2× медианы 20",
+        "large_body_1.5atr_close90_volprev2": "Тело ≥1,5 ATR + край 90% + объём ≥2× предыдущего",
+        "large_body_2atr_close90_volprev2": "Тело ≥2 ATR + край 90% + объём ≥2× предыдущего",
+        "wide_range_1.5atr_close90_volprev2": "Диапазон ≥1,5 ATR + край 90% + объём ≥2× предыдущего",
+        "wide_range_2atr_close90_volprev2": "Диапазон ≥2 ATR + край 90% + объём ≥2× предыдущего",
+        "body75_close90_volprev2": "Тело ≥75% диапазона + край 90% + объём ≥2× предыдущего",
+        "close90_volprev2_and_median1.5": "Край 90% + объём ≥2× предыдущего и ≥1,5× медианы 20",
+        "close90_volprev2_previous_same": "Край 90% + объём ≥2× предыдущего, предыдущий бар того же знака",
+        "close90_volprev2_previous_opposite": "Край 90% + объём ≥2× предыдущего, предыдущий бар противоположного знака",
+        "close90_volprev2_prior3_same": "Край 90% + объём ≥2× предыдущего, до него 3 бара того же знака",
+        "close90_volprev2_prior3_move1atr": "Край 90% + объём ≥2× предыдущего, до него движение ≥1 ATR",
+        "close90_volprev2_breakout20": "Край 90% + объём ≥2× предыдущего + пробой экстремума 20",
+        "close90_volprev2_not_breakout20": "Край 90% + объём ≥2× предыдущего без пробоя экстремума 20",
+        "large_body_close90_after_move1atr": "Большая свеча у края после движения того же знака ≥1 ATR",
+        "large_body_close90_breakout20": "Большая свеча у края с пробоем экстремума 20",
+        "lower_wick_close75": "Нижний хвост ≥50%, закрытие в верхней четверти",
+        "upper_wick_close25": "Верхний хвост ≥50%, закрытие в нижней четверти",
+        "rejection_wick_close75": "Доминирующий хвост ≥50%, закрытие в противоположной четверти",
+        "pinbar_strict": "Строгий pin-bar: хвост ≥60%, тело ≤30%, второй хвост ≤10%",
+        "rejection_wick_close75_volprev1.5": "Хвост у края + объём ≥1,5× предыдущего",
+        "rejection_wick_close75_volprev2": "Хвост у края + объём ≥2× предыдущего",
+        "rejection_wick_close75_volprev3": "Хвост у края + объём ≥3× предыдущего",
+        "rejection_wick_close75_volmedian1.5": "Хвост у края + объём ≥1,5× медианы 20",
+        "rejection_wick_after_move1atr": "Хвост после движения к нему ≥1 ATR за 3 бара",
+        "false_breakout20_rejection": "Ложный пробой экстремума 20 с возвратом внутрь",
+        "outside_bar_close75": "Outside bar ≥1 ATR, тело ≥50%, закрытие у края",
+        "engulfing_body075": "Поглощение тела противоположной свечи, тело ≥0,75 ATR",
+        "high_volume_stall_after_move": "Широкий бар с малым телом и высоким объёмом после движения",
+        "three_bar_run_reversal_context": "Три бара одного знака с общим движением ≥1 ATR",
+        "three_bar_run_volmedian1.25": "Три бара ≥1 ATR, объём последнего ≥1,25× медианы",
+        "three_bar_run_volmedian1.5": "Три бара ≥1 ATR, объём последнего ≥1,5× медианы",
+        "three_bar_run_volmedian2": "Три бара ≥1 ATR, объём последнего ≥2× медианы",
+        "late_h1_run_exhaustion": "H1: серия ≥2, ход 3 баров ≥1 ATR, close 95%, вход 22:00 UTC",
+        "daily_extreme_impulse_continuation": "D1: тело ≥1,5 ATR у края 100 дней, малый хвост по направлению",
+        "volume_prev2_only": "Объём ≥2× предыдущего без фильтра формы",
+        "large_body_1atr_volprev2_no_close": "Большое тело ≥1 ATR + объём ≥2× предыдущего без фильтра хвоста",
+    }
+    fixed_relations = {
+        "late_h1_run_exhaustion": "REVERSAL",
+        "daily_extreme_impulse_continuation": "CONTINUATION",
+    }
+    fixed_horizons = {
+        "late_h1_run_exhaustion": 1,
+        "daily_extreme_impulse_continuation": 2,
+    }
+    return clean, {
+        key: {
+            "mask": mask,
+            "label": labels.get(key, key),
+            "event_sign": event_signs.get(key, direction),
+            "fixed_relation": fixed_relations.get(key, ""),
+            "fixed_horizon": fixed_horizons.get(key, 0),
+        }
+        for key, mask in specs.items()
+    }
+
+
+def flag_pattern_masks(bars: list[dict], tf_minutes: int) -> tuple[list[dict], dict]:
+    clean = normalize_bars(sorted(bars, key=lambda item: item["time"]))
+    formations, _ = flags.detect_flags(clean, tf_minutes)
+    return clean, flags.patterns_from_formations(formations, len(clean))
+
+
+def analyze_flag_symbol(symbol, source_label, timeframe, bars, settings, progress_start=40.0, progress_end=95.0):
+    return analyze_pattern_symbol(symbol, source_label, timeframe, bars,
+                                  {**settings, "analysis_mode": "flag_patterns"}, progress_start, progress_end)
+
+
+def sharp_sweep_masks(bars: list[dict], tf_minutes: int) -> tuple[list[dict], dict]:
+    clean = normalize_bars(sorted(bars, key=lambda item: item["time"]))
+    events, _ = sweeps.detect_sweeps(clean, tf_minutes)
+    return clean, sweeps.patterns_from_events(events, len(clean))
+
+
+def analyze_sharp_sweep_symbol(symbol, source_label, timeframe, bars, settings, progress_start=40.0, progress_end=95.0):
+    return analyze_pattern_symbol(symbol, source_label, timeframe, bars,
+                                  {**settings, "analysis_mode": "sharp_sweeps"}, progress_start, progress_end)
+
+
+def level_acceptance_masks(bars: list[dict], tf_minutes: int, symbol: str) -> tuple[list[dict], dict]:
+    clean = normalize_bars(sorted(bars, key=lambda item: item["time"]))
+    events, _ = level_acceptance.detect(clean, tf_minutes, symbol)
+    return clean, level_acceptance.patterns_from_events(events, len(clean))
+
+
+def analyze_level_acceptance_symbol(symbol, source_label, timeframe, bars, settings, progress_start=40.0, progress_end=95.0):
+    return analyze_pattern_symbol(symbol, source_label, timeframe, bars,
+                                  {**settings, "analysis_mode": "level_acceptance"}, progress_start, progress_end)
+
+
+def context_pattern_masks(bars, tf_minutes):
+    clean = normalize_bars(bars)
+    events = context_patterns.detect(clean, tf_minutes)
+    return clean, context_patterns.patterns_from_events(events, len(clean))
+
+
+def analyze_context_symbol(symbol, source_label, timeframe, bars, settings, progress_start=40., progress_end=95.):
+    return analyze_pattern_symbol(symbol, source_label, timeframe, bars,
+                                  {**settings, "analysis_mode": "context_patterns"}, progress_start, progress_end)
+
+
+def analyze_ev_symbol(symbol, source_label, timeframe, bars, settings, progress_start=40., progress_end=95.):
+    return analyze_pattern_symbol(symbol, source_label, timeframe, bars,
+                                  {**settings, "analysis_mode": "ev_patterns"}, progress_start, progress_end)
+
+
+def analyze_trend_reversal_symbol(symbol, source_label, timeframe, bars, settings, progress_start=40., progress_end=95.):
+    if timeframe != "H1":
+        return [], f"{symbol}: развороты после тренда v1 поддерживают H1; выбран {timeframe}."
+    return analyze_pattern_symbol(symbol, source_label, timeframe, bars,
+                                  {**settings, "analysis_mode": "trend_reversal"}, progress_start, progress_end)
+
+
+def analyze_mtf_reversal_symbol(symbol, source_label, timeframe, bars, settings, progress_start=40., progress_end=95.):
+    if timeframe != "M15":
+        return [], f"{symbol}: для сравнения H1/M15 выберите M15; H1 и H4 строятся из полных M15-свечей."
+    return analyze_pattern_symbol(symbol, source_label, timeframe, bars,
+                                  {**settings, "analysis_mode": "mtf_reversal"}, progress_start, progress_end)
+
+
+def analyze_trend_following_symbol(symbol, source_label, timeframe, bars, settings,
+                                  progress_start=40.0, progress_end=95.0):
+    return analyze_pattern_symbol(symbol, source_label, timeframe, bars,
+                                  {**settings, "analysis_mode": "trend_following"}, progress_start, progress_end)
+
+
+def analyze_pattern_symbol(
+    symbol: str,
+    source_label: str,
+    timeframe: str,
+    bars: list[dict],
+    settings: dict,
+    progress_start: float = 40.0,
+    progress_end: float = 95.0,
+) -> tuple[list[dict], str]:
+    """Find directional patterns without selecting SL/TP parameters."""
+    mode = str(settings.get("analysis_mode", "")).lower()
+    is_flags = mode == "flag_patterns"
+    is_sweeps = mode == "sharp_sweeps"
+    is_level_acceptance = mode == "level_acceptance"
+    is_context = mode == "context_patterns"
+    is_ev = mode == "ev_patterns"
+    is_trend_reversal = mode == "trend_reversal"
+    is_mtf = mode == "mtf_reversal"
+    is_trend_following = mode == "trend_following"
+    is_catalog = is_flags or is_sweeps or is_level_acceptance or is_context or is_ev or is_trend_reversal or is_mtf or is_trend_following
+    mode_label = "Возврат/принятие уровня v2" if is_level_acceptance else "Резкие выносы v1" if is_sweeps else "Флаги v1" if is_flags else "поиск паттернов"
+    if is_context:
+        mode_label = "Касания и сжатие v1"
+    if is_ev:
+        mode_label = "Паттерны по EV v1"
+    if is_trend_following:
+        mode_label = "Следование по тренду SMA20/50"
+    if is_trend_reversal:
+        mode_label = "Развороты после тренда H1 · исследование"
+        if timeframe != "H1":
+            return [], f"{symbol}: развороты после тренда v1 поддерживают только H1."
+    if is_mtf:
+        mode_label = "Сравнение H1/M15 и старшего тренда"
+        if timeframe != "M15":
+            return [], f"{symbol}: MTF-режиму нужны исходные M15; H1/H4 строятся автоматически."
+    tf_minutes = TF_MINUTES[timeframe]
+    min_horizon = int(settings.get("local_horizon_min_bars", settings.get("local_horizon_bars", 1)))
+    max_horizon = int(settings.get("local_horizon_max_bars", settings.get("local_horizon_bars", 3)))
+    min_horizon = max(1, min(100, min_horizon))
+    max_horizon = max(min_horizon, min(100, max_horizon))
+    min_observations = max(10, int(settings.get("min_observations", 20)))
+    min_train = max(min_observations, int(settings.get("min_in_sample_trades", 30)))
+    min_validation = max(10, min_observations // 2)
+    min_test = max(10, min_observations // 2)
+    notional = float(settings["margin_usd"]) * float(settings["leverage"])
+    commission = estimated_round_trip_cost(settings, notional)
+    if is_trend_following:
+        clean = normalize_bars(bars)
+        patterns = trend_following_patterns.patterns_from_events(trend_following_patterns.detect(clean, tf_minutes), len(clean))
+    elif is_mtf:
+        clean = normalize_bars(bars)
+        patterns = mtf_reversal_patterns.patterns_from_events(mtf_reversal_patterns.detect(clean, tf_minutes), len(clean))
+    elif is_trend_reversal:
+        clean = normalize_bars(bars)
+        patterns = trend_reversal_patterns.patterns_from_events(trend_reversal_patterns.detect(clean, tf_minutes), len(clean))
+    elif is_ev:
+        clean = normalize_bars(bars)
+        patterns = ev_patterns.patterns_from_events(ev_patterns.detect(clean, tf_minutes), len(clean))
+    elif is_context:
+        clean, patterns = context_pattern_masks(bars, tf_minutes)
+    elif is_level_acceptance:
+        clean, patterns = level_acceptance_masks(bars, tf_minutes, symbol)
+    else:
+        provider = sharp_sweep_masks if is_sweeps else flag_pattern_masks if is_flags else pattern_search_masks
+        clean, patterns = provider(bars, tf_minutes)
+    if not clean:
+        return [], f"{symbol}: нет свечей для поиска паттернов."
+
+    days = sorted({bar_day_minute(bar)[0] for bar in clean})
+    if len(days) < 3:
+        return [], f"{symbol}: слишком мало дней для Train/Validation/Test."
+    train_days, validation_days, test_days, bounds = chronological_day_split(days, settings)
+    period_by_day = {day: "IN" for day in train_days}
+    period_by_day.update({day: "VALIDATION" for day in validation_days})
+    period_by_day.update({day: "OOS" for day in test_days})
+    step_ms = tf_minutes * 60 * 1000
+    event_times = np.asarray([b["time"] for b in clean], dtype=np.int64) if is_catalog else None
+    rows: list[dict] = []
+    pattern_items = list(patterns.items())
+    total = max(1, len(pattern_items) * (max_horizon - min_horizon + 1))
+    progress_index = 0
+
+    for pattern_key, pattern in pattern_items:
+        mask = pattern["mask"]
+        label = pattern["label"]
+        event_sign_values = pattern["event_sign"]
+        for horizon in range(min_horizon, max_horizon + 1):
+            progress_index += 1
+            progress(
+                progress_start + (progress_end - progress_start) * (progress_index - 1) / total,
+                f"Поиск паттернов {symbol}: {pattern_key}, горизонт +{horizon}",
+            )
+            fixed_horizon = int(pattern.get("fixed_horizon", 0) or 0)
+            if fixed_horizon and horizon != fixed_horizon:
+                continue
+            period_returns: dict[str, list[float]] = {"IN": [], "VALIDATION": [], "OOS": []}
+            curve_points_by_period: dict[str, list[dict]] = {"IN": [], "VALIDATION": [], "OOS": []}
+            last_exit = -1
+            for end_idx in np.flatnonzero(mask):
+                end_idx = int(end_idx)
+                entry_idx = end_idx + 1
+                exit_idx = end_idx + horizon
+                if exit_idx >= len(clean):
+                    continue
+                if is_catalog and not flags.valid_span(event_times, end_idx, exit_idx, tf_minutes):
+                    continue
+                if not is_catalog and int(clean[exit_idx]["time"]) - int(clean[end_idx]["time"]) != horizon * step_ms:
+                    continue
+                if not local_trade_time_allowed(clean[entry_idx], tf_minutes, horizon):
+                    continue
+                entry_day = bar_day_minute(clean[entry_idx])[0]
+                exit_day = bar_day_minute(clean[exit_idx])[0]
+                period = period_by_day.get(entry_day, "")
+                if not period or period != period_by_day.get(exit_day, ""):
+                    continue
+                # One independent observation per event window avoids counting
+                # a cluster of consecutive signals as independent trades.
+                if entry_idx <= last_exit:
+                    continue
+                last_exit = exit_idx
+                entry_open = float(clean[entry_idx]["open"])
+                if entry_open <= 0.0:
+                    continue
+                raw_return = (float(clean[exit_idx]["close"]) - entry_open) / entry_open
+                event_sign = float(event_sign_values[end_idx])
+                if event_sign == 0.0:
+                    continue
+                aligned_return = event_sign * raw_return
+                period_returns[period].append(aligned_return)
+                curve_points_by_period[period].append({"date": entry_day, "aligned_return": aligned_return})
+
+            train = period_returns["IN"]
+            validation = period_returns["VALIDATION"]
+            test = period_returns["OOS"]
+            enough_sample = len(train) >= min_train and len(validation) >= min_validation and len(test) >= min_test
+            if is_catalog and not (train or validation or test):
+                continue
+            if not is_catalog and not enough_sample:
+                continue
+
+            behavior = str(pattern.get("fixed_relation", "")).strip().upper()
+            if behavior not in ("CONTINUATION", "REVERSAL"):
+                behavior = "CONTINUATION" if sum(train) >= 0.0 else "REVERSAL"
+            multiplier = 1.0 if behavior == "CONTINUATION" else -1.0
+            selected_train = [value * multiplier for value in train]
+            selected_validation = [value * multiplier for value in validation]
+            selected_test = [value * multiplier for value in test]
+            train_metrics = pattern_direction_metrics(selected_train, notional, commission)
+            validation_metrics = pattern_direction_metrics(selected_validation, notional, commission)
+            test_metrics = pattern_direction_metrics(selected_test, notional, commission)
+            train_rate = float(train_metrics["rate"])
+            validation_rate = float(validation_metrics["rate"])
+            test_rate = float(test_metrics["rate"])
+            avg_move_in = sum(selected_train) / max(1, len(selected_train))
+            avg_move_out = sum(selected_test) / max(1, len(selected_test))
+            avg_pnl_in = float(train_metrics["ev"])
+            avg_pnl_validation = float(validation_metrics["ev"])
+            avg_pnl_out = float(test_metrics["ev"])
+            total_pnl_out = float(test_metrics["total"])
+            if saves_all_profitable(settings) and not row_has_positive_ev_on_all_samples({
+                "_ev_samples": (avg_pnl_in, avg_pnl_validation, avg_pnl_out),
+                "in_obs": len(train), "validation_obs": len(validation), "out_obs": len(test),
+            }):
+                continue
+            combined = selected_train + selected_validation + selected_test
+            all_rate = float(pattern_direction_metrics(combined, notional, commission)["rate"])
+            curve_points = []
+            cumulative = 0.0
+            for period_name in ("IN", "VALIDATION", "OOS"):
+                for point in curve_points_by_period[period_name]:
+                    selected_return = point["aligned_return"] * multiplier
+                    _, pnl = trade_pnl_usd(selected_return, "LONG", notional, commission)
+                    cumulative += pnl
+                    curve_points.append({
+                        "date": point["date"],
+                        "period": period_name,
+                        "return_pct": round(selected_return * 100.0, 6),
+                        "pnl_usd": round(pnl, 4),
+                        "cum_pnl_usd": round(cumulative, 4),
+                    })
+
+            row = {
+                "symbol": symbol,
+                "source": source_label,
+                "timeframe": timeframe,
+                "window": f"{label} -> {pattern.get('trade_direction', behavior).lower()} +{horizon} бар.",
+                "direction": pattern.get("trade_direction", behavior),
+                "atr24_regime": "Любой",
+                "adx_regime": "Любой",
+                "di_bias": "Любой",
+                "candle_shape": pattern.get("candle_shape", "Импульс → флаг" if is_flags else "Большая свеча"),
+                "wick_profile": pattern.get("wick_profile", "Закрытие у направленного края"),
+                "in_rate": round(train_rate, 2),
+                "out_rate": round(test_rate, 2),
+                "all_rate": round(all_rate, 2),
+                "in_obs": len(train),
+                "out_obs": len(test),
+                "validation_rate": round(validation_rate, 2),
+                "ev_validation_usd": round(avg_pnl_validation, 2),
+                "validation_obs": len(validation),
+                "avg_move_in_pct": round(avg_move_in * 100.0, 5),
+                "avg_move_out_pct": round(avg_move_out * 100.0, 5),
+                "ev_in_usd": round(avg_pnl_in, 2),
+                "ev_oos_usd": round(avg_pnl_out, 2),
+                "avg_pnl_in_usd": round(avg_pnl_in, 2),
+                "avg_pnl_out_usd": round(avg_pnl_out, 2),
+                "total_pnl_out_usd": round(total_pnl_out, 2),
+                "_curve_points": curve_points,
+                "analysis_mode": mode if is_catalog else "pattern_search",
+                "pattern_key": pattern_key,
+                "feature_suffix": mtf_reversal_patterns.VERSION + "_no_sl_tp" if is_mtf else trend_reversal_patterns.VERSION + "_no_sl_tp" if is_trend_reversal else ev_patterns.VERSION + "_no_sl_tp" if is_ev else context_patterns.VERSION + "_no_sl_tp" if is_context else level_acceptance.VERSION + "_no_sl_tp" if is_level_acceptance else sweeps.VERSION + "_no_sl_tp" if is_sweeps else "flags_v1_no_sl_tp" if is_flags else "event_study_no_sl_tp",
+                "horizon_bars": horizon,
+                "backtest_sl_atr": "",
+                "backtest_tp_atr": "",
+                "backtest_status": "manual_sl_tp",
+                "backtest_strength": "research_only",
+            }
+            row.update(reliability_fields(
+                selected_train,
+                selected_validation,
+                selected_test,
+                "LONG",
+                notional,
+                commission,
+                train_metrics=train_metrics,
+                validation_metrics=validation_metrics,
+                test_metrics=test_metrics,
+            ))
+            if is_trend_following:
+                row["feature_suffix"] = trend_following_patterns.VERSION + "_no_sl_tp"
+            if is_catalog:
+                if not enough_sample:
+                    row["window"] += " [мало данных]"
+                elif is_context or is_level_acceptance or is_ev:
+                    row["window"] += (" [нет преимущества на разработке]" if avg_pnl_in <= 0 or avg_pnl_validation <= 0
+                                      else " [нужна независимая проверка]")
+                # Missing observations are not a measured 0% hit rate or $0 EV.
+                if not train:
+                    for key in ("in_rate", "avg_move_in_pct", "ev_in_usd", "avg_pnl_in_usd"):
+                        row[key] = ""
+                if not validation:
+                    row["validation_rate"] = row["ev_validation_usd"] = ""
+                if not test:
+                    for key in ("out_rate", "avg_move_out_pct", "ev_oos_usd", "avg_pnl_out_usd", "total_pnl_out_usd", "profit_factor_oos", "max_drawdown_oos_usd", "oos_win_rate_ci_low", "oos_win_rate_ci_high"):
+                        row[key] = ""
+            rows.append(row)
+
+    progress(progress_end, f"Поиск паттернов готов: {symbol}")
+    first_dt = datetime.fromtimestamp(clean[0]["time"] / 1000, tz=timezone.utc).strftime("%Y-%m-%d")
+    last_dt = datetime.fromtimestamp(clean[-1]["time"] / 1000, tz=timezone.utc).strftime("%Y-%m-%d")
+    best = max(rows, key=result_rank_key, default=None)
+    best_text = f", лучший вариант {best['pattern_key']} +{best['horizon_bars']} ({best['direction']})" if best else ""
+    summary = (
+        f"{symbol}: {mode_label} без SL/TP, свечей {len(clean)}, дней {len(days)}, "
+        f"горизонт +{min_horizon}..+{max_horizon} бар., Train {days[bounds[0] - 1]}, "
+        f"Validation {days[bounds[0]]}..{days[bounds[1] - 1]}, Test {days[bounds[1]]}..{days[-1]}, "
+        f"период свечей {first_dt}..{last_dt}{best_text}."
+    )
+    attach_provenance(rows, days, bounds, clean)
     return rows, summary
 
 
@@ -2855,8 +3771,6 @@ def analyze_streak_reversal_symbol(
         all_rate = sample_metrics(candidate.in_returns + candidate.validation_returns + candidate.out_returns, candidate.direction, notional, commission_per_trade)["rate"]
         validation_stats = sample_metrics(candidate.validation_returns, candidate.direction, notional, commission_per_trade)
         reliability = reliability_fields(candidate.in_returns, candidate.validation_returns, candidate.out_returns, candidate.direction, notional, commission_per_trade)
-        stability = min(in_rate, validation_stats["rate"]) - 50.0
-        score = stability * math.sqrt(max(1, validation_stats["count"])) + validation_stats["ev"]
         row = {
                 "symbol": symbol,
                 "source": source_label,
@@ -2883,7 +3797,6 @@ def analyze_streak_reversal_symbol(
                 "avg_pnl_in_usd": round(avg_pnl_in, 2),
                 "avg_pnl_out_usd": round(avg_pnl_out, 2),
                 "total_pnl_out_usd": round(total_pnl_out, 2),
-                "score": round(score, 4),
                 "_candidate_key": candidate_key,
                 "_curve_points": [],
                 "analysis_mode": "streak_reversal",
@@ -2900,12 +3813,10 @@ def analyze_streak_reversal_symbol(
         rows.append(row)
 
     rows = filter_display_rows(rows, settings)
-    rows.sort(key=lambda r: (r["score"], r.get("validation_rate", 0), r.get("validation_obs", 0), r.get("ev_validation_usd", 0)), reverse=True)
-    rows = rows[: int(settings["row_limit"])]
+    rows = select_result_rows(rows, settings, balanced=False)
 
     selected_keys = {row["_candidate_key"] for row in rows}
     if selected_keys:
-        direction_by_key = {row["_candidate_key"]: row["direction"] for row in rows}
         curves_by_key: dict[tuple[str, str, str], list[dict]] = {key: [] for key in selected_keys}
         cumulative_by_key = {key: 0.0 for key in selected_keys}
         for n_bars in range(min_bars, max_bars + 1):
@@ -3097,8 +4008,6 @@ def analyze_level_symbol(
         all_rate = sample_metrics(item["in_returns"] + item["validation_returns"] + item["out_returns"], direction, notional, commission_per_trade)["rate"]
         validation_stats = sample_metrics(item["validation_returns"], direction, notional, commission_per_trade)
         reliability = reliability_fields(item["in_returns"], item["validation_returns"], item["out_returns"], direction, notional, commission_per_trade)
-        stability = min(in_rate, validation_stats["rate"]) - 50.0
-        score = stability * math.sqrt(max(1, validation_stats["count"])) + validation_stats["ev"]
         pattern_key, horizon, feature_suffix = key
         row = {
                 "symbol": symbol,
@@ -3126,7 +4035,6 @@ def analyze_level_symbol(
                 "avg_pnl_in_usd": round(avg_pnl_in, 2),
                 "avg_pnl_out_usd": round(avg_pnl_out, 2),
                 "total_pnl_out_usd": round(total_pnl_out, 2),
-                "score": round(score, 4),
                 "_candidate_key": key,
                 "_curve_points": [],
                 "analysis_mode": "level_structure",
@@ -3143,8 +4051,7 @@ def analyze_level_symbol(
         rows.append(row)
 
     rows = filter_display_rows(rows, settings)
-    rows.sort(key=lambda r: (r["score"], r.get("validation_rate", 0), r.get("validation_obs", 0), r.get("ev_validation_usd", 0)), reverse=True)
-    rows = rows[: int(settings["row_limit"])]
+    rows = select_result_rows(rows, settings, balanced=False)
 
     selected_keys = {row["_candidate_key"] for row in rows}
     if selected_keys:
@@ -3366,8 +4273,10 @@ def analyze_cross_asset_pair(
                             {
                                 "ev_in_usd": train_ev,
                                 "ev_validation_usd": validation_ev,
+                                "ev_oos_usd": test_ev,
                                 "in_obs": len(train_returns),
                                 "validation_obs": len(validation_returns),
+                                "out_obs": len(test_returns),
                             },
                             settings,
                         ):
@@ -3379,7 +4288,6 @@ def analyze_cross_asset_pair(
                         all_pnl = np.concatenate((train_pnl, validation_pnl, test_pnl))
                         threshold_text = f"{threshold:.2f}".rstrip("0").rstrip(".").replace(".", ",")
                         delay_text = "сразу" if delay == 0 else f"через {delay * tf_minutes} мин"
-                        score = (min(in_rate, validation_rate) - 50.0) * math.sqrt(max(1, len(validation_returns))) + validation_ev
                         row = {
                             "symbol": target_symbol,
                             "source": source_label(source_name),
@@ -3410,7 +4318,6 @@ def analyze_cross_asset_pair(
                             "avg_pnl_in_usd": round(train_ev, 2),
                             "avg_pnl_out_usd": round(test_ev, 2),
                             "total_pnl_out_usd": round(float(np.sum(test_pnl)), 2),
-                            "score": round(score, 4),
                             "analysis_mode": "cross_asset_lead_lag",
                             "pattern_key": f"cross_{leader_symbol}_{lookback}_{direction}_{threshold:g}_{delay}",
                             "feature_suffix": "inherited_direction",
@@ -3422,6 +4329,8 @@ def analyze_cross_asset_pair(
                             "backtest_ev_usd": "",
                             "_curve_points": [],
                         }
+                        row["_ev_samples"] = (train_ev, validation_ev, test_ev)
+                        row.update(research_score.development_score(train_returns, validation_returns, direction, notional, cost))
                         row.update(split_provenance(days, bounds, target_bars))
                         rows.append(row)
     return rows
@@ -3606,8 +4515,10 @@ def analyze_cross_asset_symbols(
                                     {
                                         "ev_in_usd": train_ev,
                                         "ev_validation_usd": validation_ev,
+                                        "ev_oos_usd": test_ev,
                                         "in_obs": len(train_returns),
                                         "validation_obs": len(validation_returns),
+                                        "out_obs": len(test_returns),
                                     },
                                     settings,
                                 ):
@@ -3621,8 +4532,6 @@ def analyze_cross_asset_symbols(
                                 avg_move_in = float(np.mean(train_returns) * direction_multiplier * 100.0)
                                 avg_move_out = float(np.mean(test_returns) * direction_multiplier * 100.0)
                                 total_pnl_out = float(np.sum(test_pnl))
-                                stability = min(in_rate, validation_rate) - 50.0
-                                score = stability * math.sqrt(max(1, len(validation_returns))) + validation_ev
                                 delay_text = "сразу" if delay == 0 else f"через {delay * tf_minutes} мин"
                                 threshold_text = f"{threshold:.2f}".rstrip("0").rstrip(".").replace(".", ",")
                                 row = {
@@ -3658,7 +4567,6 @@ def analyze_cross_asset_symbols(
                                     "avg_pnl_in_usd": round(train_ev, 2),
                                     "avg_pnl_out_usd": round(test_ev, 2),
                                     "total_pnl_out_usd": round(total_pnl_out, 2),
-                                    "score": round(score, 4),
                                     "analysis_mode": "cross_asset_lead_lag",
                                     "pattern_key": f"cross_{leader_symbol}_{lookback}_{direction}_{threshold:g}_{delay}",
                                     "feature_suffix": "inherited_direction",
@@ -3670,6 +4578,8 @@ def analyze_cross_asset_symbols(
                                     "backtest_ev_usd": "",
                                     "_curve_points": [],
                                 }
+                                row["_ev_samples"] = (train_ev, validation_ev, test_ev)
+                                row.update(research_score.development_score(train_returns, validation_returns, direction, notional, cost))
                                 row.update(split_provenance(days, bounds, target_bars))
                                 target_rows.append(row)
 
@@ -3682,7 +4592,7 @@ def analyze_cross_asset_symbols(
             f"Test {days[bounds[1]]}..{days[-1]}, период свечей {first_dt}..{last_dt}."
         )
 
-    rows = select_balanced_result_rows(filter_display_rows(rows, settings), int(settings["row_limit"]))
+    rows = select_result_rows(filter_display_rows(rows, settings), settings)
     for row in rows:
         target_bars = clean.get(str(row["symbol"]).upper(), [])
         leader_bars = clean.get(str(row["leader_symbol"]).upper(), [])
@@ -3741,28 +4651,34 @@ def analyze_cross_asset_symbols(
 def write_results(path: Path, rows: list[dict]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8-sig", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=RESULT_COLUMNS, delimiter=";")
+        columns = RESULT_COLUMNS + research_score.FIELDS
+        writer = csv.DictWriter(f, fieldnames=columns, delimiter=";")
         writer.writeheader()
         for row in rows:
-            writer.writerow({column: row.get(column, "") for column in RESULT_COLUMNS})
+            values = {column: row.get(column, "") for column in columns}
+            # Preserve the sign of tiny positive EVs instead of rounding them to zero.
+            if "_ev_samples" in row:
+                for key, value in zip(("ev_in_usd", "ev_validation_usd", "ev_oos_usd"), row["_ev_samples"]):
+                    if values[key] != "":
+                        values[key] = value
+            writer.writerow(values)
 
 
 def safe_file_part(value: str) -> str:
     return "".join(ch if ch.isalnum() or ch in ("-", "_") else "_" for ch in str(value))
 
 
-def write_curve_files(results_path: Path, rows: list[dict]) -> None:
+def write_curve_files(results_path: Path, rows: list[dict], start_index: int = 1) -> None:
     curves_dir = results_path.parent / "curves"
     curves_dir.mkdir(parents=True, exist_ok=True)
-    for index, row in enumerate(rows, start=1):
+    for index, row in enumerate(rows, start=start_index):
         curve_points = row.get("_curve_points") or []
         file_name = "_".join(
             [
                 f"{index:04d}",
                 safe_file_part(row.get("symbol", "")),
                 safe_file_part(row.get("timeframe", "")),
-                safe_file_part(row.get("window", "")),
-                safe_file_part(row.get("direction", "")),
+                # Keep paths short inside dated history folders (Windows graph reader).
             ]
         )
         curve_path = curves_dir / f"{file_name}.csv"
@@ -3785,6 +4701,10 @@ def write_summary(path: Path, settings: dict, messages: list[str], rows: list[di
     with path.open("w", encoding="utf-8-sig") as f:
         f.write("Time Pattern Lab\n")
         f.write(f"Дата запуска: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
+        f.write(f"Режимы: {', '.join(settings.get('analysis_modes', [settings.get('analysis_mode', 'time_windows')]))}\n")
+        f.write("Score v2 (0–100): Train/Validation после затрат, размер выборки, блоки, просадка, 2× расходы и удаление лучших 5%. Test не участвует. Это рейтинг разработки, не вероятность прибыли.\n")
+        if saves_all_profitable(settings):
+            f.write("Сохранение: все рассчитанные кандидаты с EV > 0 на Train, Validation и Test, без лимита строк. Test используется в этом историческом фильтре, но не в Score; независимым подтверждением после такого отбора он не является.\n")
         f.write(f"Источник: {settings['source']}, таймфрейм: {settings['timeframe']}, Train/Validation/Test: {settings['split_in_sample']:.0%}/{settings['split_validation']:.0%}/{settings['split_test']:.0%}\n")
         if str(settings.get("history_from", "")).strip() or str(settings.get("history_to", "")).strip():
             f.write(f"Период истории: {settings.get('history_from') or 'начало'}..{settings.get('history_to') or 'сегодня'}\n")
@@ -3803,6 +4723,14 @@ def write_summary(path: Path, settings: dict, messages: list[str], rows: list[di
             f.write("- Паттерны не найдены. Уменьши минимум наблюдений или проверь историю.\n")
         for symbol in sorted(best_by_symbol):
             row = best_by_symbol[symbol]
+            if str(row.get("analysis_mode", "")).lower() in ("pattern_search", "flag_patterns", "sharp_sweeps", "level_acceptance", "context_patterns", "ev_patterns", "trend_reversal", "mtf_reversal", "trend_following"):
+                direction = "продолжение" if row.get("direction") == "CONTINUATION" else "разворот"
+                f.write(
+                    f"- {symbol}: {row['window']}; Train {row['in_rate']}%, "
+                    f"Validation {row.get('validation_rate', 0)}%, Test {row['out_rate']}%, "
+                    f"EV Test ${row['ev_oos_usd']}. SL/TP не подбирались автоматически.\n"
+                )
+                continue
             direction = "рост" if row["direction"] == "LONG" else "падение"
             f.write(
                 f"- {symbol}: {row['window']} чаще дает {direction}; "
@@ -3833,6 +4761,24 @@ def resolve_max_workers(settings: dict, task_count: int) -> int:
 
 
 def analysis_function_for(mode: str):
+    if mode == "trend_following":
+        return analyze_trend_following_symbol
+    if mode == "mtf_reversal":
+        return analyze_mtf_reversal_symbol
+    if mode == "trend_reversal":
+        return analyze_trend_reversal_symbol
+    if mode == "ev_patterns":
+        return analyze_ev_symbol
+    if mode == "context_patterns":
+        return analyze_context_symbol
+    if mode == "level_acceptance":
+        return analyze_level_acceptance_symbol
+    if mode == "sharp_sweeps":
+        return analyze_sharp_sweep_symbol
+    if mode == "flag_patterns":
+        return analyze_flag_symbol
+    if mode == "pattern_search":
+        return analyze_pattern_symbol
     if mode == "weekday_time_windows":
         return analyze_weekday_time_symbol
     if mode == "local_nbar":
@@ -3851,6 +4797,8 @@ def analyze_worker(payload: tuple[str, str, str, list[dict], dict, str]) -> tupl
     worker_settings = dict(settings)
     worker_settings["timeframe"] = timeframe
     worker_settings["source"] = source_name
+    worker_settings["analysis_mode"] = analysis_mode
+    worker_settings["analysis_modes"] = [analysis_mode]
     label = source_label(source_name)
     rows, summary = analysis_function_for(analysis_mode)(symbol, label, timeframe, bars, worker_settings, 0.0, 100.0)
     return symbol, timeframe, rows, summary
@@ -4554,6 +5502,8 @@ def candidate_backtest_signature(candidate: dict, settings: dict, bars: list[dic
 
 
 def candidate_is_autotrade_eligible(candidate: dict) -> bool:
+    if str(candidate.get("analysis_mode", "")).lower() in ("pattern_search", "flag_patterns", "sharp_sweeps", "level_acceptance", "context_patterns", "ev_patterns", "trend_reversal", "mtf_reversal", "trend_following"):
+        return False
     return (
         str(candidate.get("backtest_status", "")) == "valid"
         and str(candidate.get("backtest_strength", "")) == "confirmed"
@@ -4600,6 +5550,21 @@ def simulate_candidate_period(
     return pnls, ambiguous_count
 
 
+def prepare_candidate_period_trades(trades, bars, atr_values, days):
+    """Reuse date/ATR eligibility across every SL/TP pair in a grid."""
+    prepared = []
+    for entry_idx, exit_idx in trades:
+        if entry_idx >= len(atr_values) or exit_idx >= len(bars):
+            continue
+        if bar_day_minute(bars[entry_idx])[0] not in days or bar_day_minute(bars[exit_idx])[0] not in days:
+            continue
+        atr_price = atr_before_entry(atr_values, entry_idx)
+        if atr_price is None or atr_price <= 0.0:
+            continue
+        prepared.append((entry_idx, exit_idx, atr_price))
+    return prepared
+
+
 def simulate_candidate_period_details(
     trades: list[tuple[int, int]],
     bars: list[dict],
@@ -4612,19 +5577,16 @@ def simulate_candidate_period_details(
     cost: float,
     include_outcomes: bool = False,
     exit_mode: str = "fixed_tp",
+    *,
+    prepared_trades: list[tuple[int, int, float]] | None = None,
 ) -> tuple[list[float], list[float], int, list[dict]]:
     pnls: list[float] = []
     r_multiples: list[float] = []
     outcomes: list[dict] = []
     ambiguous_count = 0
-    for entry_idx, exit_idx in trades:
-        if entry_idx >= len(atr_values) or exit_idx >= len(bars):
-            continue
-        if bar_day_minute(bars[entry_idx])[0] not in days or bar_day_minute(bars[exit_idx])[0] not in days:
-            continue
-        atr_price = atr_before_entry(atr_values, entry_idx)
-        if atr_price is None or atr_price <= 0.0:
-            continue
+    if prepared_trades is None:
+        prepared_trades = prepare_candidate_period_trades(trades, bars, atr_values, days)
+    for entry_idx, exit_idx, atr_price in prepared_trades:
         if exit_mode == "atr_trailing":
             pnl, ambiguous, raw_return, actual_exit_idx = simulate_atr_trailing_trade_outcome(
                 bars, entry_idx, exit_idx, direction, sl_mult, tp_mult, atr_price, notional, cost
@@ -4810,6 +5772,7 @@ def optimize_robust_sl_tp(
     exit_mode: str = "fixed_tp",
 ) -> dict | None:
     grid_results: dict[tuple[float, float], dict] = {}
+    prepared_trades = prepare_candidate_period_trades(trades, bars, atr_values, days)
     for sl_mult in grid:
         for tp_mult in grid:
             pnls, r_multiples, ambiguous_count, _ = simulate_candidate_period_details(
@@ -4823,6 +5786,7 @@ def optimize_robust_sl_tp(
                 notional,
                 cost,
                 exit_mode=exit_mode,
+                prepared_trades=prepared_trades,
             )
             if not pnls or not r_multiples:
                 continue
@@ -5030,7 +5994,7 @@ def backtest_basket(settings_path: Path, basket_path: Path, output_path: Path) -
         return 2
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    data_dir = settings_path.parent
+    data_dir = Path(settings.get("cache_data_dir", settings_path.parent))
     notional = float(settings["margin_usd"]) * float(settings["leverage"])
     lot_notional = max(1.0, float(settings.get("lot_notional_usd", 100000.0)))
     commission_per_lot = float(settings.get("commission_per_lot_usd", 7.0))
@@ -5051,6 +6015,24 @@ def backtest_basket(settings_path: Path, basket_path: Path, output_path: Path) -
         symbol = str(candidate.get("symbol", ""))
         timeframe = str(candidate.get("timeframe") or settings.get("timeframe", "H1")).upper()
         progress(2 + 10 * (index - 1) / max(1, len(candidates)), f"Подготовка сигналов {index}/{len(candidates)}: {symbol}")
+        if str(candidate.get("analysis_mode", "")).lower() in ("pattern_search", "flag_patterns", "sharp_sweeps", "level_acceptance", "context_patterns", "ev_patterns", "trend_reversal", "mtf_reversal", "trend_following"):
+            # This mode deliberately does not optimize exits. Keep the
+            # candidate visible in the basket, but make the boundary explicit
+            # so it cannot silently turn into an SL/TP or live-trading signal.
+            prepared.append(
+                {
+                    "candidate": candidate,
+                    "symbol": symbol,
+                    "timeframe": timeframe,
+                    "bars": [],
+                    "trades": [],
+                    "train_days": set(),
+                    "validation_days": set(),
+                    "test_days": set(),
+                    "manual_sl_tp": True,
+                }
+            )
+            continue
         history_key = (symbol.upper(), timeframe, str(candidate.get("source", "")).upper())
         if history_key not in bars_cache:
             bars_cache[history_key] = load_bars_for_candidate(candidate, settings, data_dir)
@@ -5092,6 +6074,7 @@ def backtest_basket(settings_path: Path, basket_path: Path, output_path: Path) -
         float(settings["backtest_max_pretest_containment"]),
     )
 
+    atr_cache: dict[tuple[int, int], list[float | None]] = {}
     for prepared_index, item in enumerate(prepared):
         candidate = item["candidate"]
         symbol = item["symbol"]
@@ -5101,6 +6084,58 @@ def backtest_basket(settings_path: Path, basket_path: Path, output_path: Path) -
         train_days = item["train_days"]
         validation_days = item["validation_days"]
         test_days = item["test_days"]
+        if item.get("manual_sl_tp"):
+            candidate["backtest_status"] = "manual_sl_tp"
+            candidate["backtest_strength"] = "research_only"
+            rows.append(
+                {
+                    "symbol": symbol,
+                    "timeframe": timeframe,
+                    "window": candidate.get("window", ""),
+                    "direction": candidate.get("direction", ""),
+                    "exit_mode": "manual",
+                    "trades": "",
+                    "sl_atr": "",
+                    "tp_atr": "",
+                    "trailing_atr": "",
+                    "ev_usd": "",
+                    "win_rate": "",
+                    "total_pnl_usd": "",
+                    "validation_trades": "",
+                    "validation_ev_usd": "",
+                    "validation_win_rate": "",
+                    "validation_avg_r": "",
+                    "validation_positive_folds_pct": "",
+                    "validation_worst_fold_r": "",
+                    "validation_folds": "",
+                    "walk_forward_positive_pct": "",
+                    "walk_forward_worst_r": "",
+                    "walk_forward_parameter_stability_pct": "",
+                    "walk_forward_folds": "",
+                    "plateau_avg_r": "",
+                    "plateau_positive_pct": "",
+                    "plateau_neighbors": "",
+                    "test_trades": "",
+                    "test_ev_usd": "",
+                    "test_win_rate": "",
+                    "test_avg_r": "",
+                    "test_profit_factor": "",
+                    "test_max_drawdown_r": "",
+                    "test_avg_r_ci_low": "",
+                    "test_avg_r_ci_high": "",
+                    "test_effective_trades": "",
+                    "test_bootstrap_block_length": "",
+                    "test_block_ci_low": "",
+                    "test_block_ci_high": "",
+                    "test_positive_folds_pct": "",
+                    "test_worst_fold_r": "",
+                    "test_folds": "",
+                    "test_stress_avg_r": "",
+                    "strength": "research_only",
+                    "ambiguous_test_trades": "",
+                }
+            )
+            continue
         if prepared_index in duplicate_map:
             kept_index, jaccard, containment = duplicate_map[prepared_index]
             candidate["backtest_status"] = "pretest_duplicate"
@@ -5114,7 +6149,10 @@ def backtest_basket(settings_path: Path, basket_path: Path, output_path: Path) -
             f"Бэктест {exit_label} {prepared_index + 1}/{len(prepared)}: {symbol}",
         )
         tf_minutes = TF_MINUTES.get(timeframe, 60)
-        atr_values = compute_atr_price_values(bars, tf_minutes) if bars else []
+        atr_key = (id(bars), tf_minutes)
+        if atr_key not in atr_cache:
+            atr_cache[atr_key] = compute_atr_price_values(bars, tf_minutes) if bars else []
+        atr_values = atr_cache[atr_key]
         direction = str(candidate.get("direction", "LONG")).upper()
         signature = candidate_backtest_signature(candidate, settings, bars)
 
@@ -5823,6 +6861,24 @@ def autotrade_status_rows(settings: dict, candidates: list[dict], all_symbols) -
 
 def candidate_type(candidate: dict) -> str:
     mode = str(candidate.get("analysis_mode", "")).lower()
+    if mode == "trend_following":
+        return "trend_following"
+    if mode == "mtf_reversal":
+        return "mtf_reversal"
+    if mode == "trend_reversal":
+        return "trend_reversal"
+    if mode == "ev_patterns":
+        return "ev_patterns"
+    if mode == "context_patterns":
+        return "context_patterns"
+    if mode == "level_acceptance":
+        return "level_acceptance"
+    if mode == "sharp_sweeps":
+        return "sharp_sweeps"
+    if mode == "flag_patterns":
+        return "flag_patterns"
+    if mode == "pattern_search":
+        return "pattern_search"
     if mode == "cross_asset_lead_lag":
         return "cross"
     if mode in ("level_structure", "level_rebound"):
@@ -5832,6 +6888,24 @@ def candidate_type(candidate: dict) -> str:
 
 def candidate_type_label(candidate: dict) -> str:
     kind = candidate_type(candidate)
+    if kind == "trend_following":
+        return "Следование по тренду"
+    if kind == "mtf_reversal":
+        return "Развороты H1/M15 со старшим контекстом"
+    if kind == "trend_reversal":
+        return "Развороты после тренда H1 без SL/TP"
+    if kind == "ev_patterns":
+        return "Паттерны по EV без SL/TP"
+    if kind == "context_patterns":
+        return "Касания и сжатие без SL/TP"
+    if kind == "level_acceptance":
+        return "Возврат/принятие уровня без SL/TP"
+    if kind == "sharp_sweeps":
+        return "Резкие выносы без SL/TP"
+    if kind == "flag_patterns":
+        return "Флаги без SL/TP"
+    if kind == "pattern_search":
+        return "Паттерны без SL/TP"
     if kind == "cross":
         return "Межрыночные"
     if kind == "level":
@@ -6360,6 +7434,12 @@ def run_analysis(settings_path: Path, results_path: Path, summary_path: Path) ->
     symbols = [s.strip().upper() for s in settings["symbols"] if str(s).strip()]
     timeframes = [str(tf).upper() for tf in settings.get("timeframes", [settings.get("timeframe", "H1")])]
     analysis_mode = str(settings.get("analysis_mode", "time_windows")).lower()
+    analysis_modes = selected_analysis_modes(settings)
+    selected_timeframes = list(timeframes)
+    for mode, required_tf in (("trend_reversal", "H1"), ("mtf_reversal", "M15")):
+        if mode in analysis_modes and required_tf not in timeframes:
+            timeframes.append(required_tf)
+    timeframes = list(dict.fromkeys(tf for tf in timeframes if modes_for_timeframe(analysis_modes, tf, selected_timeframes)))
     start_dt = parse_date_bound(settings.get("history_from"), is_end=False)
     end_dt = parse_date_bound(settings.get("history_to"), is_end=True)
     lookback_days = int(settings.get("analysis_lookback_days", 0))
@@ -6378,11 +7458,14 @@ def run_analysis(settings_path: Path, results_path: Path, summary_path: Path) ->
     settings["timeframe"] = ", ".join(timeframes)
     used_sources = sorted({source_for_timeframe(tf) for tf in timeframes})
     settings["source"] = "mt5_ticks" if len(used_sources) > 1 else used_sources[0]
-    total_jobs = max(1, len(timeframes) * len(symbols))
+    total_jobs = max(1, sum(len(modes_for_timeframe(analysis_modes, tf, selected_timeframes)) for tf in timeframes) * len(symbols))
     planned_workers = resolve_max_workers(settings, total_jobs)
 
     progress(1, "Старт анализа")
-    log(f"Старт анализа: {len(symbols)} символов, таймфреймы {', '.join(timeframes)}, режим {analysis_mode}, процессы анализа {planned_workers}.")
+    log(f"Старт анализа: {len(symbols)} символов, таймфреймы {', '.join(timeframes)}, режимы {', '.join(analysis_modes)}, процессы анализа {planned_workers}.")
+    log("Score v2 (0–100): net Train/Validation, размер выборки, блоки, просадка, 2× расходы и удаление лучших 5%. Test не участвует; балл не является вероятностью успеха.")
+    if "trend_following" in analysis_modes:
+        log("Следование по тренду: SMA20/50 и их наклон, первое согласование / пробой 20 баров / возврат после отката. LONG/SHORT/BOTH; вход со следующего open, горизонт в барах, без SL/TP.")
     if lookback_days > 0:
         log(
             f"Период исследования ограничен последними {lookback_days} днями: "
@@ -6398,13 +7481,32 @@ def run_analysis(settings_path: Path, results_path: Path, summary_path: Path) ->
         log("История MT5 загружается чанками напрямую из терминала IC Markets и сохраняется в кэш программы.")
     if "mt5" in used_sources:
         log("MT5-загрузка выполняется последовательно через один терминал; расчет кандидатов распараллелен на CPU.")
+    if analysis_mode == "mtf_reversal":
+        log("H1/M15: шесть схем — M15, H1, направление старшего H1/H4, тренд H1 с подтверждением M15. Исходный TF M15; H1/H4 только из полных закрытых свечей. EV на горизонте в M15-барах; годовая модель со стопами в отдельном отчёте. Исследование, без автоторговли.")
+    elif analysis_mode == "trend_reversal":
+        log("Развороты после тренда H1: средний/сильный тренд 24/48ч, пять последовательностей, вход после закрытия. EV на выбранном горизонте без SL/TP; годовой расчёт счёта со стопами и переносом находится в отчёте. Режим исследовательский, автоторговля запрещена.")
+    elif analysis_mode == "ev_patterns":
+        log("Паттерны по EV: шесть фиксированных семейств, LONG/SHORT/BOTH. Win rate не является фильтром. EV после модельных расходов; без SL/TP и автоторговли. Строгий общий рейтинг с удвоением затрат сохранён в отдельном отчёте исследования.")
+    elif analysis_mode == "pattern_search":
+        log("Режим поиска паттернов: SL/TP не подбираются; направление определяется только по поведению события и Train.")
+    elif analysis_mode == "flag_patterns":
+        log("Флаги v1: импульс 1–5 баров ≥2 ATR20, канал 3–12 баров, откат 10–50%. Формирование и первый пробой считаются отдельно. Горизонт задаётся в барах; остальные правила фиксированы. SL/TP не подбираются; автоторговля запрещена.")
+    elif analysis_mode == "sharp_sweeps":
+        log("Резкие выносы v1: возврат за экстремум предыдущих 20 баров либо откат ≥50% после импульса ≥2 ATR. Подтверждение только закрытой свечой; вход со следующего open. Прогноз против выноса; объёмный фильтр отдельно. Это не доказательство манипуляции. Горизонт задаётся в барах, остальные правила фиксированы. SL/TP и автоторговля отключены.")
+    elif analysis_mode == "level_acceptance":
+        log("Возврат/принятие уровня v2: контроль полноты дня/недели; Азия 00–07 UTC доступна только до H1. Неудачное удержание закрывает эпизод. Вход со следующего open, без SL/TP и автоторговли.")
+    elif analysis_mode == "context_patterns":
+        log("Касания и сжатие v1: первое/повторное касание полного предыдущего UTC-дня; пробой сжатия из 6 свечей и возврат после неудачного пробоя. Горизонт задаётся в барах. Уровни дня недоступны на D1; сжатие доступно на всех ТФ. Исследовательские наблюдения без SL/TP и автоторговли.")
 
     all_messages: list[str] = []
     all_messages.append(f"Фильтр ликвидности: окна, пересекающие {EXCLUDED_LIQUIDITY_TEXT}, исключены из подбора паттернов.")
-    cache_root = results_path.parent / "mt5_cache"
+    cache_root = Path(settings.get("cache_data_dir", results_path.parent)) / "mt5_cache"
 
     rows: list[dict] = []
     symbol_summaries: list[str] = []
+
+    if saves_all_profitable(settings):
+        log("Сохранение без лимита: EV > 0 на Train, Validation и Test. Score задаёт только порядок. Кривые записываются по этапам и освобождаются из памяти.")
 
     total_timeframes = max(1, len(timeframes))
     for tf_index, timeframe in enumerate(timeframes, start=1):
@@ -6426,32 +7528,41 @@ def run_analysis(settings_path: Path, results_path: Path, summary_path: Path) ->
             bars_by_symbol, messages = fetch_tick_bars(symbols, timeframe, settings["tick_store_path"], start_dt, end_dt, tf_start, load_end)
         all_messages.extend(messages)
 
-        if analysis_mode == "cross_asset_lead_lag":
-            tf_rows, tf_summaries = analyze_cross_asset_symbols(
-                source, timeframe, bars_by_symbol, tf_settings, analyze_start, analyze_end
-            )
-        else:
-            tasks: list[tuple[str, str, str, list[dict], dict, str]] = []
-            for symbol in symbols:
-                tasks.append((symbol, source, timeframe, bars_by_symbol.get(symbol, []), tf_settings, analysis_mode))
-            tf_rows, tf_summaries = analyze_loaded_symbols(tasks, tf_settings, analyze_start, analyze_end)
-        rows.extend(tf_rows)
-        symbol_summaries.extend(tf_summaries)
+        active_modes = modes_for_timeframe(analysis_modes, timeframe, selected_timeframes)
+        for mode_index, mode in enumerate(active_modes):
+            mode_settings = {**tf_settings, "analysis_mode": mode, "analysis_modes": [mode]}
+            mode_start = analyze_start + (analyze_end-analyze_start)*mode_index/len(active_modes)
+            mode_end = analyze_start + (analyze_end-analyze_start)*(mode_index+1)/len(active_modes)
+            log(f"Исследование: {mode}, {timeframe}.")
+            if mode == "cross_asset_lead_lag":
+                tf_rows, tf_summaries = analyze_cross_asset_symbols(
+                    source, timeframe, bars_by_symbol, mode_settings, mode_start, mode_end)
+            else:
+                tasks = [(symbol, source, timeframe, bars_by_symbol.get(symbol, []), mode_settings, mode)
+                         for symbol in symbols]
+                tf_rows, tf_summaries = analyze_loaded_symbols(tasks, mode_settings, mode_start, mode_end)
+            if saves_all_profitable(settings):
+                tf_rows = select_result_rows(tf_rows, mode_settings)
+                write_curve_files(results_path, tf_rows, start_index=len(rows) + 1)
+                for row in tf_rows:
+                    row.pop("_curve_points", None)
+            rows.extend(tf_rows)
+            symbol_summaries.extend(tf_summaries)
+            if saves_all_profitable(settings):
+                # Keep completed stages available if a later stage fails.
+                write_results(results_path, rows)
 
     raw_row_count = len(rows)
     rows = filter_display_rows(rows, settings)
     filtered_row_count = raw_row_count - len(rows)
     if filtered_row_count:
-        min_trades = int(settings.get("min_display_trades_each_sample", 150))
-        log(
-            f"Фильтр результатов: скрыто {filtered_row_count} строк с отрицательным EV Train/Validation "
-            f"или общим числом сделок меньше {min_trades}."
-        )
+        log(f"Фильтр результатов: исключено {filtered_row_count} строк по настройкам отбора.")
 
-    rows = select_balanced_result_rows(rows, int(settings["row_limit"]))
+    rows = select_result_rows(rows, settings)
 
     progress(96, "Запись графиков и CSV")
-    write_curve_files(results_path, rows)
+    if not saves_all_profitable(settings):
+        write_curve_files(results_path, rows)
     write_results(results_path, rows)
     write_summary(summary_path, settings, all_messages, rows, symbol_summaries)
     progress(100, "Готово")
@@ -6464,6 +7575,13 @@ def run_analysis(settings_path: Path, results_path: Path, summary_path: Path) ->
 def main() -> int:
     parser = argparse.ArgumentParser(description="MT5/local tick bridge for Time Pattern Lab.")
     sub = parser.add_subparsers(dest="command", required=True)
+
+    saved = sub.add_parser("saved-run")
+    saved.add_argument("--kind", choices=["analysis", "backtest"], required=True)
+    saved.add_argument("--run-dir", required=True)
+    saved.add_argument("--data-dir", required=True)
+    history_import = sub.add_parser("history-import")
+    history_import.add_argument("--data-dir", required=True)
 
     analyze = sub.add_parser("analyze")
     analyze.add_argument("--settings", required=True)
@@ -6491,6 +7609,16 @@ def main() -> int:
 
     args = parser.parse_args()
     try:
+        if args.command in ("saved-run", "history-import"):
+            if __package__:
+                from . import saved_runs
+            else:
+                import saved_runs
+            engine = sys.modules[__name__]
+            if args.command == "history-import":
+                saved_runs.import_legacy(engine, Path(args.data_dir))
+                return 0
+            return saved_runs.run_saved(engine, args.kind, Path(args.run_dir), Path(args.data_dir))
         if args.command == "analyze":
             return run_analysis(Path(args.settings), Path(args.results), Path(args.summary))
         if args.command == "backtest-basket":

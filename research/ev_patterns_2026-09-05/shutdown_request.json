@@ -1,0 +1,8 @@
+{
+  "requested_by_user": true,
+  "helper_pid": 21064,
+  "scheduled_at": "2026-09-05T20:56:38.6139737+03:00",
+  "delay_seconds": 30,
+  "command": "shutdown.exe /s /t 0 /d p:0:0",
+  "force_close": false
+}

@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "declared_date": "2026-09-08",
+  "rules": [
+    {
+      "key": "london_pre_usd",
+      "market": "London",
+      "start": 900,
+      "end": 960,
+      "direction": "buy_usd",
+      "filter": "business",
+      "control": false
+    },
+    {
+      "key": "london_post_usd",
+      "market": "London",
+      "start": 960,
+      "end": 1080,
+      "direction": "sell_usd",
+      "filter": "business",
+      "control": false
+    },
+    {
+      "key": "london_fade",
+      "market": "London",
+      "start": 960,
+      "end": 1080,
+      "direction": "fade",
+      "filter": "business",
+      "control": false
+    },
+    {
+      "key": "london_fade_10bp",
+      "market": "London",
+      "start": 960,
+      "end": 1080,
+      "direction": "fade",
+      "filter": "large",
+      "control": false
+    },
+    {
+      "key": "london_fade_monthend",
+      "market": "London",
+      "start": 960,
+      "end": 1080,
+      "direction": "fade",
+      "filter": "monthend",
+      "control": false
+    },
+    {
+      "key": "london_post_monthend",
+      "market": "London",
+      "start": 960,
+      "end": 1080,
+      "direction": "sell_usd",
+      "filter": "monthend",
+      "control": false
+    },
+    {
+      "key": "tokyo_pre",
+      "market": "Tokyo",
+      "start": 540,
+      "end": 585,
+      "direction": "buy_usd",
+      "filter": "business",
+      "control": false
+    },
+    {
+      "key": "tokyo_pre_gotobi",
+      "market": "Tokyo",
+      "start": 540,
+      "end": 585,
+      "direction": "buy_usd",
+      "filter": "gotobi",
+      "control": false
+    },
+    {
+      "key": "tokyo_post",
+      "market": "Tokyo",
+      "start": 600,
+      "end": 630,
+      "direction": "sell_usd",
+      "filter": "business",
+      "control": false
+    },
+    {
+      "key": "tokyo_post_gotobi",
+      "market": "Tokyo",
+      "start": 600,
+      "end": 630,
+      "direction": "sell_usd",
+      "filter": "gotobi",
+      "control": false
+    },
+    {
+      "key": "control_london_early",
+      "market": "London",
+      "start": 840,
+      "end": 960,
+      "direction": "fade",
+      "filter": "business",
+      "control": true
+    },
+    {
+      "key": "control_london_late",
+      "market": "London",
+      "start": 1080,
+      "end": 1200,
+      "direction": "fade",
+      "filter": "business",
+      "control": true
+    },
+    {
+      "key": "control_tokyo_pre_holiday",
+      "market": "Tokyo",
+      "start": 540,
+      "end": 585,
+      "direction": "buy_usd",
+      "filter": "holiday",
+      "control": true
+    },
+    {
+      "key": "control_tokyo_post_holiday",
+      "market": "Tokyo",
+      "start": 600,
+      "end": 630,
+      "direction": "sell_usd",
+      "filter": "holiday",
+      "control": true
+    }
+  ],
+  "source_sha256": "349f49df430500ecb0bf8801430ec456f4be6f9e6efe5a4a8b5162c55894c606",
+  "calendar_sha256": "cec37a743c96995cdb9cb52b685c9003634682a9b0e1a640a6b9b96881fe964a",
+  "libraries": {
+    "tzdata": "2026.3",
+    "holidays": "0.104"
+  },
+  "timezone": "Archive=NY17 close broker wall clock, +2/+3 tied to US DST. Convert true London/JST instants using IANA. Assumption supported by broker docs, archive code, H1/tick alignment; full historical server-migration audit unavailable.",
+  "calendar": "Japan Cabinet Office CSV + BOJ Dec31-Jan3. Gotobi5/10/15/20/25/30/last calendar day shifted to preceding JP bank day, duplicates merged. UK ENG holidays package including exceptional holidays.",
+  "periods": "London2018-01-01..2026-08-21; TokyoM15 2022-07-01..2026-07-01. Development before2024; late2024+ previously explored, NOT untouched holdout. Common cash year2025-07-01..2026-07-01. Tick checks2026-04-01..2026-08-21, noannual extrapolation.",
+  "costs": "Historical bid bars: assumed1bp spread +.5bp RT slippage +$7/contractlot RT. Stress: quoted1.5bp spread doubled by stress engine (=3bp), 1bp RT slippage, $14/lot. Tick: actual two-sided quotes +.5bp RT +$7/lot; stress twice actual spread +1bp +$14/lot. No rollover/carry charge because every position closes within broker day. Current fee schedule is an assumption, not historical verification.",
+  "money": "1000USD, fixed.01lot perpair, <=10x aggregate entry notional, fixed alphabetical admission, no compounding lot increases or target fitting, fixed time exits no SL. Daily CLOSED equity DD understates intraday risk. Every planned exit is same date, no future-exit window exclusion.",
+  "selection": "Report all10 hypotheses+4controls. Freeze top2 London by Dev net EV (N>=100), top1Tokyo by Dev net EV (N>=100) before late results. CIs cluster months and FX co-movement; conditional maxT over10 rules, not correction for all prior searches. Research candidate requires >=100 eventdays each Dev/Late, both netCI low>0, positive stress each period, ticknet>0; no live/reliable label without future independent evidence.",
+  "sources": [
+    "https://www.bankofcanada.ca/wp-content/uploads/2021/10/swp2021-48.pdf",
+    "https://business.columbia.edu/sites/default/files-efs/imce-uploads/Research/Research_Papers/WP_344.Ito_.Yamada.Was_Forex_Fixing_Fixed.Final_.8-26-15%20%281%29.pdf",
+    "https://www.ecb.europa.eu/events/pdf/conferences/131216/Third_FX_Workshop_MELVIN_PRINS_Equity%20hedging%20and%20exchange%20rates%20Nov%202013.pdf"
+  ],
+  "scope": "Monthend price fade is our proxy hypothesis; NOT full BlackRock equity hedge model. Price is NOT identified dealer orderflow. No equity/COT/earnings data fabricated."
+}

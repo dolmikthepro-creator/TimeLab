@@ -1,0 +1,609 @@
+{
+  "declared_utc": "2026-09-04T17:04:16.228083+00:00",
+  "protocol": {
+    "version": 6,
+    "families": {
+      "H1": [
+        {
+          "key": "base",
+          "label": "Базовый разворот H1 в 22:00",
+          "conditions": []
+        },
+        {
+          "key": "samehour_vol1",
+          "label": "Объём ≥ обычного для этого часа",
+          "conditions": [
+            [
+              "samehour_volume",
+              1,
+              null
+            ]
+          ]
+        },
+        {
+          "key": "samehour_vol15",
+          "label": "Объём ≥1,5× обычного для этого часа",
+          "conditions": [
+            [
+              "samehour_volume",
+              1.5,
+              null
+            ]
+          ]
+        },
+        {
+          "key": "samehour_quiet",
+          "label": "Объём ≤ обычного для этого часа",
+          "conditions": [
+            [
+              "samehour_volume",
+              null,
+              1
+            ]
+          ]
+        },
+        {
+          "key": "prev_vol15",
+          "label": "Объём ≥1,5× предыдущей свечи",
+          "conditions": [
+            [
+              "volume_prev_ratio",
+              1.5,
+              null
+            ]
+          ]
+        },
+        {
+          "key": "prev_vol2",
+          "label": "Объём ≥2× предыдущей свечи",
+          "conditions": [
+            [
+              "volume_prev_ratio",
+              2,
+              null
+            ]
+          ]
+        },
+        {
+          "key": "streak3",
+          "label": "Не менее 3 одноцветных свечей",
+          "conditions": [
+            [
+              "streak",
+              3,
+              null
+            ]
+          ]
+        },
+        {
+          "key": "run15",
+          "label": "Импульс 3 свечей ≥1,5 ATR",
+          "conditions": [
+            [
+              "aligned_run3",
+              1.5,
+              null
+            ]
+          ]
+        },
+        {
+          "key": "run2",
+          "label": "Импульс 3 свечей ≥2 ATR",
+          "conditions": [
+            [
+              "aligned_run3",
+              2,
+              null
+            ]
+          ]
+        },
+        {
+          "key": "range1",
+          "label": "Последняя свеча ≥1 ATR по диапазону",
+          "conditions": [
+            [
+              "range_atr",
+              1,
+              null
+            ]
+          ]
+        },
+        {
+          "key": "body05",
+          "label": "Тело последней свечи ≥0,5 ATR",
+          "conditions": [
+            [
+              "body_atr",
+              0.5,
+              null
+            ]
+          ]
+        },
+        {
+          "key": "close98",
+          "label": "Закрытие в крайних 2% свечи",
+          "conditions": [
+            [
+              "direction_close",
+              0.98,
+              null
+            ]
+          ]
+        },
+        {
+          "key": "body_fraction75",
+          "label": "Тело занимает ≥75% свечи",
+          "conditions": [
+            [
+              "body_fraction",
+              0.75,
+              null
+            ]
+          ]
+        },
+        {
+          "key": "atr_normal",
+          "label": "ATR20 ≤1,2 ATR100",
+          "conditions": [
+            [
+              "atr_ratio100",
+              null,
+              1.2
+            ]
+          ]
+        },
+        {
+          "key": "atr_rising",
+          "label": "ATR20 ≥ATR100",
+          "conditions": [
+            [
+              "atr_ratio100",
+              1,
+              null
+            ]
+          ]
+        },
+        {
+          "key": "day_stretch15",
+          "label": "От открытия дня прошли ≥1,5 ATR в сторону импульса",
+          "conditions": [
+            [
+              "aligned_day",
+              1.5,
+              null
+            ]
+          ]
+        },
+        {
+          "key": "close_break20",
+          "label": "Закрытие за экстремумом предыдущих 20 H1",
+          "conditions": [
+            [
+              "close_break20",
+              1,
+              null
+            ]
+          ]
+        },
+        {
+          "key": "prior_follow",
+          "label": "Предшествующие 3 H1 двигались в сторону импульса",
+          "conditions": [
+            [
+              "aligned_prior3",
+              0,
+              null
+            ]
+          ]
+        },
+        {
+          "key": "prior_against",
+          "label": "Предшествующие 3 H1 двигались против импульса",
+          "conditions": [
+            [
+              "aligned_prior3",
+              null,
+              0
+            ]
+          ]
+        },
+        {
+          "key": "mon_wed",
+          "label": "Вход понедельник–среда",
+          "conditions": [
+            [
+              "entry_weekday",
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "key": "thu_fri",
+          "label": "Вход четверг–пятница",
+          "conditions": [
+            [
+              "entry_weekday",
+              3,
+              4
+            ]
+          ]
+        },
+        {
+          "key": "long",
+          "label": "Только покупка после падения",
+          "conditions": [
+            [
+              "prediction",
+              1,
+              1
+            ]
+          ]
+        },
+        {
+          "key": "short",
+          "label": "Только продажа после роста",
+          "conditions": [
+            [
+              "prediction",
+              -1,
+              -1
+            ]
+          ]
+        },
+        {
+          "key": "run15_volume15",
+          "label": "Импульс ≥1,5 ATR и объём ≥1,5× этого часа",
+          "conditions": [
+            [
+              "aligned_run3",
+              1.5,
+              null
+            ],
+            [
+              "samehour_volume",
+              1.5,
+              null
+            ]
+          ]
+        },
+        {
+          "key": "run15_normal",
+          "label": "Импульс ≥1,5 ATR и ATR20 ≤1,2 ATR100",
+          "conditions": [
+            [
+              "aligned_run3",
+              1.5,
+              null
+            ],
+            [
+              "atr_ratio100",
+              null,
+              1.2
+            ]
+          ]
+        }
+      ],
+      "D1": [
+        {
+          "key": "base",
+          "label": "Базовое продолжение сильного D1",
+          "conditions": []
+        },
+        {
+          "key": "vol_med1",
+          "label": "Объём ≥ медианы 20 D1",
+          "conditions": [
+            [
+              "volume_median_ratio",
+              1,
+              null
+            ]
+          ]
+        },
+        {
+          "key": "vol_med15",
+          "label": "Объём ≥1,5× медианы 20 D1",
+          "conditions": [
+            [
+              "volume_median_ratio",
+              1.5,
+              null
+            ]
+          ]
+        },
+        {
+          "key": "prev_vol15",
+          "label": "Объём ≥1,5× предыдущего D1",
+          "conditions": [
+            [
+              "volume_prev_ratio",
+              1.5,
+              null
+            ]
+          ]
+        },
+        {
+          "key": "prev_vol2",
+          "label": "Объём ≥2× предыдущего D1",
+          "conditions": [
+            [
+              "volume_prev_ratio",
+              2,
+              null
+            ]
+          ]
+        },
+        {
+          "key": "close_break20",
+          "label": "Закрытие за экстремумом 20 D1",
+          "conditions": [
+            [
+              "close_break20",
+              1,
+              null
+            ]
+          ]
+        },
+        {
+          "key": "close_break100",
+          "label": "Закрытие за экстремумом 100 D1",
+          "conditions": [
+            [
+              "close_break100",
+              1,
+              null
+            ]
+          ]
+        },
+        {
+          "key": "prior_follow",
+          "label": "Предыдущие 5 D1 двигались в сторону сигнала",
+          "conditions": [
+            [
+              "aligned_prior5",
+              0,
+              null
+            ]
+          ]
+        },
+        {
+          "key": "prior_moderate",
+          "label": "Предыдущие 5 D1: 0…2 ATR в сторону сигнала",
+          "conditions": [
+            [
+              "aligned_prior5",
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "key": "prior_against",
+          "label": "Предыдущие 5 D1 двигались против сигнала",
+          "conditions": [
+            [
+              "aligned_prior5",
+              null,
+              0
+            ]
+          ]
+        },
+        {
+          "key": "atr_normal",
+          "label": "ATR20 ≤1,2 ATR100",
+          "conditions": [
+            [
+              "atr_ratio100",
+              null,
+              1.2
+            ]
+          ]
+        },
+        {
+          "key": "atr_high",
+          "label": "ATR20 ≥1,2 ATR100",
+          "conditions": [
+            [
+              "atr_ratio100",
+              1.2,
+              null
+            ]
+          ]
+        },
+        {
+          "key": "quiet5",
+          "label": "Средний TR5 ≤ATR20",
+          "conditions": [
+            [
+              "tr5_ratio20",
+              null,
+              1
+            ]
+          ]
+        },
+        {
+          "key": "body2",
+          "label": "Тело ≥2 ATR",
+          "conditions": [
+            [
+              "body_atr",
+              2,
+              null
+            ]
+          ]
+        },
+        {
+          "key": "wick10",
+          "label": "Хвост в сторону движения ≤10%",
+          "conditions": [
+            [
+              "forward_wick",
+              null,
+              0.1
+            ]
+          ]
+        },
+        {
+          "key": "outside",
+          "label": "Outside bar: расширен диапазон с двух сторон",
+          "conditions": [
+            [
+              "outside",
+              1,
+              null
+            ]
+          ]
+        },
+        {
+          "key": "previous_inside",
+          "label": "Перед сигналом был inside bar",
+          "conditions": [
+            [
+              "previous_inside",
+              1,
+              null
+            ]
+          ]
+        },
+        {
+          "key": "mon_wed",
+          "label": "Сигнал понедельник–среда",
+          "conditions": [
+            [
+              "signal_weekday",
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "key": "thu_fri",
+          "label": "Сигнал четверг–пятница",
+          "conditions": [
+            [
+              "signal_weekday",
+              3,
+              4
+            ]
+          ]
+        },
+        {
+          "key": "long",
+          "label": "Только продолжение роста",
+          "conditions": [
+            [
+              "prediction",
+              1,
+              1
+            ]
+          ]
+        },
+        {
+          "key": "short",
+          "label": "Только продолжение падения",
+          "conditions": [
+            [
+              "prediction",
+              -1,
+              -1
+            ]
+          ]
+        },
+        {
+          "key": "break20_volume15",
+          "label": "Пробой 20 D1 и объём ≥1,5 медианы",
+          "conditions": [
+            [
+              "close_break20",
+              1,
+              null
+            ],
+            [
+              "volume_median_ratio",
+              1.5,
+              null
+            ]
+          ]
+        },
+        {
+          "key": "break20_trend",
+          "label": "Пробой 20 D1 и предыдущие 5 D1 в ту же сторону",
+          "conditions": [
+            [
+              "close_break20",
+              1,
+              null
+            ],
+            [
+              "aligned_prior5",
+              0,
+              null
+            ]
+          ]
+        },
+        {
+          "key": "range_cap3",
+          "label": "Диапазон сигнала ≤3 ATR",
+          "conditions": [
+            [
+              "range_atr",
+              null,
+              3
+            ]
+          ]
+        },
+        {
+          "key": "break20_normal",
+          "label": "Пробой 20 D1 и ATR20 ≤1,2 ATR100",
+          "conditions": [
+            [
+              "close_break20",
+              1,
+              null
+            ],
+            [
+              "atr_ratio100",
+              null,
+              1.2
+            ]
+          ]
+        }
+      ]
+    },
+    "symbols": [
+      "EURUSD",
+      "GBPUSD",
+      "USDJPY",
+      "USDCHF",
+      "USDCAD",
+      "AUDUSD",
+      "NZDUSD"
+    ],
+    "boundaries_utc": [
+      "2010-01-01",
+      "2018-01-01",
+      "2021-01-01",
+      "2024-01-01",
+      "2026-08-27"
+    ],
+    "minimum_development_counts": {
+      "H1": [
+        60,
+        25,
+        25
+      ],
+      "D1": [
+        40,
+        15,
+        15
+      ]
+    },
+    "seed": 20260904,
+    "resamples": 4000,
+    "selection": "Development only: sample gate, rank by worst split mean at 2x costs. No OldTest field. Baseline can win.",
+    "inference": "Monthly calendar clusters shared across pairs and rules. Exploratory maxT sign flip across all 50 rules and two endpoints (net 2x costs, hit minus 0.5).",
+    "warning": "All history is previously seen. No new clean holdout. Not a pre-registration of the original families. No sweep changes. No real orders.",
+    "source_sha256": "592e1a2d7d2abb330f2fef033474a269896dec4d55a48c3611c0ff29461faff1"
+  }
+}

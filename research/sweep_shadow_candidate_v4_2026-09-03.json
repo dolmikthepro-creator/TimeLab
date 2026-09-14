@@ -1,0 +1,57 @@
+{
+  "strategy": "sweep_improvement_v4_upper_shadow",
+  "status": "FROZEN_FORWARD_ONLY",
+  "autotrade_enabled": false,
+  "parameters_locked": true,
+  "created_utc": "2026-09-03T16:36:07.4875884Z",
+  "monitor_start": "2026-09-04",
+  "target_confirmed_per_candidate": 50,
+  "source_strategy": "institutional_sweep_v2_h1_reversal",
+  "source_monitor_start": "2026-09-02",
+  "source_frozen_spec_sha256": "1bbe703ead3611f23b80c94812ef0df9117af394ec61ef5b9a282577935fb5d6",
+  "selection_artifact": "sweep_improvement_v4_2026-09-03/sweep_improvement_v4_candidate.json",
+  "selection_artifact_sha256": "5dc383c9572f51ad7ba7844708e595a16a0c692a342cd9fd1896fc63c6eb35f2",
+  "supporting_artifacts": [
+    {
+      "path": "sweep_improvement_v4_2026-09-03/sweep_improvement_v4_postcheck_multiple_testing.json",
+      "sha256": "fb22dcb5a63adce615bcd7970b2b5725db3d41b476280c8ed7dc3cddd68a1487"
+    }
+  ],
+  "entry_mode": "h1_reversal",
+  "horizons_market_hours": [6, 12, 24, 48],
+  "candidates": [
+    {
+      "name": "atrtrend_upper_sweep",
+      "label": "Upper D1 sweep; ATR20 <= 1.2 x ATR100; prior move 0 to 2 ATR",
+      "conditions": [
+        {
+          "feature": "atr_ratio100",
+          "min_inclusive": null,
+          "max_inclusive": 1.2
+        },
+        {
+          "feature": "trend_extension",
+          "min_inclusive": 0.0,
+          "max_inclusive": 2.0
+        },
+        {
+          "feature": "sweep",
+          "equals": "UPPER"
+        }
+      ]
+    }
+  ],
+  "selection_diagnostics": {
+    "development_floor_net_atr": 0.1411636539268116,
+    "development_floor_double_cost_atr": 0.12209733981562873,
+    "leave_one_pair_out_floor_double_cost_atr": 0.032526381735119105,
+    "outlier_robust": true,
+    "familywise_month_signflip_p": 0.0006999300069993001,
+    "old_final_24h_n": 38,
+    "old_final_24h_hit_pct": 57.9,
+    "old_final_24h_mean_net_atr": 0.065,
+    "old_final_confirmed": false
+  },
+  "decision_rule": "No parameter or pair exclusions before 50 newly confirmed signals. Signals dated before 2026-09-04 are never counted.",
+  "notes": "Separate research-only shadow. No SL, TP, position sizing, pair removal, or autotrading."
+}

@@ -1,0 +1,11 @@
+{
+  "iterations": 10000,
+  "seed": 20260903,
+  "months": 172,
+  "variants_with_sample_gate": 35,
+  "observed_selected_floor_double_cost_atr": 0.1220973398125,
+  "familywise_p_value": 0.0006999300069993001,
+  "null_max_floor_median": -0.037840075059512826,
+  "null_max_floor_95pct": 0.04428571086906362,
+  "null_max_floor_99pct": 0.07843344158899851
+}

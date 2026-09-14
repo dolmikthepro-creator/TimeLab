@@ -1,0 +1,35 @@
+{
+  "status": "research_only",
+  "selected": [
+    {
+      "family": "range_reentry",
+      "hours": 4,
+      "exit_style": 0,
+      "universe": "fx_gold",
+      "filter": "none"
+    },
+    {
+      "family": "trend_pullback",
+      "hours": 1,
+      "exit_style": 1,
+      "universe": "fx_gold",
+      "filter": "none"
+    },
+    {
+      "family": "breakout55",
+      "hours": 1,
+      "exit_style": 1,
+      "universe": "fx",
+      "filter": "none"
+    }
+  ],
+  "keys": [
+    "range_reentry:H4:exit0:fx_gold:none",
+    "trend_pullback:H1:exit1:fx_gold:none",
+    "breakout55:H1:exit1:fx:none"
+  ],
+  "tested": 72,
+  "raw_reliable": 0,
+  "development_confirmed": 0,
+  "uses_test_for_selection": false
+}

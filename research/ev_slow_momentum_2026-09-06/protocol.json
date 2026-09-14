@@ -1,0 +1,97 @@
+{
+  "version": "slow_v1",
+  "configs": [
+    {
+      "family": "slow_momentum_63",
+      "hours": 24,
+      "exit_style": 0,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "slow_momentum_63",
+      "hours": 24,
+      "exit_style": 0,
+      "universe": "fx_gold",
+      "filter": "none"
+    },
+    {
+      "family": "slow_momentum_63",
+      "hours": 24,
+      "exit_style": 1,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "slow_momentum_63",
+      "hours": 24,
+      "exit_style": 1,
+      "universe": "fx_gold",
+      "filter": "none"
+    },
+    {
+      "family": "slow_momentum_126",
+      "hours": 24,
+      "exit_style": 0,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "slow_momentum_126",
+      "hours": 24,
+      "exit_style": 0,
+      "universe": "fx_gold",
+      "filter": "none"
+    },
+    {
+      "family": "slow_momentum_126",
+      "hours": 24,
+      "exit_style": 1,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "slow_momentum_126",
+      "hours": 24,
+      "exit_style": 1,
+      "universe": "fx_gold",
+      "filter": "none"
+    },
+    {
+      "family": "slow_momentum_252",
+      "hours": 24,
+      "exit_style": 0,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "slow_momentum_252",
+      "hours": 24,
+      "exit_style": 0,
+      "universe": "fx_gold",
+      "filter": "none"
+    },
+    {
+      "family": "slow_momentum_252",
+      "hours": 24,
+      "exit_style": 1,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "slow_momentum_252",
+      "hours": 24,
+      "exit_style": 1,
+      "universe": "fx_gold",
+      "filter": "none"
+    }
+  ],
+  "source_sha": "0535c295d4eef2196e7b4bb48757480b6d9df6686c727b27f8fb8d5884ec8b82",
+  "engine_sha": "3510afa0c339e50314dca5e049b3fdf3a170285b6c6e4d0b449db5e8dd09e609",
+  "base_protocol_sha": "d218eed1f30b8382e61d7db6129e0e4586a35369253818e45016ffa8b7cdf410",
+  "method": "Daily bars built from archived H1 days with>=20 hours; at Monday12:00 enter in sign of last fully completed daily close versus63/126/252 prior daily closes, requiring move>=1 prior20D1 ATR. ATR from prior20 completed daily bars. H1 warmup since2016 supports full252D1 history. Fixed stop2D1ATR/hold480H1 or stop3D1ATR/hold1440H1, no target/trail. Two universes6FXor6FX+gold. Entries skip if another signal from same configuration is still active. H1 ambiguity/gaps/purges/costs and small-account portfolio from base engine.",
+  "selection": "Same stricter reliability gates as80 previous configurations, including N600/100perphase; low-frequency variants are not excused from uncertainty. Freeze2 distinct lookback families on development2018..2023 before late results. Total92 unique new specifications; conservative raw signflip p*92 diagnostic, prior adaptive searches not fully corrected.",
+  "money": "Capital1000USD, nominal risk .5%,1%,2% per trade. Actual cached contract/minimum/lotstep, round lots down; max4 positions, total risk4x per-trade budget, netUSD direction proxy2x budget, gross notional10x equity. No martingale, deposits or fitted leverage. Spread floor1bpFX/2bpXAU; rollover entry or exit22:00..01:59 floor10bp; slippage >=.5bp; explicit assumed $7 RT per contract lot. Financing adverse reserve3% notional annual; stress friction2x and financing10%. Historical exact swaps unavailable.",
+  "goal": "$1000 to $2000 ending equity over one year with no deposits. Main historical drawdown screen20%, optional user preference may only alter screen later, not strategy selection. Risks are fixed sensitivity cases, not live orders. Primary complete year2025-08-21..2026-08-21; also2024/2025 and monthly-start12month windows in2024+.",
+  "source_context": "Hypothesis motivated by time-series momentum research (Moskowitz,Ooi,Pedersen2012), not a replication: retail spot/CFD costs, limited markets, stops and weekly timing differ from published futures study."
+}

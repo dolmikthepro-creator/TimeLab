@@ -1,0 +1,622 @@
+{
+  "declared_utc": "2026-09-04T18:52:22.591860+00:00",
+  "protocol": {
+    "version": "level_acceptance_v1",
+    "spec": {
+      "atr_period": 20,
+      "rolling_lookback": 20,
+      "origin_range_atr": 1.25,
+      "penetration_atr": 0.1,
+      "inside_buffer_atr": 0.05,
+      "same_bar_wick_fraction": 0.35,
+      "return_deadline": 3,
+      "structure_buffer_atr": 0.05,
+      "structure_deadline": 3,
+      "acceptance_buffer_atr": 0.05,
+      "acceptance_closes": 2,
+      "retest_touch_atr": 0.15,
+      "retest_deadline": 3,
+      "volume_vs_previous": 2.0,
+      "volume_vs_mean20": 1.5,
+      "round_pips": 50
+    },
+    "catalog": {
+      "level_rolling20_upper_rejection_base": {
+        "label": "экстремум предыдущих 20 свечей: верхний вынос, возврат + слом микроструктуры, без фильтра объёма",
+        "source": "rolling20",
+        "sweep_side": 1,
+        "branch": "rejection",
+        "volume_filter": "base",
+        "trade_direction": "SHORT",
+        "fixed_relation": "CONTINUATION",
+        "detector_version": "level_acceptance_v1",
+        "candle_shape": "Вынос → возврат",
+        "wick_profile": "Направление подтверждено закрытиями"
+      },
+      "level_rolling20_upper_rejection_volume": {
+        "label": "экстремум предыдущих 20 свечей: верхний вынос, возврат + слом микроструктуры, высокий объём",
+        "source": "rolling20",
+        "sweep_side": 1,
+        "branch": "rejection",
+        "volume_filter": "volume",
+        "trade_direction": "SHORT",
+        "fixed_relation": "CONTINUATION",
+        "detector_version": "level_acceptance_v1",
+        "candle_shape": "Вынос → возврат",
+        "wick_profile": "Направление подтверждено закрытиями"
+      },
+      "level_rolling20_upper_acceptance_base": {
+        "label": "экстремум предыдущих 20 свечей: верхний вынос, принятие + успешный ретест, без фильтра объёма",
+        "source": "rolling20",
+        "sweep_side": 1,
+        "branch": "acceptance",
+        "volume_filter": "base",
+        "trade_direction": "LONG",
+        "fixed_relation": "CONTINUATION",
+        "detector_version": "level_acceptance_v1",
+        "candle_shape": "Пробой → принятие → ретест",
+        "wick_profile": "Направление подтверждено закрытиями"
+      },
+      "level_rolling20_upper_acceptance_volume": {
+        "label": "экстремум предыдущих 20 свечей: верхний вынос, принятие + успешный ретест, высокий объём",
+        "source": "rolling20",
+        "sweep_side": 1,
+        "branch": "acceptance",
+        "volume_filter": "volume",
+        "trade_direction": "LONG",
+        "fixed_relation": "CONTINUATION",
+        "detector_version": "level_acceptance_v1",
+        "candle_shape": "Пробой → принятие → ретест",
+        "wick_profile": "Направление подтверждено закрытиями"
+      },
+      "level_rolling20_lower_rejection_base": {
+        "label": "экстремум предыдущих 20 свечей: нижний вынос, возврат + слом микроструктуры, без фильтра объёма",
+        "source": "rolling20",
+        "sweep_side": -1,
+        "branch": "rejection",
+        "volume_filter": "base",
+        "trade_direction": "LONG",
+        "fixed_relation": "CONTINUATION",
+        "detector_version": "level_acceptance_v1",
+        "candle_shape": "Вынос → возврат",
+        "wick_profile": "Направление подтверждено закрытиями"
+      },
+      "level_rolling20_lower_rejection_volume": {
+        "label": "экстремум предыдущих 20 свечей: нижний вынос, возврат + слом микроструктуры, высокий объём",
+        "source": "rolling20",
+        "sweep_side": -1,
+        "branch": "rejection",
+        "volume_filter": "volume",
+        "trade_direction": "LONG",
+        "fixed_relation": "CONTINUATION",
+        "detector_version": "level_acceptance_v1",
+        "candle_shape": "Вынос → возврат",
+        "wick_profile": "Направление подтверждено закрытиями"
+      },
+      "level_rolling20_lower_acceptance_base": {
+        "label": "экстремум предыдущих 20 свечей: нижний вынос, принятие + успешный ретест, без фильтра объёма",
+        "source": "rolling20",
+        "sweep_side": -1,
+        "branch": "acceptance",
+        "volume_filter": "base",
+        "trade_direction": "SHORT",
+        "fixed_relation": "CONTINUATION",
+        "detector_version": "level_acceptance_v1",
+        "candle_shape": "Пробой → принятие → ретест",
+        "wick_profile": "Направление подтверждено закрытиями"
+      },
+      "level_rolling20_lower_acceptance_volume": {
+        "label": "экстремум предыдущих 20 свечей: нижний вынос, принятие + успешный ретест, высокий объём",
+        "source": "rolling20",
+        "sweep_side": -1,
+        "branch": "acceptance",
+        "volume_filter": "volume",
+        "trade_direction": "SHORT",
+        "fixed_relation": "CONTINUATION",
+        "detector_version": "level_acceptance_v1",
+        "candle_shape": "Пробой → принятие → ретест",
+        "wick_profile": "Направление подтверждено закрытиями"
+      },
+      "level_previous_day_upper_rejection_base": {
+        "label": "экстремум предыдущего UTC-дня: верхний вынос, возврат + слом микроструктуры, без фильтра объёма",
+        "source": "previous_day",
+        "sweep_side": 1,
+        "branch": "rejection",
+        "volume_filter": "base",
+        "trade_direction": "SHORT",
+        "fixed_relation": "CONTINUATION",
+        "detector_version": "level_acceptance_v1",
+        "candle_shape": "Вынос → возврат",
+        "wick_profile": "Направление подтверждено закрытиями"
+      },
+      "level_previous_day_upper_rejection_volume": {
+        "label": "экстремум предыдущего UTC-дня: верхний вынос, возврат + слом микроструктуры, высокий объём",
+        "source": "previous_day",
+        "sweep_side": 1,
+        "branch": "rejection",
+        "volume_filter": "volume",
+        "trade_direction": "SHORT",
+        "fixed_relation": "CONTINUATION",
+        "detector_version": "level_acceptance_v1",
+        "candle_shape": "Вынос → возврат",
+        "wick_profile": "Направление подтверждено закрытиями"
+      },
+      "level_previous_day_upper_acceptance_base": {
+        "label": "экстремум предыдущего UTC-дня: верхний вынос, принятие + успешный ретест, без фильтра объёма",
+        "source": "previous_day",
+        "sweep_side": 1,
+        "branch": "acceptance",
+        "volume_filter": "base",
+        "trade_direction": "LONG",
+        "fixed_relation": "CONTINUATION",
+        "detector_version": "level_acceptance_v1",
+        "candle_shape": "Пробой → принятие → ретест",
+        "wick_profile": "Направление подтверждено закрытиями"
+      },
+      "level_previous_day_upper_acceptance_volume": {
+        "label": "экстремум предыдущего UTC-дня: верхний вынос, принятие + успешный ретест, высокий объём",
+        "source": "previous_day",
+        "sweep_side": 1,
+        "branch": "acceptance",
+        "volume_filter": "volume",
+        "trade_direction": "LONG",
+        "fixed_relation": "CONTINUATION",
+        "detector_version": "level_acceptance_v1",
+        "candle_shape": "Пробой → принятие → ретест",
+        "wick_profile": "Направление подтверждено закрытиями"
+      },
+      "level_previous_day_lower_rejection_base": {
+        "label": "экстремум предыдущего UTC-дня: нижний вынос, возврат + слом микроструктуры, без фильтра объёма",
+        "source": "previous_day",
+        "sweep_side": -1,
+        "branch": "rejection",
+        "volume_filter": "base",
+        "trade_direction": "LONG",
+        "fixed_relation": "CONTINUATION",
+        "detector_version": "level_acceptance_v1",
+        "candle_shape": "Вынос → возврат",
+        "wick_profile": "Направление подтверждено закрытиями"
+      },
+      "level_previous_day_lower_rejection_volume": {
+        "label": "экстремум предыдущего UTC-дня: нижний вынос, возврат + слом микроструктуры, высокий объём",
+        "source": "previous_day",
+        "sweep_side": -1,
+        "branch": "rejection",
+        "volume_filter": "volume",
+        "trade_direction": "LONG",
+        "fixed_relation": "CONTINUATION",
+        "detector_version": "level_acceptance_v1",
+        "candle_shape": "Вынос → возврат",
+        "wick_profile": "Направление подтверждено закрытиями"
+      },
+      "level_previous_day_lower_acceptance_base": {
+        "label": "экстремум предыдущего UTC-дня: нижний вынос, принятие + успешный ретест, без фильтра объёма",
+        "source": "previous_day",
+        "sweep_side": -1,
+        "branch": "acceptance",
+        "volume_filter": "base",
+        "trade_direction": "SHORT",
+        "fixed_relation": "CONTINUATION",
+        "detector_version": "level_acceptance_v1",
+        "candle_shape": "Пробой → принятие → ретест",
+        "wick_profile": "Направление подтверждено закрытиями"
+      },
+      "level_previous_day_lower_acceptance_volume": {
+        "label": "экстремум предыдущего UTC-дня: нижний вынос, принятие + успешный ретест, высокий объём",
+        "source": "previous_day",
+        "sweep_side": -1,
+        "branch": "acceptance",
+        "volume_filter": "volume",
+        "trade_direction": "SHORT",
+        "fixed_relation": "CONTINUATION",
+        "detector_version": "level_acceptance_v1",
+        "candle_shape": "Пробой → принятие → ретест",
+        "wick_profile": "Направление подтверждено закрытиями"
+      },
+      "level_previous_week_upper_rejection_base": {
+        "label": "экстремум предыдущей UTC-недели: верхний вынос, возврат + слом микроструктуры, без фильтра объёма",
+        "source": "previous_week",
+        "sweep_side": 1,
+        "branch": "rejection",
+        "volume_filter": "base",
+        "trade_direction": "SHORT",
+        "fixed_relation": "CONTINUATION",
+        "detector_version": "level_acceptance_v1",
+        "candle_shape": "Вынос → возврат",
+        "wick_profile": "Направление подтверждено закрытиями"
+      },
+      "level_previous_week_upper_rejection_volume": {
+        "label": "экстремум предыдущей UTC-недели: верхний вынос, возврат + слом микроструктуры, высокий объём",
+        "source": "previous_week",
+        "sweep_side": 1,
+        "branch": "rejection",
+        "volume_filter": "volume",
+        "trade_direction": "SHORT",
+        "fixed_relation": "CONTINUATION",
+        "detector_version": "level_acceptance_v1",
+        "candle_shape": "Вынос → возврат",
+        "wick_profile": "Направление подтверждено закрытиями"
+      },
+      "level_previous_week_upper_acceptance_base": {
+        "label": "экстремум предыдущей UTC-недели: верхний вынос, принятие + успешный ретест, без фильтра объёма",
+        "source": "previous_week",
+        "sweep_side": 1,
+        "branch": "acceptance",
+        "volume_filter": "base",
+        "trade_direction": "LONG",
+        "fixed_relation": "CONTINUATION",
+        "detector_version": "level_acceptance_v1",
+        "candle_shape": "Пробой → принятие → ретест",
+        "wick_profile": "Направление подтверждено закрытиями"
+      },
+      "level_previous_week_upper_acceptance_volume": {
+        "label": "экстремум предыдущей UTC-недели: верхний вынос, принятие + успешный ретест, высокий объём",
+        "source": "previous_week",
+        "sweep_side": 1,
+        "branch": "acceptance",
+        "volume_filter": "volume",
+        "trade_direction": "LONG",
+        "fixed_relation": "CONTINUATION",
+        "detector_version": "level_acceptance_v1",
+        "candle_shape": "Пробой → принятие → ретест",
+        "wick_profile": "Направление подтверждено закрытиями"
+      },
+      "level_previous_week_lower_rejection_base": {
+        "label": "экстремум предыдущей UTC-недели: нижний вынос, возврат + слом микроструктуры, без фильтра объёма",
+        "source": "previous_week",
+        "sweep_side": -1,
+        "branch": "rejection",
+        "volume_filter": "base",
+        "trade_direction": "LONG",
+        "fixed_relation": "CONTINUATION",
+        "detector_version": "level_acceptance_v1",
+        "candle_shape": "Вынос → возврат",
+        "wick_profile": "Направление подтверждено закрытиями"
+      },
+      "level_previous_week_lower_rejection_volume": {
+        "label": "экстремум предыдущей UTC-недели: нижний вынос, возврат + слом микроструктуры, высокий объём",
+        "source": "previous_week",
+        "sweep_side": -1,
+        "branch": "rejection",
+        "volume_filter": "volume",
+        "trade_direction": "LONG",
+        "fixed_relation": "CONTINUATION",
+        "detector_version": "level_acceptance_v1",
+        "candle_shape": "Вынос → возврат",
+        "wick_profile": "Направление подтверждено закрытиями"
+      },
+      "level_previous_week_lower_acceptance_base": {
+        "label": "экстремум предыдущей UTC-недели: нижний вынос, принятие + успешный ретест, без фильтра объёма",
+        "source": "previous_week",
+        "sweep_side": -1,
+        "branch": "acceptance",
+        "volume_filter": "base",
+        "trade_direction": "SHORT",
+        "fixed_relation": "CONTINUATION",
+        "detector_version": "level_acceptance_v1",
+        "candle_shape": "Пробой → принятие → ретест",
+        "wick_profile": "Направление подтверждено закрытиями"
+      },
+      "level_previous_week_lower_acceptance_volume": {
+        "label": "экстремум предыдущей UTC-недели: нижний вынос, принятие + успешный ретест, высокий объём",
+        "source": "previous_week",
+        "sweep_side": -1,
+        "branch": "acceptance",
+        "volume_filter": "volume",
+        "trade_direction": "SHORT",
+        "fixed_relation": "CONTINUATION",
+        "detector_version": "level_acceptance_v1",
+        "candle_shape": "Пробой → принятие → ретест",
+        "wick_profile": "Направление подтверждено закрытиями"
+      },
+      "level_asia_upper_rejection_base": {
+        "label": "экстремум азиатской сессии 00:00–07:00 UTC: верхний вынос, возврат + слом микроструктуры, без фильтра объёма",
+        "source": "asia",
+        "sweep_side": 1,
+        "branch": "rejection",
+        "volume_filter": "base",
+        "trade_direction": "SHORT",
+        "fixed_relation": "CONTINUATION",
+        "detector_version": "level_acceptance_v1",
+        "candle_shape": "Вынос → возврат",
+        "wick_profile": "Направление подтверждено закрытиями"
+      },
+      "level_asia_upper_rejection_volume": {
+        "label": "экстремум азиатской сессии 00:00–07:00 UTC: верхний вынос, возврат + слом микроструктуры, высокий объём",
+        "source": "asia",
+        "sweep_side": 1,
+        "branch": "rejection",
+        "volume_filter": "volume",
+        "trade_direction": "SHORT",
+        "fixed_relation": "CONTINUATION",
+        "detector_version": "level_acceptance_v1",
+        "candle_shape": "Вынос → возврат",
+        "wick_profile": "Направление подтверждено закрытиями"
+      },
+      "level_asia_upper_acceptance_base": {
+        "label": "экстремум азиатской сессии 00:00–07:00 UTC: верхний вынос, принятие + успешный ретест, без фильтра объёма",
+        "source": "asia",
+        "sweep_side": 1,
+        "branch": "acceptance",
+        "volume_filter": "base",
+        "trade_direction": "LONG",
+        "fixed_relation": "CONTINUATION",
+        "detector_version": "level_acceptance_v1",
+        "candle_shape": "Пробой → принятие → ретест",
+        "wick_profile": "Направление подтверждено закрытиями"
+      },
+      "level_asia_upper_acceptance_volume": {
+        "label": "экстремум азиатской сессии 00:00–07:00 UTC: верхний вынос, принятие + успешный ретест, высокий объём",
+        "source": "asia",
+        "sweep_side": 1,
+        "branch": "acceptance",
+        "volume_filter": "volume",
+        "trade_direction": "LONG",
+        "fixed_relation": "CONTINUATION",
+        "detector_version": "level_acceptance_v1",
+        "candle_shape": "Пробой → принятие → ретест",
+        "wick_profile": "Направление подтверждено закрытиями"
+      },
+      "level_asia_lower_rejection_base": {
+        "label": "экстремум азиатской сессии 00:00–07:00 UTC: нижний вынос, возврат + слом микроструктуры, без фильтра объёма",
+        "source": "asia",
+        "sweep_side": -1,
+        "branch": "rejection",
+        "volume_filter": "base",
+        "trade_direction": "LONG",
+        "fixed_relation": "CONTINUATION",
+        "detector_version": "level_acceptance_v1",
+        "candle_shape": "Вынос → возврат",
+        "wick_profile": "Направление подтверждено закрытиями"
+      },
+      "level_asia_lower_rejection_volume": {
+        "label": "экстремум азиатской сессии 00:00–07:00 UTC: нижний вынос, возврат + слом микроструктуры, высокий объём",
+        "source": "asia",
+        "sweep_side": -1,
+        "branch": "rejection",
+        "volume_filter": "volume",
+        "trade_direction": "LONG",
+        "fixed_relation": "CONTINUATION",
+        "detector_version": "level_acceptance_v1",
+        "candle_shape": "Вынос → возврат",
+        "wick_profile": "Направление подтверждено закрытиями"
+      },
+      "level_asia_lower_acceptance_base": {
+        "label": "экстремум азиатской сессии 00:00–07:00 UTC: нижний вынос, принятие + успешный ретест, без фильтра объёма",
+        "source": "asia",
+        "sweep_side": -1,
+        "branch": "acceptance",
+        "volume_filter": "base",
+        "trade_direction": "SHORT",
+        "fixed_relation": "CONTINUATION",
+        "detector_version": "level_acceptance_v1",
+        "candle_shape": "Пробой → принятие → ретест",
+        "wick_profile": "Направление подтверждено закрытиями"
+      },
+      "level_asia_lower_acceptance_volume": {
+        "label": "экстремум азиатской сессии 00:00–07:00 UTC: нижний вынос, принятие + успешный ретест, высокий объём",
+        "source": "asia",
+        "sweep_side": -1,
+        "branch": "acceptance",
+        "volume_filter": "volume",
+        "trade_direction": "SHORT",
+        "fixed_relation": "CONTINUATION",
+        "detector_version": "level_acceptance_v1",
+        "candle_shape": "Пробой → принятие → ретест",
+        "wick_profile": "Направление подтверждено закрытиями"
+      },
+      "level_round50_upper_rejection_base": {
+        "label": "круглый уровень 00/50: верхний вынос, возврат + слом микроструктуры, без фильтра объёма",
+        "source": "round50",
+        "sweep_side": 1,
+        "branch": "rejection",
+        "volume_filter": "base",
+        "trade_direction": "SHORT",
+        "fixed_relation": "CONTINUATION",
+        "detector_version": "level_acceptance_v1",
+        "candle_shape": "Вынос → возврат",
+        "wick_profile": "Направление подтверждено закрытиями"
+      },
+      "level_round50_upper_rejection_volume": {
+        "label": "круглый уровень 00/50: верхний вынос, возврат + слом микроструктуры, высокий объём",
+        "source": "round50",
+        "sweep_side": 1,
+        "branch": "rejection",
+        "volume_filter": "volume",
+        "trade_direction": "SHORT",
+        "fixed_relation": "CONTINUATION",
+        "detector_version": "level_acceptance_v1",
+        "candle_shape": "Вынос → возврат",
+        "wick_profile": "Направление подтверждено закрытиями"
+      },
+      "level_round50_upper_acceptance_base": {
+        "label": "круглый уровень 00/50: верхний вынос, принятие + успешный ретест, без фильтра объёма",
+        "source": "round50",
+        "sweep_side": 1,
+        "branch": "acceptance",
+        "volume_filter": "base",
+        "trade_direction": "LONG",
+        "fixed_relation": "CONTINUATION",
+        "detector_version": "level_acceptance_v1",
+        "candle_shape": "Пробой → принятие → ретест",
+        "wick_profile": "Направление подтверждено закрытиями"
+      },
+      "level_round50_upper_acceptance_volume": {
+        "label": "круглый уровень 00/50: верхний вынос, принятие + успешный ретест, высокий объём",
+        "source": "round50",
+        "sweep_side": 1,
+        "branch": "acceptance",
+        "volume_filter": "volume",
+        "trade_direction": "LONG",
+        "fixed_relation": "CONTINUATION",
+        "detector_version": "level_acceptance_v1",
+        "candle_shape": "Пробой → принятие → ретест",
+        "wick_profile": "Направление подтверждено закрытиями"
+      },
+      "level_round50_lower_rejection_base": {
+        "label": "круглый уровень 00/50: нижний вынос, возврат + слом микроструктуры, без фильтра объёма",
+        "source": "round50",
+        "sweep_side": -1,
+        "branch": "rejection",
+        "volume_filter": "base",
+        "trade_direction": "LONG",
+        "fixed_relation": "CONTINUATION",
+        "detector_version": "level_acceptance_v1",
+        "candle_shape": "Вынос → возврат",
+        "wick_profile": "Направление подтверждено закрытиями"
+      },
+      "level_round50_lower_rejection_volume": {
+        "label": "круглый уровень 00/50: нижний вынос, возврат + слом микроструктуры, высокий объём",
+        "source": "round50",
+        "sweep_side": -1,
+        "branch": "rejection",
+        "volume_filter": "volume",
+        "trade_direction": "LONG",
+        "fixed_relation": "CONTINUATION",
+        "detector_version": "level_acceptance_v1",
+        "candle_shape": "Вынос → возврат",
+        "wick_profile": "Направление подтверждено закрытиями"
+      },
+      "level_round50_lower_acceptance_base": {
+        "label": "круглый уровень 00/50: нижний вынос, принятие + успешный ретест, без фильтра объёма",
+        "source": "round50",
+        "sweep_side": -1,
+        "branch": "acceptance",
+        "volume_filter": "base",
+        "trade_direction": "SHORT",
+        "fixed_relation": "CONTINUATION",
+        "detector_version": "level_acceptance_v1",
+        "candle_shape": "Пробой → принятие → ретест",
+        "wick_profile": "Направление подтверждено закрытиями"
+      },
+      "level_round50_lower_acceptance_volume": {
+        "label": "круглый уровень 00/50: нижний вынос, принятие + успешный ретест, высокий объём",
+        "source": "round50",
+        "sweep_side": -1,
+        "branch": "acceptance",
+        "volume_filter": "volume",
+        "trade_direction": "SHORT",
+        "fixed_relation": "CONTINUATION",
+        "detector_version": "level_acceptance_v1",
+        "candle_shape": "Пробой → принятие → ретест",
+        "wick_profile": "Направление подтверждено закрытиями"
+      }
+    },
+    "symbols": [
+      "EURUSD",
+      "GBPUSD",
+      "USDJPY",
+      "USDCHF",
+      "USDCAD",
+      "AUDUSD",
+      "NZDUSD"
+    ],
+    "timeframes": [
+      "M1",
+      "M2",
+      "M5",
+      "M15",
+      "M30",
+      "H1",
+      "H4",
+      "D1"
+    ],
+    "horizons": {
+      "M1": [
+        1,
+        3,
+        6
+      ],
+      "M2": [
+        1,
+        3,
+        6
+      ],
+      "M5": [
+        1,
+        3,
+        6
+      ],
+      "M15": [
+        1,
+        3,
+        6
+      ],
+      "M30": [
+        1,
+        3,
+        6
+      ],
+      "H1": [
+        1,
+        3,
+        6
+      ],
+      "H4": [
+        1,
+        3,
+        6
+      ],
+      "D1": [
+        1,
+        2,
+        3
+      ]
+    },
+    "source_hashes": {
+      "D:\\Парный_трейдинг\\TimePatern\\bridge\\level_acceptance_patterns.py": "006c00f145e4012dca9d96ce9803d79f908cbc0fdb229558ca97f2f18a0dfbad",
+      "D:\\Парный_трейдинг\\TimePatern\\bridge\\flag_patterns.py": "414471cce84dbbf28822b37021a957932a5c1be264b77db1a53c184324608f07",
+      "D:\\Парный_трейдинг\\TimePatern\\bridge\\mt5_time_pattern_bridge.py": "2aaf588ae92f5674e9001f0023e4b0625f53247955f92a46e4c23ed1b8646c55",
+      "D:\\Парный_трейдинг\\TimePatern\\research\\level_acceptance_study.py": "b0ab113b86af28be37ee730250c0ffcb835f2a260b245597d4a0c79a2a23ce51",
+      "research/ic_markets_symbol_costs_2026-08-21.json": "9b43f374fb799552fb8730876bfe4dcff02a769aab415e199586733daab0bdac"
+    },
+    "cutoff_exclusive": "2026-08-27T00:00:00+00:00",
+    "minimum_counts": {
+      "M1": [
+        40,
+        15,
+        15
+      ],
+      "M2": [
+        40,
+        15,
+        15
+      ],
+      "M5": [
+        40,
+        15,
+        15
+      ],
+      "M15": [
+        40,
+        15,
+        15
+      ],
+      "M30": [
+        40,
+        15,
+        15
+      ],
+      "H1": [
+        40,
+        15,
+        15
+      ],
+      "H4": [
+        20,
+        8,
+        8
+      ],
+      "D1": [
+        20,
+        8,
+        8
+      ]
+    },
+    "split": "Within each TF, six long histories define common 50/20/15/15 calendar boundaries; USDCAD uses the same boundaries. Outcomes crossing a boundary are removed.",
+    "selection": "Per TF require Train/Validation/Calibration counts, hit>52% and mean net at 2x costs>0 in all three. Rank worst hit, then worst net2, then count. OldTest is read only after saved selection.",
+    "execution": "Next open after closed confirmation, close at horizon 1/3/6 (D1 1/2/3), one non-overlapping observation per pair/pattern/horizon, app liquidity window. No SL/TP or live trading.",
+    "limitations": "Previously explored history, exploratory 960-combination family, no correction for prior search waves. Fixed model costs, no historical bid/ask, spread, swap or order book.",
+    "seed": 26090495
+  }
+}

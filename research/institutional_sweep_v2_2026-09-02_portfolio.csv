@@ -1,0 +1,3 @@
+﻿variant;common_start_utc;common_end_utc;starting_equity_usd;ending_equity_usd;net_profit_usd;return_pct;max_drawdown_usd;max_drawdown_pct_of_start;trades;win_rate_pct;mean_r;profit_factor;skipped_overlap_or_risk;risk_per_trade_pct;max_simultaneous_positions;skipped_position_limit;skipped_currency_cap;currency_cap_pct
+normal;2024-01-19;2026-07-15;10000.0;10099.5526964012;99.5526964012;0.995526964;313.6442135827;3.1364421358;130;56.1538461538;0.0171282848;1.0608939275;2;0.5;4;;;
+currency_cap;2024-01-19;2026-07-15;10000.0;9984.1210155905;-15.8789844095;-0.1587898441;313.6442135827;3.1364421358;123;54.4715447154;-0.0007871573;0.9973305289;;0.5;;0;9;1.0

@@ -1,0 +1,12 @@
+{
+  "status": "complete",
+  "configs": 36,
+  "selected": [
+    "H1:fade_reclaim:exit1",
+    "H1:continue_now:exit1",
+    "H1:fade_now:exit1"
+  ],
+  "dev_confirmed": 0,
+  "raw_trade_cases": 29884,
+  "money_scenarios": 12
+}

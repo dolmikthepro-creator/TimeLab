@@ -1,0 +1,2 @@
+﻿replication_id;symbol;timeframe;pattern_key;direction;horizon_bars;test_trades;test_win_rate;test_ev_usd;test_profit_factor;test_positive_folds_pct;test_worst_fold_usd;test_p_value;test_holm_p;replicated
+btcusd_h1_sequence2_bull_2_3;BTCUSD;H1;sequence2_bull_2;LONG;3;484;47.5207;-0.896722;0.956763;37.5;-14.038288;0.6254252446990249;0.6254252446990249;0

@@ -1,0 +1,8 @@
+[
+  {
+    "candidate": 3421,
+    "scheduled": "2026-04-22T10:00:00+00:00",
+    "symbol": "XAUUSD",
+    "reason": "entry_or_deadline_gap_over_60s"
+  }
+]

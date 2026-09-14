@@ -1,0 +1,10 @@
+{
+  "status": "WITHDRAWN_COMPARISONS",
+  "reason": "Nearest controls can overlap the signal candle and therefore condition their outcome on the pattern being tested.",
+  "intraday_matched_observations": 213599,
+  "control_outcome_contains_signal_candle": 85629,
+  "affected": ["v1 control_hit", "v1 hit_delta", "v1 control-related inference"],
+  "unaffected": ["pattern event returns", "pattern hit rates", "development selection", "application detector"],
+  "replacement": "controls_v2/plan.json and controls_v2 outputs",
+  "original_files_preserved_for_audit": true
+}

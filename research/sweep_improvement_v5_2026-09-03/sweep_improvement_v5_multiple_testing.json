@@ -1,0 +1,10 @@
+{
+  "iterations": 10000,
+  "seed": 20260903,
+  "months": 120,
+  "variants_with_sample_gate": 33,
+  "observed_floor": 0.17442162268822686,
+  "familywise_p_value": 0.011398860113988602,
+  "null_max_floor_95pct": 0.11655925260401552,
+  "null_max_floor_99pct": 0.1789709309032314
+}

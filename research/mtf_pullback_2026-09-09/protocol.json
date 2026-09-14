@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "declared": "2026-09-09",
+  "configs": [
+    "none_market:24:medium:structure",
+    "none_market:24:medium:two_closes",
+    "none_market:24:strong:structure",
+    "none_market:24:strong:two_closes",
+    "none_market:48:medium:structure",
+    "none_market:48:medium:two_closes",
+    "none_market:48:strong:structure",
+    "none_market:48:strong:two_closes",
+    "none_limit25:24:medium:structure",
+    "none_limit25:24:medium:two_closes",
+    "none_limit25:24:strong:structure",
+    "none_limit25:24:strong:two_closes",
+    "none_limit25:48:medium:structure",
+    "none_limit25:48:medium:two_closes",
+    "none_limit25:48:strong:structure",
+    "none_limit25:48:strong:two_closes",
+    "none_limit50:24:medium:structure",
+    "none_limit50:24:medium:two_closes",
+    "none_limit50:24:strong:structure",
+    "none_limit50:24:strong:two_closes",
+    "none_limit50:48:medium:structure",
+    "none_limit50:48:medium:two_closes",
+    "none_limit50:48:strong:structure",
+    "none_limit50:48:strong:two_closes",
+    "strict_market:24:medium:structure",
+    "strict_market:24:medium:two_closes",
+    "strict_market:24:strong:structure",
+    "strict_market:24:strong:two_closes",
+    "strict_market:48:medium:structure",
+    "strict_market:48:medium:two_closes",
+    "strict_market:48:strong:structure",
+    "strict_market:48:strong:two_closes",
+    "strict_limit25:24:medium:structure",
+    "strict_limit25:24:medium:two_closes",
+    "strict_limit25:24:strong:structure",
+    "strict_limit25:24:strong:two_closes",
+    "strict_limit25:48:medium:structure",
+    "strict_limit25:48:medium:two_closes",
+    "strict_limit25:48:strong:structure",
+    "strict_limit25:48:strong:two_closes",
+    "strict_limit50:24:medium:structure",
+    "strict_limit50:24:medium:two_closes",
+    "strict_limit50:24:strong:structure",
+    "strict_limit50:24:strong:two_closes",
+    "strict_limit50:48:medium:structure",
+    "strict_limit50:48:medium:two_closes",
+    "strict_limit50:48:strong:structure",
+    "strict_limit50:48:strong:two_closes",
+    "relaxed_market:24:medium:structure",
+    "relaxed_market:24:medium:two_closes",
+    "relaxed_market:24:strong:structure",
+    "relaxed_market:24:strong:two_closes",
+    "relaxed_market:48:medium:structure",
+    "relaxed_market:48:medium:two_closes",
+    "relaxed_market:48:strong:structure",
+    "relaxed_market:48:strong:two_closes",
+    "relaxed_limit25:24:medium:structure",
+    "relaxed_limit25:24:medium:two_closes",
+    "relaxed_limit25:24:strong:structure",
+    "relaxed_limit25:24:strong:two_closes",
+    "relaxed_limit25:48:medium:structure",
+    "relaxed_limit25:48:medium:two_closes",
+    "relaxed_limit25:48:strong:structure",
+    "relaxed_limit25:48:strong:two_closes",
+    "relaxed_limit50:24:medium:structure",
+    "relaxed_limit50:24:medium:two_closes",
+    "relaxed_limit50:24:strong:structure",
+    "relaxed_limit50:24:strong:two_closes",
+    "relaxed_limit50:48:medium:structure",
+    "relaxed_limit50:48:medium:two_closes",
+    "relaxed_limit50:48:strong:structure",
+    "relaxed_limit50:48:strong:two_closes"
+  ],
+  "groups": {
+    "none_market": [
+      "none",
+      0.0
+    ],
+    "none_limit25": [
+      "none",
+      0.25
+    ],
+    "none_limit50": [
+      "none",
+      0.5
+    ],
+    "strict_market": [
+      "strict",
+      0.0
+    ],
+    "strict_limit25": [
+      "strict",
+      0.25
+    ],
+    "strict_limit50": [
+      "strict",
+      0.5
+    ],
+    "relaxed_market": [
+      "relaxed",
+      0.0
+    ],
+    "relaxed_limit25": [
+      "relaxed",
+      0.25
+    ],
+    "relaxed_limit50": [
+      "relaxed",
+      0.5
+    ]
+  },
+  "hypothesis": "After first MTF study: relax H4 only when no strongly opposing trend; improve entry with .25/.50frozenH1ATR limit retracement. Same H1setup, M15structure/twocloses, 24/48bars medium/strong. No extra exit tuning.",
+  "context": "none / strictH4same-as-entry / relaxed permits neutral or weak opposition, rejects opposing trend when abs(SMA20now-SMA20fivebarsago)>.25ATR20H4. Last completeH4only, min55bars, same staleness policy.",
+  "entry": "Only when BASE forecast RTcost/risk<=.12, same filter under stress. Market or same price limit from bidopen+BASEspread for buys minus side*.25/.5setupRiskATR; expires after1hour. Limit can fill in firstM15, no favorable price improvement, no TP credit within fill bar; stop wins. Stop2setupRiskATR TP2R flat22, max12h from orderplacement. Both base/stress simulate fills separately. Real bidask replay required for shortlist.",
+  "account": "Order risk/notional reserved at submission BEFORE fill outcome. No PnL while pending. Unfilled order expires with zero commission/PnL, remains a zero-return opportunity in selection statistics. Filled mark known only at M15barend; intrabarDD not reconstructed. Same cap/minlot settings as MTF round1; sizes never use future fills.",
+  "selection": "Same Dev2022Aug-2024July, Validation2024July-2025July, finalyearJuly2025-July2026; already searched history not independent. Choose1config/group by old devrank plus Nfilled>=100 forenough, >=150 fordevgate, filled eachhalf>=50 fordevgate. MaxT72. Validation Norders60 andfilled40, positivecoststress andCIlo. Choose group before finalyear. CADtransferonly. No cherry-pick positive finalpair.",
+  "hashes": {
+    "mtf_reversal_study.py": "a062ee4ef2bd3b6707231cb2978c6e066b402526bd12b6d1411c4e60b7e843cc",
+    "mtf_reversal_patterns.py": "45f011769951b5ca9b1db8954353dc296f581d6142344bbd0486ddfffd791a6b",
+    "mtf_pullback_engine.py": "38101ac22d8af752c3f86c738d8ef3dd681f0d5b974ac17bcdb00cb03ec78ded",
+    "mtf_reversal_engine.py": "3c86a6567a5b35a68cc024a4423c2d1d9fbc5c2781081cb769aea56011c3872a"
+  },
+  "runner": "34cc60a153c82f016900e4e3113eeab2ed532ea3d57aa6fb7d1ec40e9510db87",
+  "first_round_results_hash": "0198ba2bf899edf4f25abbfa10a076c13e602882c20897566bd67ea3c08d6872"
+}

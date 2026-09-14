@@ -1,0 +1,7 @@
+{
+  "status": "PASS",
+  "exported_observations_checked": 218401,
+  "groups": 32,
+  "resamples": 4000,
+  "limits": "Descriptive 95% monthly percentile intervals; no new selection or simultaneous coverage; old explored history. Months assumed exchangeable."
+}

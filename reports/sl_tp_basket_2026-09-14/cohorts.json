@@ -1,0 +1,103 @@
+{
+  "chosen": {
+    "timeframe": "M30",
+    "candidates": 372,
+    "symbols": [
+      "GBPUSD",
+      "USDJPY",
+      "XAUUSD"
+    ],
+    "validation_start": "2023-05-25T00:00:00+00:00",
+    "validation_end_exclusive": "2024-12-17T00:00:00+00:00",
+    "common_validation_days": 572.0
+  },
+  "all": [
+    {
+      "timeframe": "D1",
+      "candidates": 784,
+      "symbols": [
+        "GBPUSD",
+        "USDJPY",
+        "XAUUSD"
+      ],
+      "validation_start": "2015-01-28T00:00:00+00:00",
+      "validation_end_exclusive": "2015-08-18T00:00:00+00:00",
+      "common_validation_days": 202.0
+    },
+    {
+      "timeframe": "H1",
+      "candidates": 17,
+      "symbols": [
+        "GBPUSD",
+        "USDJPY"
+      ],
+      "validation_start": "2020-03-04T00:00:00+00:00",
+      "validation_end_exclusive": "2023-06-07T00:00:00+00:00",
+      "common_validation_days": 1190.0
+    },
+    {
+      "timeframe": "H4",
+      "candidates": 10,
+      "symbols": [
+        "GBPUSD",
+        "USDJPY"
+      ],
+      "validation_start": "2013-05-02T00:00:00+00:00",
+      "validation_end_exclusive": "2015-08-18T00:00:00+00:00",
+      "common_validation_days": 838.0
+    },
+    {
+      "timeframe": "M1",
+      "candidates": 1,
+      "symbols": [
+        "XAUUSD"
+      ],
+      "validation_start": "2026-07-07T00:00:00+00:00",
+      "validation_end_exclusive": "2026-08-08T00:00:00+00:00",
+      "common_validation_days": 32.0
+    },
+    {
+      "timeframe": "M15",
+      "candidates": 641,
+      "symbols": [
+        "USDJPY",
+        "XAUUSD"
+      ],
+      "validation_start": "2025-01-04T00:00:00+00:00",
+      "validation_end_exclusive": "2025-10-23T00:00:00+00:00",
+      "common_validation_days": 292.0
+    },
+    {
+      "timeframe": "M2",
+      "candidates": 4,
+      "symbols": [
+        "XAUUSD"
+      ],
+      "validation_start": "2026-05-26T00:00:00+00:00",
+      "validation_end_exclusive": "2026-07-18T00:00:00+00:00",
+      "common_validation_days": 53.0
+    },
+    {
+      "timeframe": "M30",
+      "candidates": 372,
+      "symbols": [
+        "GBPUSD",
+        "USDJPY",
+        "XAUUSD"
+      ],
+      "validation_start": "2023-05-25T00:00:00+00:00",
+      "validation_end_exclusive": "2024-12-17T00:00:00+00:00",
+      "common_validation_days": 572.0
+    },
+    {
+      "timeframe": "M5",
+      "candidates": 194,
+      "symbols": [
+        "XAUUSD"
+      ],
+      "validation_start": "2026-01-21T00:00:00+00:00",
+      "validation_end_exclusive": "2026-05-19T00:00:00+00:00",
+      "common_validation_days": 118.0
+    }
+  ]
+}

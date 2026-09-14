@@ -1,0 +1,29 @@
+{
+  "strategy": "sweep_improvement_v5",
+  "status": "RESEARCH_ONLY_NOT_LIVE",
+  "autotrade_enabled": false,
+  "declared_utc": "2026-09-03T17:06:58Z",
+  "created_utc": "2026-09-03T17:12:37.446696+00:00",
+  "clean_forward_start": "2026-09-04",
+  "clean_forward_was_used": false,
+  "variant_count": 49,
+  "selection_tier": "robust_upgrade",
+  "selected": "h1_close_quality_060",
+  "selected_rule": {
+    "name": "h1_close_quality_060",
+    "label": "Первая H1 закрылась в 60% SHORT-диапазона",
+    "family": "h1_quality",
+    "conditions": [
+      {
+        "field": "close_quality",
+        "operator": "ge",
+        "value": 0.6
+      }
+    ],
+    "entry_mode": "base"
+  },
+  "robust_upgrade": 1,
+  "familywise_p_value": 0.011398860113988602,
+  "new_shadow_allowed": true,
+  "decision": "Separate future shadow may be reviewed; do not alter v3/v4"
+}

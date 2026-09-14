@@ -1,0 +1,7 @@
+{
+  "script_sha256": "bd41cdf8949f6fa998e38a9ae041061261a49e0ede85965fe8c6d35851e826b8",
+  "scope": "Monthly confidence intervals and pair/year breakdown for the already specified both-side family overview at +3 bars (D1 +2), plus any previously frozen selected rules. No threshold tuning or selection.",
+  "timing": "Written after primary selection returned no eligible rules, before reading the late-period results. Supplementary descriptive check, not an independent test.",
+  "resamples": 4000,
+  "seed_base": 26090502
+}

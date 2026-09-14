@@ -1,0 +1,182 @@
+{
+  "utc": "2026-09-05T17:06:34.288324+00:00",
+  "protocol": {
+    "version": "context_patterns_v1",
+    "spec": {
+      "atr_period": 20,
+      "touch_buffer_atr": 0.05,
+      "rejection_close_atr": 0.2,
+      "rearm_distance_atr": 0.5,
+      "rearm_min_bars": 2,
+      "compression_bars": 6,
+      "compression_width_atr": 1.5,
+      "compression_mean_tr_atr": 0.65,
+      "break_buffer_atr": 0.1,
+      "break_close_quality": 0.65,
+      "failure_inside_atr": 0.05,
+      "failure_deadline": 3
+    },
+    "catalog": {
+      "context_first_touch_long": {
+        "family": "first_touch",
+        "side": 1,
+        "label": "Первое касание уровня дня → отбой: LONG",
+        "fixed_relation": "CONTINUATION",
+        "trade_direction": "LONG",
+        "candle_shape": "Первое касание уровня дня → отбой",
+        "wick_profile": "Условие известно при закрытии",
+        "detector_version": "context_patterns_v1"
+      },
+      "context_first_touch_short": {
+        "family": "first_touch",
+        "side": -1,
+        "label": "Первое касание уровня дня → отбой: SHORT",
+        "fixed_relation": "CONTINUATION",
+        "trade_direction": "SHORT",
+        "candle_shape": "Первое касание уровня дня → отбой",
+        "wick_profile": "Условие известно при закрытии",
+        "detector_version": "context_patterns_v1"
+      },
+      "context_repeat_touch_long": {
+        "family": "repeat_touch",
+        "side": 1,
+        "label": "Повторное касание после отхода → отбой: LONG",
+        "fixed_relation": "CONTINUATION",
+        "trade_direction": "LONG",
+        "candle_shape": "Повторное касание после отхода → отбой",
+        "wick_profile": "Условие известно при закрытии",
+        "detector_version": "context_patterns_v1"
+      },
+      "context_repeat_touch_short": {
+        "family": "repeat_touch",
+        "side": -1,
+        "label": "Повторное касание после отхода → отбой: SHORT",
+        "fixed_relation": "CONTINUATION",
+        "trade_direction": "SHORT",
+        "candle_shape": "Повторное касание после отхода → отбой",
+        "wick_profile": "Условие известно при закрытии",
+        "detector_version": "context_patterns_v1"
+      },
+      "context_compression_break_long": {
+        "family": "compression_break",
+        "side": 1,
+        "label": "Сжатие 6 свечей → пробой: LONG",
+        "fixed_relation": "CONTINUATION",
+        "trade_direction": "LONG",
+        "candle_shape": "Сжатие 6 свечей → пробой",
+        "wick_profile": "Условие известно при закрытии",
+        "detector_version": "context_patterns_v1"
+      },
+      "context_compression_break_short": {
+        "family": "compression_break",
+        "side": -1,
+        "label": "Сжатие 6 свечей → пробой: SHORT",
+        "fixed_relation": "CONTINUATION",
+        "trade_direction": "SHORT",
+        "candle_shape": "Сжатие 6 свечей → пробой",
+        "wick_profile": "Условие известно при закрытии",
+        "detector_version": "context_patterns_v1"
+      },
+      "context_compression_failure_long": {
+        "family": "compression_failure",
+        "side": 1,
+        "label": "Сжатие → неудачный пробой → возврат: LONG",
+        "fixed_relation": "CONTINUATION",
+        "trade_direction": "LONG",
+        "candle_shape": "Сжатие → неудачный пробой → возврат",
+        "wick_profile": "Условие известно при закрытии",
+        "detector_version": "context_patterns_v1"
+      },
+      "context_compression_failure_short": {
+        "family": "compression_failure",
+        "side": -1,
+        "label": "Сжатие → неудачный пробой → возврат: SHORT",
+        "fixed_relation": "CONTINUATION",
+        "trade_direction": "SHORT",
+        "candle_shape": "Сжатие → неудачный пробой → возврат",
+        "wick_profile": "Условие известно при закрытии",
+        "detector_version": "context_patterns_v1"
+      }
+    },
+    "timeframes": [
+      "M1",
+      "M2",
+      "M5",
+      "M15",
+      "M30",
+      "H1",
+      "H4",
+      "D1"
+    ],
+    "symbols": [
+      "EURUSD",
+      "GBPUSD",
+      "USDJPY",
+      "USDCHF",
+      "USDCAD",
+      "AUDUSD",
+      "NZDUSD"
+    ],
+    "cutoff": "2026-08-27T00:00:00+00:00",
+    "hashes": {
+      "D:\\Парный_трейдинг\\TimePatern\\bridge\\context_patterns.py": "f645b0688e44284b6f5a71d01d97f04db872994fffbd0d680df6b2e1a4a329cb",
+      "D:\\Парный_трейдинг\\TimePatern\\bridge\\flag_patterns.py": "414471cce84dbbf28822b37021a957932a5c1be264b77db1a53c184324608f07",
+      "D:\\Парный_трейдинг\\TimePatern\\bridge\\market_context.py": "8e135d538823f6b16cfb622a2149e30d77ac48a3a51510e3f23c8f3b09d5bf1a",
+      "D:\\Парный_трейдинг\\TimePatern\\bridge\\mt5_time_pattern_bridge.py": "e51e83d0b9ba41436b857f5e97fadd0bacd5ed5e8799c69273fac0fb598da2b8",
+      "D:\\Парный_трейдинг\\TimePatern\\bridge\\level_acceptance_v2.py": "046e64686448d20cb01ab6ea310bb5660cbe8615e4169db804ee1998876ff1e5",
+      "D:\\Парный_трейдинг\\TimePatern\\bridge\\level_acceptance_patterns.py": "006c00f145e4012dca9d96ce9803d79f908cbc0fdb229558ca97f2f18a0dfbad",
+      "D:\\Парный_трейдинг\\TimePatern\\research\\flag_pattern_study.py": "91f188b6d7c2bee0f6aa35b6f4d572c2707d63891b50ec9b701be958aa234003",
+      "D:\\Парный_трейдинг\\TimePatern\\research\\alternative_pattern_search_v6.py": "592e1a2d7d2abb330f2fef033474a269896dec4d55a48c3611c0ff29461faff1",
+      "D:\\Парный_трейдинг\\TimePatern\\research\\spike_retrace_strategy_test.py": "1197df166a5a196f8ecfce2309a2e3e2f8608dbd0f7d40bb3e5671f8a359f59d"
+    },
+    "runner_sha": "8d4a782937bfd9537535d52e1ee1e278dd203b6408f509177c788b5cf75a53a4",
+    "cost_sha": "9b43f374fb799552fb8730876bfe4dcff02a769aab415e199586733daab0bdac",
+    "horizons": {
+      "M1": [
+        1,
+        3,
+        6
+      ],
+      "M2": [
+        1,
+        3,
+        6
+      ],
+      "M5": [
+        1,
+        3,
+        6
+      ],
+      "M15": [
+        1,
+        3,
+        6
+      ],
+      "M30": [
+        1,
+        3,
+        6
+      ],
+      "H1": [
+        1,
+        3,
+        6
+      ],
+      "H4": [
+        1,
+        3,
+        6
+      ],
+      "D1": [
+        1,
+        2,
+        3
+      ]
+    },
+    "seed": 26090501,
+    "selection": "Per TF choose highest minimum Train/Val/Cal hit among rules with N>=50/20/20, hit>52%, net2>0 in each. Freeze before OldTest summaries. No post-Test replacement.",
+    "controls": "Same symbol, phase, calendar month, UTC hour and horizon. Same predicted side; control ATR20 within 0.8..1.25 of event ATR. Exclude signal bars of any family; nearest time, ties earlier, no duplicate control index per rule/horizon. No outcome-dependent matching. Purge event overlaps first. Paired contrast uses only matched events.",
+    "inference": "4000 shared calendar-month resamples; maxT sign flips jointly across all rules and three development endpoints: hit-50%, net2, matched hit delta. Assumes symmetric monthly sums. Does not adjust prior search waves. All data were explored before; not untouched holdout.",
+    "execution": "Next open after closed signal; exit close at horizon. App 23-02 UTC liquidity gate, intraday gap rejection, D1 <=4-day gaps. Fixed spread/commission/slippage snapshot; no swap or historical spreads. No trades."
+  }
+}

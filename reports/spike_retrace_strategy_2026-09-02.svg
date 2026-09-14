@@ -1,0 +1,293 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="1025" viewBox="0 0 1240 1025">
+<rect width="100%" height="100%" fill="#f8fafc"/>
+<style>text{font-family:Segoe UI,Arial,sans-serif}.h{font-weight:700;fill:#0f172a}.s{fill:#475569}.cell{font-size:12px;fill:#0f172a}</style>
+<text x="42" y="53" class="h" font-size="27">Вынос → откат: строгий тест торговой стратегии</text>
+<text x="42" y="82" class="s" font-size="14">7 мажоров · M1–D1 · реальные модельные издержки · Final Test не участвовал в выборе</text>
+<rect x="42" y="108" width="270" height="82" rx="12" fill="#fff" stroke="#e2e8f0"/>
+<text x="58" y="136" class="s" font-size="12">Замороженный кандидат</text>
+<text x="58" y="169" class="h" font-size="20">D1 · smart_trailing</text>
+<rect x="342" y="108" width="270" height="82" rx="12" fill="#fff" stroke="#e2e8f0"/>
+<text x="358" y="136" class="s" font-size="12">Final mean R / PF</text>
+<text x="358" y="169" class="h" font-size="20">0.050 / 1.15</text>
+<rect x="642" y="108" width="270" height="82" rx="12" fill="#fff" stroke="#e2e8f0"/>
+<text x="658" y="136" class="s" font-size="12">Final N / CI</text>
+<text x="658" y="169" class="h" font-size="20">142 / -0.128…0.231</text>
+<rect x="942" y="108" width="270" height="82" rx="12" fill="#fff" stroke="#e2e8f0"/>
+<text x="958" y="136" class="s" font-size="12">$10k, риск 0,5%</text>
+<text x="958" y="169" class="h" font-size="20">338 USD</text>
+<text x="42" y="224" class="h" font-size="16">Формула чемпиона: Ложный пробой 20 баров, range ≥1 ATR, хвост ≥25%; вход сразу</text>
+<text x="42" y="250" class="s" font-size="14">Удержание: 2 баров · SL 1.00; актив. 1.00; trail 1.00 ATR · статус: STRONG_WATCH</text>
+<rect x="42" y="282" width="68" height="30" rx="4" fill="#1e293b"/>
+<text x="76.0" y="302" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">TF</text>
+<rect x="114" y="282" width="420" height="30" rx="4" fill="#1e293b"/>
+<text x="324.0" y="302" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">Сигнал</text>
+<rect x="538" y="282" width="165" height="30" rx="4" fill="#1e293b"/>
+<text x="620.5" y="302" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">Выход</text>
+<rect x="707" y="282" width="75" height="30" rx="4" fill="#1e293b"/>
+<text x="744.5" y="302" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">N</text>
+<rect x="786" y="282" width="92" height="30" rx="4" fill="#1e293b"/>
+<text x="832.0" y="302" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">Mean R</text>
+<rect x="882" y="282" width="75" height="30" rx="4" fill="#1e293b"/>
+<text x="919.5" y="302" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">PF</text>
+<rect x="961" y="282" width="132" height="30" rx="4" fill="#1e293b"/>
+<text x="1027.0" y="302" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">95% block CI</text>
+<rect x="1097" y="282" width="101" height="30" rx="4" fill="#1e293b"/>
+<text x="1147.5" y="302" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">Статус</text>
+<rect x="42" y="317" width="68" height="34" rx="4" fill="#bbf7d0" stroke="#fff"/>
+<text x="76.0" y="339" text-anchor="middle" class="cell" font-weight="700">D1</text>
+<rect x="114" y="317" width="420" height="34" rx="4" fill="#bbf7d0" stroke="#fff"/>
+<text x="122" y="339" text-anchor="start" class="cell" font-weight="500">Ложный пробой 20 баров, range ≥1 ATR, хвост ≥25%; вход сра</text>
+<rect x="538" y="317" width="165" height="34" rx="4" fill="#bbf7d0" stroke="#fff"/>
+<text x="620.5" y="339" text-anchor="middle" class="cell" font-weight="500">smart trail</text>
+<rect x="707" y="317" width="75" height="34" rx="4" fill="#bbf7d0" stroke="#fff"/>
+<text x="744.5" y="339" text-anchor="middle" class="cell" font-weight="500">142</text>
+<rect x="786" y="317" width="92" height="34" rx="4" fill="#bbf7d0" stroke="#fff"/>
+<text x="832.0" y="339" text-anchor="middle" class="cell" font-weight="700">0.050</text>
+<rect x="882" y="317" width="75" height="34" rx="4" fill="#bbf7d0" stroke="#fff"/>
+<text x="919.5" y="339" text-anchor="middle" class="cell" font-weight="700">1.15</text>
+<rect x="961" y="317" width="132" height="34" rx="4" fill="#bbf7d0" stroke="#fff"/>
+<text x="1027.0" y="339" text-anchor="middle" class="cell" font-weight="500">-0.128…0.231</text>
+<rect x="1097" y="317" width="101" height="34" rx="4" fill="#bbf7d0" stroke="#fff"/>
+<text x="1147.5" y="339" text-anchor="middle" class="cell" font-weight="700">STRONG_WATCH</text>
+<rect x="42" y="357" width="68" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="76.0" y="379" text-anchor="middle" class="cell" font-weight="700">H4</text>
+<rect x="114" y="357" width="420" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="122" y="379" text-anchor="start" class="cell" font-weight="500">Тело ≥1,5 ATR и пробой экстремума 20 баров; возврат внутрь</text>
+<rect x="538" y="357" width="165" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="620.5" y="379" text-anchor="middle" class="cell" font-weight="500">smart trail</text>
+<rect x="707" y="357" width="75" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="744.5" y="379" text-anchor="middle" class="cell" font-weight="500">27</text>
+<rect x="786" y="357" width="92" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="832.0" y="379" text-anchor="middle" class="cell" font-weight="700">0.032</text>
+<rect x="882" y="357" width="75" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="919.5" y="379" text-anchor="middle" class="cell" font-weight="700">1.08</text>
+<rect x="961" y="357" width="132" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="1027.0" y="379" text-anchor="middle" class="cell" font-weight="500">-0.393…0.504</text>
+<rect x="1097" y="357" width="101" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="1147.5" y="379" text-anchor="middle" class="cell" font-weight="700">REJECTED</text>
+<rect x="42" y="397" width="68" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="76.0" y="419" text-anchor="middle" class="cell" font-weight="700">D1</text>
+<rect x="114" y="397" width="420" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="122" y="419" text-anchor="start" class="cell" font-weight="500">Тело ≥1,5 ATR и пробой экстремума 20 баров; возврат внутрь</text>
+<rect x="538" y="397" width="165" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="620.5" y="419" text-anchor="middle" class="cell" font-weight="500">фикс.</text>
+<rect x="707" y="397" width="75" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="744.5" y="419" text-anchor="middle" class="cell" font-weight="500">12</text>
+<rect x="786" y="397" width="92" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="832.0" y="419" text-anchor="middle" class="cell" font-weight="700">0.023</text>
+<rect x="882" y="397" width="75" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="919.5" y="419" text-anchor="middle" class="cell" font-weight="700">1.25</text>
+<rect x="961" y="397" width="132" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="1027.0" y="419" text-anchor="middle" class="cell" font-weight="500">-0.143…0.167</text>
+<rect x="1097" y="397" width="101" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="1147.5" y="419" text-anchor="middle" class="cell" font-weight="700">REJECTED</text>
+<rect x="42" y="437" width="68" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="76.0" y="459" text-anchor="middle" class="cell" font-weight="700">M15</text>
+<rect x="114" y="437" width="420" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="122" y="459" text-anchor="start" class="cell" font-weight="500">Вынос 3 бара ≥2 ATR + объём ≥1,5× медианы; вход сразу</text>
+<rect x="538" y="437" width="165" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="620.5" y="459" text-anchor="middle" class="cell" font-weight="500">smart trail</text>
+<rect x="707" y="437" width="75" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="744.5" y="459" text-anchor="middle" class="cell" font-weight="500">1089</text>
+<rect x="786" y="437" width="92" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="832.0" y="459" text-anchor="middle" class="cell" font-weight="700">-0.039</text>
+<rect x="882" y="437" width="75" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="919.5" y="459" text-anchor="middle" class="cell" font-weight="700">0.87</text>
+<rect x="961" y="437" width="132" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="1027.0" y="459" text-anchor="middle" class="cell" font-weight="500">-0.102…0.022</text>
+<rect x="1097" y="437" width="101" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="1147.5" y="459" text-anchor="middle" class="cell" font-weight="700">REJECTED</text>
+<rect x="42" y="477" width="68" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="76.0" y="499" text-anchor="middle" class="cell" font-weight="700">H1</text>
+<rect x="114" y="477" width="420" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="122" y="499" text-anchor="start" class="cell" font-weight="500">Тело ≥1,5 ATR, край 90%, объём ≥1,5× медианы; подтверждени</text>
+<rect x="538" y="477" width="165" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="620.5" y="499" text-anchor="middle" class="cell" font-weight="500">smart trail</text>
+<rect x="707" y="477" width="75" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="744.5" y="499" text-anchor="middle" class="cell" font-weight="500">63</text>
+<rect x="786" y="477" width="92" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="832.0" y="499" text-anchor="middle" class="cell" font-weight="700">-0.052</text>
+<rect x="882" y="477" width="75" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="919.5" y="499" text-anchor="middle" class="cell" font-weight="700">0.87</text>
+<rect x="961" y="477" width="132" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="1027.0" y="499" text-anchor="middle" class="cell" font-weight="500">-0.334…0.258</text>
+<rect x="1097" y="477" width="101" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="1147.5" y="499" text-anchor="middle" class="cell" font-weight="700">REJECTED</text>
+<rect x="42" y="517" width="68" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="76.0" y="539" text-anchor="middle" class="cell" font-weight="700">M15</text>
+<rect x="114" y="517" width="420" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="122" y="539" text-anchor="start" class="cell" font-weight="500">Вынос 3 бара ≥2 ATR + объём ≥1,5× медианы; вход сразу</text>
+<rect x="538" y="517" width="165" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="620.5" y="539" text-anchor="middle" class="cell" font-weight="500">фикс.</text>
+<rect x="707" y="517" width="75" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="744.5" y="539" text-anchor="middle" class="cell" font-weight="500">1089</text>
+<rect x="786" y="517" width="92" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="832.0" y="539" text-anchor="middle" class="cell" font-weight="700">-0.052</text>
+<rect x="882" y="517" width="75" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="919.5" y="539" text-anchor="middle" class="cell" font-weight="700">0.85</text>
+<rect x="961" y="517" width="132" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="1027.0" y="539" text-anchor="middle" class="cell" font-weight="500">-0.119…0.010</text>
+<rect x="1097" y="517" width="101" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="1147.5" y="539" text-anchor="middle" class="cell" font-weight="700">REJECTED</text>
+<rect x="42" y="557" width="68" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="76.0" y="579" text-anchor="middle" class="cell" font-weight="700">H4</text>
+<rect x="114" y="557" width="420" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="122" y="579" text-anchor="start" class="cell" font-weight="500">Тело ≥1,5 ATR и пробой экстремума 20 баров; возврат внутрь</text>
+<rect x="538" y="557" width="165" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="620.5" y="579" text-anchor="middle" class="cell" font-weight="500">фикс.</text>
+<rect x="707" y="557" width="75" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="744.5" y="579" text-anchor="middle" class="cell" font-weight="500">27</text>
+<rect x="786" y="557" width="92" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="832.0" y="579" text-anchor="middle" class="cell" font-weight="700">-0.053</text>
+<rect x="882" y="557" width="75" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="919.5" y="579" text-anchor="middle" class="cell" font-weight="700">0.83</text>
+<rect x="961" y="557" width="132" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="1027.0" y="579" text-anchor="middle" class="cell" font-weight="500">-0.355…0.254</text>
+<rect x="1097" y="557" width="101" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="1147.5" y="579" text-anchor="middle" class="cell" font-weight="700">REJECTED</text>
+<rect x="42" y="597" width="68" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="76.0" y="619" text-anchor="middle" class="cell" font-weight="700">H1</text>
+<rect x="114" y="597" width="420" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="122" y="619" text-anchor="start" class="cell" font-weight="500">Одна свеча: тело ≥1,5 ATR, close у края 90%; подтверждение</text>
+<rect x="538" y="597" width="165" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="620.5" y="619" text-anchor="middle" class="cell" font-weight="500">фикс.</text>
+<rect x="707" y="597" width="75" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="744.5" y="619" text-anchor="middle" class="cell" font-weight="500">202</text>
+<rect x="786" y="597" width="92" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="832.0" y="619" text-anchor="middle" class="cell" font-weight="700">-0.087</text>
+<rect x="882" y="597" width="75" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="919.5" y="619" text-anchor="middle" class="cell" font-weight="700">0.82</text>
+<rect x="961" y="597" width="132" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="1027.0" y="619" text-anchor="middle" class="cell" font-weight="500">-0.227…0.054</text>
+<rect x="1097" y="597" width="101" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="1147.5" y="619" text-anchor="middle" class="cell" font-weight="700">REJECTED</text>
+<rect x="42" y="637" width="68" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="76.0" y="659" text-anchor="middle" class="cell" font-weight="700">M30</text>
+<rect x="114" y="637" width="420" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="122" y="659" text-anchor="start" class="cell" font-weight="500">Тело ≥1,5 ATR, край 90%, объём ≥2× предыдущего; подтвержде</text>
+<rect x="538" y="637" width="165" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="620.5" y="659" text-anchor="middle" class="cell" font-weight="500">фикс.</text>
+<rect x="707" y="637" width="75" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="744.5" y="659" text-anchor="middle" class="cell" font-weight="500">64</text>
+<rect x="786" y="637" width="92" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="832.0" y="659" text-anchor="middle" class="cell" font-weight="700">-0.087</text>
+<rect x="882" y="637" width="75" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="919.5" y="659" text-anchor="middle" class="cell" font-weight="700">0.78</text>
+<rect x="961" y="637" width="132" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="1027.0" y="659" text-anchor="middle" class="cell" font-weight="500">-0.321…0.144</text>
+<rect x="1097" y="637" width="101" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="1147.5" y="659" text-anchor="middle" class="cell" font-weight="700">REJECTED</text>
+<rect x="42" y="677" width="68" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="76.0" y="699" text-anchor="middle" class="cell" font-weight="700">M5</text>
+<rect x="114" y="677" width="420" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="122" y="699" text-anchor="start" class="cell" font-weight="500">Вынос 3 бара ≥1,5 ATR + объём ≥1,5× медианы; вход сразу</text>
+<rect x="538" y="677" width="165" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="620.5" y="699" text-anchor="middle" class="cell" font-weight="500">фикс.</text>
+<rect x="707" y="677" width="75" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="744.5" y="699" text-anchor="middle" class="cell" font-weight="500">855</text>
+<rect x="786" y="677" width="92" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="832.0" y="699" text-anchor="middle" class="cell" font-weight="700">-0.142</text>
+<rect x="882" y="677" width="75" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="919.5" y="699" text-anchor="middle" class="cell" font-weight="700">0.70</text>
+<rect x="961" y="677" width="132" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="1027.0" y="699" text-anchor="middle" class="cell" font-weight="500">-0.222…-0.063</text>
+<rect x="1097" y="677" width="101" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="1147.5" y="699" text-anchor="middle" class="cell" font-weight="700">REJECTED</text>
+<rect x="42" y="717" width="68" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="76.0" y="739" text-anchor="middle" class="cell" font-weight="700">M30</text>
+<rect x="114" y="717" width="420" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="122" y="739" text-anchor="start" class="cell" font-weight="500">Тело ≥1,5 ATR, край 90%, объём ≥2× предыдущего; подтвержде</text>
+<rect x="538" y="717" width="165" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="620.5" y="739" text-anchor="middle" class="cell" font-weight="500">smart trail</text>
+<rect x="707" y="717" width="75" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="744.5" y="739" text-anchor="middle" class="cell" font-weight="500">64</text>
+<rect x="786" y="717" width="92" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="832.0" y="739" text-anchor="middle" class="cell" font-weight="700">-0.157</text>
+<rect x="882" y="717" width="75" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="919.5" y="739" text-anchor="middle" class="cell" font-weight="700">0.55</text>
+<rect x="961" y="717" width="132" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="1027.0" y="739" text-anchor="middle" class="cell" font-weight="500">-0.348…0.032</text>
+<rect x="1097" y="717" width="101" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="1147.5" y="739" text-anchor="middle" class="cell" font-weight="700">REJECTED</text>
+<rect x="42" y="757" width="68" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="76.0" y="779" text-anchor="middle" class="cell" font-weight="700">M5</text>
+<rect x="114" y="757" width="420" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="122" y="779" text-anchor="start" class="cell" font-weight="500">Вынос 3 бара ≥1,5 ATR + объём ≥1,5× медианы; вход сразу</text>
+<rect x="538" y="757" width="165" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="620.5" y="779" text-anchor="middle" class="cell" font-weight="500">smart trail</text>
+<rect x="707" y="757" width="75" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="744.5" y="779" text-anchor="middle" class="cell" font-weight="500">855</text>
+<rect x="786" y="757" width="92" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="832.0" y="779" text-anchor="middle" class="cell" font-weight="700">-0.164</text>
+<rect x="882" y="757" width="75" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="919.5" y="779" text-anchor="middle" class="cell" font-weight="700">0.56</text>
+<rect x="961" y="757" width="132" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="1027.0" y="779" text-anchor="middle" class="cell" font-weight="500">-0.233…-0.096</text>
+<rect x="1097" y="757" width="101" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="1147.5" y="779" text-anchor="middle" class="cell" font-weight="700">REJECTED</text>
+<rect x="42" y="797" width="68" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="76.0" y="819" text-anchor="middle" class="cell" font-weight="700">M2</text>
+<rect x="114" y="797" width="420" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="122" y="819" text-anchor="start" class="cell" font-weight="500">Тело ≥1,5 ATR и пробой экстремума 20 баров; вход сразу</text>
+<rect x="538" y="797" width="165" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="620.5" y="819" text-anchor="middle" class="cell" font-weight="500">smart trail</text>
+<rect x="707" y="797" width="75" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="744.5" y="819" text-anchor="middle" class="cell" font-weight="500">1371</text>
+<rect x="786" y="797" width="92" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="832.0" y="819" text-anchor="middle" class="cell" font-weight="700">-0.311</text>
+<rect x="882" y="797" width="75" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="919.5" y="819" text-anchor="middle" class="cell" font-weight="700">0.32</text>
+<rect x="961" y="797" width="132" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="1027.0" y="819" text-anchor="middle" class="cell" font-weight="500">-0.349…-0.272</text>
+<rect x="1097" y="797" width="101" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="1147.5" y="819" text-anchor="middle" class="cell" font-weight="700">REJECTED</text>
+<rect x="42" y="837" width="68" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="76.0" y="859" text-anchor="middle" class="cell" font-weight="700">M2</text>
+<rect x="114" y="837" width="420" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="122" y="859" text-anchor="start" class="cell" font-weight="500">Вынос за 3 бара ≥2 ATR, close у края 90%; вход сразу</text>
+<rect x="538" y="837" width="165" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="620.5" y="859" text-anchor="middle" class="cell" font-weight="500">фикс.</text>
+<rect x="707" y="837" width="75" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="744.5" y="859" text-anchor="middle" class="cell" font-weight="500">2886</text>
+<rect x="786" y="837" width="92" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="832.0" y="859" text-anchor="middle" class="cell" font-weight="700">-0.333</text>
+<rect x="882" y="837" width="75" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="919.5" y="859" text-anchor="middle" class="cell" font-weight="700">0.26</text>
+<rect x="961" y="837" width="132" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="1027.0" y="859" text-anchor="middle" class="cell" font-weight="500">-0.361…-0.303</text>
+<rect x="1097" y="837" width="101" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="1147.5" y="859" text-anchor="middle" class="cell" font-weight="700">REJECTED</text>
+<rect x="42" y="877" width="68" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="76.0" y="899" text-anchor="middle" class="cell" font-weight="700">M1</text>
+<rect x="114" y="877" width="420" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="122" y="899" text-anchor="start" class="cell" font-weight="500">Вынос за 3 бара ≥1,5 ATR, close у края 90%; вход сразу</text>
+<rect x="538" y="877" width="165" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="620.5" y="899" text-anchor="middle" class="cell" font-weight="500">smart trail</text>
+<rect x="707" y="877" width="75" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="744.5" y="899" text-anchor="middle" class="cell" font-weight="500">5426</text>
+<rect x="786" y="877" width="92" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="832.0" y="899" text-anchor="middle" class="cell" font-weight="700">-0.442</text>
+<rect x="882" y="877" width="75" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="919.5" y="899" text-anchor="middle" class="cell" font-weight="700">0.15</text>
+<rect x="961" y="877" width="132" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="1027.0" y="899" text-anchor="middle" class="cell" font-weight="500">-0.466…-0.413</text>
+<rect x="1097" y="877" width="101" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="1147.5" y="899" text-anchor="middle" class="cell" font-weight="700">REJECTED</text>
+<rect x="42" y="917" width="68" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="76.0" y="939" text-anchor="middle" class="cell" font-weight="700">M1</text>
+<rect x="114" y="917" width="420" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="122" y="939" text-anchor="start" class="cell" font-weight="500">Вынос за 3 бара ≥1,5 ATR, close у края 90%; вход сразу</text>
+<rect x="538" y="917" width="165" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="620.5" y="939" text-anchor="middle" class="cell" font-weight="500">фикс.</text>
+<rect x="707" y="917" width="75" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="744.5" y="939" text-anchor="middle" class="cell" font-weight="500">5426</text>
+<rect x="786" y="917" width="92" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="832.0" y="939" text-anchor="middle" class="cell" font-weight="700">-0.465</text>
+<rect x="882" y="917" width="75" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="919.5" y="939" text-anchor="middle" class="cell" font-weight="700">0.18</text>
+<rect x="961" y="917" width="132" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="1027.0" y="939" text-anchor="middle" class="cell" font-weight="500">-0.486…-0.437</text>
+<rect x="1097" y="917" width="101" height="34" rx="4" fill="#fecaca" stroke="#fff"/>
+<text x="1147.5" y="939" text-anchor="middle" class="cell" font-weight="700">REJECTED</text>
+<text x="42" y="1003" class="s" font-size="12">Светло-зелёный STRONG_WATCH — только наблюдение: его CI ещё пересекает ноль. Красный — торговое преимущество не подтвердилось.</text>
+</svg>

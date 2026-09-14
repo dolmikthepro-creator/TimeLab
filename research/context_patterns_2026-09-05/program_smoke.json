@@ -1,0 +1,295 @@
+{
+  "status": "PASS",
+  "checks": [
+    {
+      "tf": "M1",
+      "symbol": "EURUSD",
+      "rows": 24
+    },
+    {
+      "tf": "M1",
+      "symbol": "GBPUSD",
+      "rows": 24
+    },
+    {
+      "tf": "M1",
+      "symbol": "USDJPY",
+      "rows": 24
+    },
+    {
+      "tf": "M1",
+      "symbol": "USDCHF",
+      "rows": 24
+    },
+    {
+      "tf": "M1",
+      "symbol": "USDCAD",
+      "rows": 24
+    },
+    {
+      "tf": "M1",
+      "symbol": "AUDUSD",
+      "rows": 21
+    },
+    {
+      "tf": "M1",
+      "symbol": "NZDUSD",
+      "rows": 24
+    },
+    {
+      "tf": "M2",
+      "symbol": "EURUSD",
+      "rows": 24
+    },
+    {
+      "tf": "M2",
+      "symbol": "GBPUSD",
+      "rows": 24
+    },
+    {
+      "tf": "M2",
+      "symbol": "USDJPY",
+      "rows": 24
+    },
+    {
+      "tf": "M2",
+      "symbol": "USDCHF",
+      "rows": 24
+    },
+    {
+      "tf": "M2",
+      "symbol": "USDCAD",
+      "rows": 24
+    },
+    {
+      "tf": "M2",
+      "symbol": "AUDUSD",
+      "rows": 24
+    },
+    {
+      "tf": "M2",
+      "symbol": "NZDUSD",
+      "rows": 24
+    },
+    {
+      "tf": "M5",
+      "symbol": "EURUSD",
+      "rows": 24
+    },
+    {
+      "tf": "M5",
+      "symbol": "GBPUSD",
+      "rows": 24
+    },
+    {
+      "tf": "M5",
+      "symbol": "USDJPY",
+      "rows": 24
+    },
+    {
+      "tf": "M5",
+      "symbol": "USDCHF",
+      "rows": 24
+    },
+    {
+      "tf": "M5",
+      "symbol": "USDCAD",
+      "rows": 24
+    },
+    {
+      "tf": "M5",
+      "symbol": "AUDUSD",
+      "rows": 24
+    },
+    {
+      "tf": "M5",
+      "symbol": "NZDUSD",
+      "rows": 24
+    },
+    {
+      "tf": "M15",
+      "symbol": "EURUSD",
+      "rows": 24
+    },
+    {
+      "tf": "M15",
+      "symbol": "GBPUSD",
+      "rows": 24
+    },
+    {
+      "tf": "M15",
+      "symbol": "USDJPY",
+      "rows": 24
+    },
+    {
+      "tf": "M15",
+      "symbol": "USDCHF",
+      "rows": 24
+    },
+    {
+      "tf": "M15",
+      "symbol": "USDCAD",
+      "rows": 24
+    },
+    {
+      "tf": "M15",
+      "symbol": "AUDUSD",
+      "rows": 24
+    },
+    {
+      "tf": "M15",
+      "symbol": "NZDUSD",
+      "rows": 24
+    },
+    {
+      "tf": "M30",
+      "symbol": "EURUSD",
+      "rows": 24
+    },
+    {
+      "tf": "M30",
+      "symbol": "GBPUSD",
+      "rows": 24
+    },
+    {
+      "tf": "M30",
+      "symbol": "USDJPY",
+      "rows": 24
+    },
+    {
+      "tf": "M30",
+      "symbol": "USDCHF",
+      "rows": 24
+    },
+    {
+      "tf": "M30",
+      "symbol": "USDCAD",
+      "rows": 24
+    },
+    {
+      "tf": "M30",
+      "symbol": "AUDUSD",
+      "rows": 24
+    },
+    {
+      "tf": "M30",
+      "symbol": "NZDUSD",
+      "rows": 24
+    },
+    {
+      "tf": "H1",
+      "symbol": "EURUSD",
+      "rows": 24
+    },
+    {
+      "tf": "H1",
+      "symbol": "GBPUSD",
+      "rows": 24
+    },
+    {
+      "tf": "H1",
+      "symbol": "USDJPY",
+      "rows": 24
+    },
+    {
+      "tf": "H1",
+      "symbol": "USDCHF",
+      "rows": 24
+    },
+    {
+      "tf": "H1",
+      "symbol": "USDCAD",
+      "rows": 24
+    },
+    {
+      "tf": "H1",
+      "symbol": "AUDUSD",
+      "rows": 24
+    },
+    {
+      "tf": "H1",
+      "symbol": "NZDUSD",
+      "rows": 24
+    },
+    {
+      "tf": "H4",
+      "symbol": "EURUSD",
+      "rows": 20
+    },
+    {
+      "tf": "H4",
+      "symbol": "GBPUSD",
+      "rows": 20
+    },
+    {
+      "tf": "H4",
+      "symbol": "USDJPY",
+      "rows": 20
+    },
+    {
+      "tf": "H4",
+      "symbol": "USDCHF",
+      "rows": 20
+    },
+    {
+      "tf": "H4",
+      "symbol": "USDCAD",
+      "rows": 12
+    },
+    {
+      "tf": "H4",
+      "symbol": "AUDUSD",
+      "rows": 19
+    },
+    {
+      "tf": "H4",
+      "symbol": "NZDUSD",
+      "rows": 20
+    },
+    {
+      "tf": "D1",
+      "symbol": "EURUSD",
+      "rows": 12
+    },
+    {
+      "tf": "D1",
+      "symbol": "GBPUSD",
+      "rows": 12
+    },
+    {
+      "tf": "D1",
+      "symbol": "USDJPY",
+      "rows": 12
+    },
+    {
+      "tf": "D1",
+      "symbol": "USDCHF",
+      "rows": 12
+    },
+    {
+      "tf": "D1",
+      "symbol": "USDCAD",
+      "rows": 9
+    },
+    {
+      "tf": "D1",
+      "symbol": "AUDUSD",
+      "rows": 12
+    },
+    {
+      "tf": "D1",
+      "symbol": "NZDUSD",
+      "rows": 12
+    }
+  ],
+  "rows": 1217,
+  "hashes": {
+    "mt5_time_pattern_bridge.py": "e51e83d0b9ba41436b857f5e97fadd0bacd5ed5e8799c69273fac0fb598da2b8",
+    "context_patterns.py": "f645b0688e44284b6f5a71d01d97f04db872994fffbd0d680df6b2e1a4a329cb",
+    "flag_patterns.py": "414471cce84dbbf28822b37021a957932a5c1be264b77db1a53c184324608f07",
+    "market_context.py": "8e135d538823f6b16cfb622a2149e30d77ac48a3a51510e3f23c8f3b09d5bf1a",
+    "level_acceptance_v2.py": "046e64686448d20cb01ab6ea310bb5660cbe8615e4169db804ee1998876ff1e5",
+    "level_acceptance_patterns.py": "006c00f145e4012dca9d96ce9803d79f908cbc0fdb229558ca97f2f18a0dfbad"
+  },
+  "no_orders": true
+}

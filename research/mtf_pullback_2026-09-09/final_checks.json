@@ -1,0 +1,91 @@
+{
+  "status": "PASS",
+  "finished_utc": "2026-09-09T14:57:22.336634+00:00",
+  "unit_tests": {
+    "passed": 278,
+    "command": "py -X utf8 -m unittest discover -s tests -p 'test_*.py'",
+    "evidence": "Completed run in task output: Ran 278 tests in 2.361s, OK; not rerun by this manifest script."
+  },
+  "build": {
+    "configuration": "Release x64",
+    "status": "PASS",
+    "exe_sha256": "d633da1995d4b649b4a847e1c47c6c9b18a283f9409c62fae47bbe32744cbdbe"
+  },
+  "frozen_protocols_match": true,
+  "program_rows": 6597,
+  "shipped_hashes_match": true,
+  "cash_cases": 208,
+  "tick_paths_including_delay_repeats": 1583,
+  "report_filters": [
+    {
+      "status": "PASS",
+      "filterChecks": 8,
+      "allRows": 360,
+      "embeddedCharts": 2,
+      "method": "Actual script in offline VM; no browser rendering"
+    },
+    {
+      "status": "PASS",
+      "filterChecks": 8,
+      "allRows": 216,
+      "embeddedCharts": 3,
+      "localLinks": 6,
+      "method": "Actual script in offline VM; no browser rendering"
+    }
+  ],
+  "static_figures_visually_inspected": 5,
+  "native_window_visually_inspected": false,
+  "strategy_confirmed": false,
+  "goal_2000usd_reached": false,
+  "live_orders_sent": false,
+  "sources": {
+    "research\\mtf_final_audit.py": "cde69e68958f79f36480135daae9767ab6d70fe69b98d41300f3f70b72f9cc50",
+    "research\\mtf_pullback_checks.py": "446fb639a2e09b704efb922ed5dc93b0ff66ff056f6ae030826cedd60375c4d5",
+    "research\\mtf_pullback_engine.py": "38101ac22d8af752c3f86c738d8ef3dd681f0d5b974ac17bcdb00cb03ec78ded",
+    "research\\mtf_pullback_extension.py": "d5edbe7965fa2636fd86ba1e669da93054eef9afcfda717e3a92fba389f460f4",
+    "research\\mtf_pullback_extension_audit.py": "570665c08c14b44fc3865fdf17e116d7e8f2e5e4adc14f13ac4c7f7ae021c72c",
+    "research\\mtf_pullback_report.py": "7d52649bac1f0f664f13865542931f50d69621a73899844249c2b62374a26eb0",
+    "research\\mtf_pullback_study.py": "34cc60a153c82f016900e4e3113eeab2ed532ea3d57aa6fb7d1ec40e9510db87",
+    "research\\mtf_reversal_checks.py": "7552b6853a06b01985df18c04f587bb279e5dc8490bf9ba49cc3c875569b8b5b",
+    "research\\mtf_reversal_engine.py": "3c86a6567a5b35a68cc024a4423c2d1d9fbc5c2781081cb769aea56011c3872a",
+    "research\\mtf_reversal_program_check.py": "b32daa0a76db9345aae84fed9245a731cede5c622429450d1e0f89035a68b917",
+    "research\\mtf_reversal_report.py": "be978133cc0c9bbb968bfa3576424dcb9e6779a7a4f1cd6b7e0d33c73277d808",
+    "research\\mtf_reversal_study.py": "a062ee4ef2bd3b6707231cb2978c6e066b402526bd12b6d1411c4e60b7e843cc",
+    "bridge\\mtf_reversal_patterns.py": "45f011769951b5ca9b1db8954353dc296f581d6142344bbd0486ddfffd791a6b",
+    "src\\main.cpp": "fbc54cdaf9df02ef5b9949a6b6d6c305b8958552193e7c775b8b26ab93120418",
+    "TimePatern.vcxproj": "69b42b0564c50db11a6570fbfb56210128f2005cd08c0e5fb78fb81e6b08b963",
+    "README.md": "dd14a86a88fd8c55416ef2559270e77ff32b3c9c9e6e247ed5a11836644fe792",
+    "tests\\test_mtf_pullback.py": "3750afcfdacff1aa17a7847ff21910684448b5e31325394ca1625a1bb5d20aed",
+    "tests\\test_mtf_reversal.py": "a301ab92a683b847a705b1ad6a6ef95a1a90577703e108eedea1c185eafb2ac2",
+    "tests\\verify_mtf_pullback_report.cjs": "f7cd46f5d886aea47b56dc3da7e0185658179850a98ced3b33612fd0867464fa",
+    "tests\\verify_mtf_reversal_report.cjs": "2b99c085fd6597f553a9b1652f3215865b2b0ea75891c9cf2b2bb4f2c7b01590"
+  },
+  "artifacts": {
+    "reports\\mtf_pullback_2026-09-09.md": "733d31f53105de580a096ec6dafb2b2c92b54b36a521ab1974daffee29a0a583",
+    "reports\\mtf_reversal_2026-09-08.md": "6e7d7f1852455a92458179f9facc0a123509cbc4c574e205d5e7416e6cf1957c",
+    "reports\\mtf_pullback_2026-09-09.html": "9602e9562f51a575c1b2427bbe303af7600dd19d404bf45cc3075ade726bcd5f",
+    "reports\\mtf_reversal_2026-09-08.html": "9cec800fb8ad145ee2befe64a8818daec9ca574ce2771b5fb987878d17a96fcc",
+    "reports\\mtf_reversal_2026-09-08\\pair_focus.png": "50dde3962759c131c891ca1691c101c277d00a4a3968db6acbdf4f1543333945",
+    "reports\\mtf_reversal_2026-09-08\\pair_focus.svg": "dd84db0799d818997a9ee6e16ec2b1761816add4f922ef8fac341e22c4791dab",
+    "reports\\mtf_reversal_2026-09-08\\timeframes.png": "5929e2c68bb7a2ccc43e8bbeb51c5b0db59dc3a0d88c48b6aefadb917398835b",
+    "reports\\mtf_reversal_2026-09-08\\timeframes.svg": "4514eede65c4817c5e77c930e9aaac1b482fd2f5748d73fa43e2389f64cbe555",
+    "reports\\mtf_pullback_2026-09-09\\additional_period.png": "c888419b9ab5403eec309ab0d9445ff8787d850b061e123d963bbc8f349969a5",
+    "reports\\mtf_pullback_2026-09-09\\additional_period.svg": "e47256af56041e7eb043b0426a68978c317f36b3caaa617d63074c474e8da367",
+    "reports\\mtf_pullback_2026-09-09\\profitability.png": "9ba48265d34be37e7c9f8b6ef8cb0b0b3916c1eb1a50973e684ebc48bee2d265",
+    "reports\\mtf_pullback_2026-09-09\\profitability.svg": "9bdcbf509b5f2f65fa349c4617a91fe2b57c73f4d4e9a288cc7d4890c50de948",
+    "reports\\mtf_pullback_2026-09-09\\validation.png": "4a6fbfdd0324485bd40522daa899d4560666379b4de41b564af632f8273fac5d",
+    "reports\\mtf_pullback_2026-09-09\\validation.svg": "3cc612d49199141cda28383ec175c6c20a2bdc08edbd11f6fc241a659f0ad09e"
+  },
+  "protocol_files": {
+    "research\\mtf_reversal_2026-09-08\\protocol.json": "5f30bb90c443afcd61598a8f76eda1d67d36594df58b24552ca3d47f21bf2855",
+    "research\\mtf_pullback_2026-09-09\\protocol.json": "a7c6221c82d9c6328a4e57553c95bafb38648c40d607ceb84aef3171ab966133",
+    "research\\mtf_pullback_2026-09-09\\additional_2026-07-13_to_08-21\\protocol.json": "3e04671a95e916b58fb611411be35ecd21a202ec5be58287fdeb1239e6b5486b"
+  },
+  "results": {
+    "prior_chosen_year_usd": 1085.7604810168727,
+    "prior_chosen_year_stress_usd": 1003.1327501685322,
+    "descriptive_best_year_usd": 1136.579786685112,
+    "additional_39_days_separate_account_usd": 993.8413960000001
+  },
+  "data_note": "All periods previously explored somewhere in project; no independent confirmation. Full original cache preserved."
+}

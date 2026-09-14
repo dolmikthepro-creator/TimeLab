@@ -1,0 +1,228 @@
+{
+  "status": "complete",
+  "tested": 39,
+  "selected": [
+    "impulse:open00:s1:h48:tp3:tr0:volume",
+    "impulse:open00:s1:h48:tp3:tr0:normal_atr",
+    "impulse:open00:s1:h48:tp3:tr0:body_cap",
+    "impulse:open00:s1:h48:tp0:tr0:none"
+  ],
+  "waves": [
+    {
+      "wave": 1,
+      "reason": "Same shapes, change entry timing. Check whether avoiding the opening or demanding continuation retains EV after friction.",
+      "best": "impulse:confirm6:s1:h48:tp0:tr0:none",
+      "floor_stress_r": 0.06756035651932438,
+      "baseline_floor_stress_r": 0.06260584797678664,
+      "improvement_floor_r": 0.004954508542537733,
+      "economic_pass": true,
+      "tested_so_far": 16
+    },
+    {
+      "wave": 2,
+      "reason": "On two development leaders, alter stop, holding time, target or closed-bar trailing to retain large wins while limiting losses.",
+      "best": "impulse:open00:s1:h48:tp3:tr0:none",
+      "floor_stress_r": 0.11190373112215043,
+      "baseline_floor_stress_r": 0.06260584797678664,
+      "improvement_floor_r": 0.04929788314536379,
+      "economic_pass": true,
+      "tested_so_far": 32
+    },
+    {
+      "wave": 3,
+      "reason": "Check seven individual context filters; record reduced sample sizes and reject sparse/unstable improvements.",
+      "best": "impulse:open00:s1:h48:tp3:tr0:volume",
+      "floor_stress_r": 0.1417758563184511,
+      "baseline_floor_stress_r": 0.06260584797678664,
+      "improvement_floor_r": 0.07917000834166446,
+      "economic_pass": true,
+      "tested_so_far": 39
+    }
+  ],
+  "portfolios": [
+    {
+      "variant": "impulse:open00:s1:h48:tp3:tr0:volume",
+      "artifact": "candidate_1",
+      "starting_equity": 10000.0,
+      "ending_equity": 10312.736233958463,
+      "net_profit": 312.73623395846334,
+      "return_pct": 3.1273623395846384,
+      "max_marked_dd_pct": 4.100601289357927,
+      "max_marked_dd_usd": 431.2174093727808,
+      "trades": 31,
+      "net_win_pct": 58.06451612903226,
+      "ev_usd": 10.08826561156341,
+      "pf_usd": 1.5413900995722232,
+      "skipped": {
+        "usd_direction_cap": 11
+      },
+      "risk_pct": 0.5,
+      "stress": false,
+      "financing_reserve_annual": 0.03,
+      "start": "2024-01-01T00:00:00+00:00",
+      "end": "2026-08-27T00:00:00+00:00",
+      "includes_open_pnl": true
+    },
+    {
+      "variant": "impulse:open00:s1:h48:tp3:tr0:volume",
+      "artifact": "candidate_1_stress",
+      "starting_equity": 10000.0,
+      "ending_equity": 10194.717878870104,
+      "net_profit": 194.71787887010396,
+      "return_pct": 1.9471787887010317,
+      "max_marked_dd_pct": 4.530988326056151,
+      "max_marked_dd_usd": 474.91405216136445,
+      "trades": 31,
+      "net_win_pct": 54.83870967741935,
+      "ev_usd": 6.281221899035514,
+      "pf_usd": 1.3184895754235266,
+      "skipped": {
+        "usd_direction_cap": 11
+      },
+      "risk_pct": 0.5,
+      "stress": true,
+      "financing_reserve_annual": 0.1,
+      "start": "2024-01-01T00:00:00+00:00",
+      "end": "2026-08-27T00:00:00+00:00",
+      "includes_open_pnl": true
+    },
+    {
+      "variant": "impulse:open00:s1:h48:tp3:tr0:normal_atr",
+      "artifact": "candidate_2",
+      "starting_equity": 10000.0,
+      "ending_equity": 10140.03927194518,
+      "net_profit": 140.03927194517928,
+      "return_pct": 1.4003927194517818,
+      "max_marked_dd_pct": 3.9773578596192167,
+      "max_marked_dd_usd": 412.6364791030974,
+      "trades": 33,
+      "net_win_pct": 57.57575757575758,
+      "ev_usd": 4.243614301369179,
+      "pf_usd": 1.223926354127968,
+      "skipped": {
+        "usd_direction_cap": 12
+      },
+      "risk_pct": 0.5,
+      "stress": false,
+      "financing_reserve_annual": 0.03,
+      "start": "2024-01-01T00:00:00+00:00",
+      "end": "2026-08-27T00:00:00+00:00",
+      "includes_open_pnl": true
+    },
+    {
+      "variant": "impulse:open00:s1:h48:tp3:tr0:normal_atr",
+      "artifact": "candidate_2_stress",
+      "starting_equity": 10000.0,
+      "ending_equity": 10028.331709669825,
+      "net_profit": 28.331709669824704,
+      "return_pct": 0.28331709669824345,
+      "max_marked_dd_pct": 4.364815928846713,
+      "max_marked_dd_usd": 451.3240397744594,
+      "trades": 33,
+      "net_win_pct": 54.54545454545454,
+      "ev_usd": 0.8585366566612886,
+      "pf_usd": 1.043278703302463,
+      "skipped": {
+        "usd_direction_cap": 12
+      },
+      "risk_pct": 0.5,
+      "stress": true,
+      "financing_reserve_annual": 0.1,
+      "start": "2024-01-01T00:00:00+00:00",
+      "end": "2026-08-27T00:00:00+00:00",
+      "includes_open_pnl": true
+    },
+    {
+      "variant": "impulse:open00:s1:h48:tp3:tr0:body_cap",
+      "artifact": "candidate_3",
+      "starting_equity": 10000.0,
+      "ending_equity": 10262.749179480948,
+      "net_profit": 262.74917948094844,
+      "return_pct": 2.627491794809478,
+      "max_marked_dd_pct": 1.6081226618718125,
+      "max_marked_dd_usd": 164.4475725461707,
+      "trades": 27,
+      "net_win_pct": 62.96296296296296,
+      "ev_usd": 9.731451091887019,
+      "pf_usd": 1.6156755384010342,
+      "skipped": {
+        "usd_direction_cap": 9
+      },
+      "risk_pct": 0.5,
+      "stress": false,
+      "financing_reserve_annual": 0.03,
+      "start": "2024-01-01T00:00:00+00:00",
+      "end": "2026-08-27T00:00:00+00:00",
+      "includes_open_pnl": true
+    },
+    {
+      "variant": "impulse:open00:s1:h48:tp3:tr0:body_cap",
+      "artifact": "candidate_3_stress",
+      "starting_equity": 10000.0,
+      "ending_equity": 10172.043865860562,
+      "net_profit": 172.0438658605617,
+      "return_pct": 1.7204386586056275,
+      "max_marked_dd_pct": 1.7060608368058912,
+      "max_marked_dd_usd": 173.96555246633034,
+      "trades": 27,
+      "net_win_pct": 62.96296296296296,
+      "ev_usd": 6.3719950318726015,
+      "pf_usd": 1.3806502884050995,
+      "skipped": {
+        "usd_direction_cap": 9
+      },
+      "risk_pct": 0.5,
+      "stress": true,
+      "financing_reserve_annual": 0.1,
+      "start": "2024-01-01T00:00:00+00:00",
+      "end": "2026-08-27T00:00:00+00:00",
+      "includes_open_pnl": true
+    },
+    {
+      "variant": "impulse:open00:s1:h48:tp0:tr0:none",
+      "artifact": "candidate_4",
+      "starting_equity": 10000.0,
+      "ending_equity": 10042.170930079332,
+      "net_profit": 42.17093007933181,
+      "return_pct": 0.421709300793327,
+      "max_marked_dd_pct": 3.951187090868384,
+      "max_marked_dd_usd": 405.934071914844,
+      "trades": 34,
+      "net_win_pct": 55.88235294117647,
+      "ev_usd": 1.2403214729216019,
+      "pf_usd": 1.062977328195387,
+      "skipped": {
+        "usd_direction_cap": 14
+      },
+      "risk_pct": 0.5,
+      "stress": false,
+      "financing_reserve_annual": 0.03,
+      "start": "2024-01-01T00:00:00+00:00",
+      "end": "2026-08-27T00:00:00+00:00",
+      "includes_open_pnl": true
+    },
+    {
+      "variant": "impulse:open00:s1:h48:tp0:tr0:none",
+      "artifact": "candidate_4_stress",
+      "starting_equity": 10000.0,
+      "ending_equity": 9919.386592804954,
+      "net_profit": -80.61340719504551,
+      "return_pct": -0.8061340719504595,
+      "max_marked_dd_pct": 4.41305884654256,
+      "max_marked_dd_usd": 451.7626611866417,
+      "trades": 34,
+      "net_win_pct": 52.94117647058824,
+      "ev_usd": -2.370982564560165,
+      "pf_usd": 0.8859789755045583,
+      "skipped": {
+        "usd_direction_cap": 14
+      },
+      "risk_pct": 0.5,
+      "stress": true,
+      "financing_reserve_annual": 0.1,
+      "start": "2024-01-01T00:00:00+00:00",
+      "end": "2026-08-27T00:00:00+00:00",
+      "includes_open_pnl": true
+    }
+  ]
+}

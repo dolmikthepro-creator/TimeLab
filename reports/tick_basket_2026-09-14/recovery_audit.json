@@ -1,0 +1,70 @@
+{
+  "source": "ICMarketsSC-Demo via MT5 COPY_TICKS_ALL",
+  "windows": [
+    {
+      "symbol": "GBPUSD",
+      "start": "2026-06-29T15:30:00+00:00",
+      "end_exclusive": "2026-06-29T16:00:00+00:00",
+      "rows": 1975,
+      "accepted": false,
+      "max_ohlc_error_ticks": 19.00000000001345
+    },
+    {
+      "symbol": "XAUUSD",
+      "start": "2026-04-15T11:30:00+00:00",
+      "end_exclusive": "2026-04-15T12:00:00+00:00",
+      "rows": 12081,
+      "accepted": true,
+      "max_ohlc_error_ticks": 1.0000000000218279,
+      "file": "D:\\Парный_трейдинг\\TimePatern\\reports\\tick_basket_2026-09-14\\recovered_windows\\XAUUSD_1776252600000.npz"
+    },
+    {
+      "symbol": "XAUUSD",
+      "start": "2026-04-20T09:00:00+00:00",
+      "end_exclusive": "2026-04-20T09:30:00+00:00",
+      "rows": 15633,
+      "accepted": false,
+      "max_ohlc_error_ticks": 4.99999999992724
+    },
+    {
+      "symbol": "XAUUSD",
+      "start": "2026-04-23T15:30:00+00:00",
+      "end_exclusive": "2026-04-23T16:00:00+00:00",
+      "rows": 25810,
+      "accepted": false,
+      "max_ohlc_error_ticks": 14.000000000032742
+    },
+    {
+      "symbol": "XAUUSD",
+      "start": "2026-07-28T09:00:00+00:00",
+      "end_exclusive": "2026-07-28T09:30:00+00:00",
+      "rows": 12493,
+      "accepted": false,
+      "max_ohlc_error_ticks": 19.99999999998181
+    },
+    {
+      "symbol": "XAUUSD",
+      "start": "2026-07-30T18:30:00+00:00",
+      "end_exclusive": "2026-07-30T19:00:00+00:00",
+      "rows": 20839,
+      "accepted": false,
+      "max_ohlc_error_ticks": 7.999999999992724
+    },
+    {
+      "symbol": "XAUUSD",
+      "start": "2026-08-06T17:30:00+00:00",
+      "end_exclusive": "2026-08-06T18:00:00+00:00",
+      "rows": 22894,
+      "accepted": false,
+      "max_ohlc_error_ticks": 5.00000000001819
+    },
+    {
+      "symbol": "XAUUSD",
+      "start": "2026-08-26T13:00:00+00:00",
+      "end_exclusive": "2026-08-26T13:30:00+00:00",
+      "rows": 8269,
+      "accepted": false,
+      "max_ohlc_error_ticks": 31.000000000040018
+    }
+  ]
+}

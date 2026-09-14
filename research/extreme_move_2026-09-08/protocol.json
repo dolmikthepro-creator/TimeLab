@@ -1,0 +1,221 @@
+{
+  "version": 1,
+  "declared": "2026-09-08",
+  "configs": [
+    {
+      "horizon": 1,
+      "mode": "continue_now",
+      "exit_style": 0
+    },
+    {
+      "horizon": 1,
+      "mode": "continue_now",
+      "exit_style": 1
+    },
+    {
+      "horizon": 1,
+      "mode": "fade_now",
+      "exit_style": 0
+    },
+    {
+      "horizon": 1,
+      "mode": "fade_now",
+      "exit_style": 1
+    },
+    {
+      "horizon": 1,
+      "mode": "fade_reclaim",
+      "exit_style": 0
+    },
+    {
+      "horizon": 1,
+      "mode": "fade_reclaim",
+      "exit_style": 1
+    },
+    {
+      "horizon": 1,
+      "mode": "fade_failed_retest",
+      "exit_style": 0
+    },
+    {
+      "horizon": 1,
+      "mode": "fade_failed_retest",
+      "exit_style": 1
+    },
+    {
+      "horizon": 1,
+      "mode": "continue_acceptance",
+      "exit_style": 0
+    },
+    {
+      "horizon": 1,
+      "mode": "continue_acceptance",
+      "exit_style": 1
+    },
+    {
+      "horizon": 1,
+      "mode": "continue_pullback",
+      "exit_style": 0
+    },
+    {
+      "horizon": 1,
+      "mode": "continue_pullback",
+      "exit_style": 1
+    },
+    {
+      "horizon": 4,
+      "mode": "continue_now",
+      "exit_style": 0
+    },
+    {
+      "horizon": 4,
+      "mode": "continue_now",
+      "exit_style": 1
+    },
+    {
+      "horizon": 4,
+      "mode": "fade_now",
+      "exit_style": 0
+    },
+    {
+      "horizon": 4,
+      "mode": "fade_now",
+      "exit_style": 1
+    },
+    {
+      "horizon": 4,
+      "mode": "fade_reclaim",
+      "exit_style": 0
+    },
+    {
+      "horizon": 4,
+      "mode": "fade_reclaim",
+      "exit_style": 1
+    },
+    {
+      "horizon": 4,
+      "mode": "fade_failed_retest",
+      "exit_style": 0
+    },
+    {
+      "horizon": 4,
+      "mode": "fade_failed_retest",
+      "exit_style": 1
+    },
+    {
+      "horizon": 4,
+      "mode": "continue_acceptance",
+      "exit_style": 0
+    },
+    {
+      "horizon": 4,
+      "mode": "continue_acceptance",
+      "exit_style": 1
+    },
+    {
+      "horizon": 4,
+      "mode": "continue_pullback",
+      "exit_style": 0
+    },
+    {
+      "horizon": 4,
+      "mode": "continue_pullback",
+      "exit_style": 1
+    },
+    {
+      "horizon": 12,
+      "mode": "continue_now",
+      "exit_style": 0
+    },
+    {
+      "horizon": 12,
+      "mode": "continue_now",
+      "exit_style": 1
+    },
+    {
+      "horizon": 12,
+      "mode": "fade_now",
+      "exit_style": 0
+    },
+    {
+      "horizon": 12,
+      "mode": "fade_now",
+      "exit_style": 1
+    },
+    {
+      "horizon": 12,
+      "mode": "fade_reclaim",
+      "exit_style": 0
+    },
+    {
+      "horizon": 12,
+      "mode": "fade_reclaim",
+      "exit_style": 1
+    },
+    {
+      "horizon": 12,
+      "mode": "fade_failed_retest",
+      "exit_style": 0
+    },
+    {
+      "horizon": 12,
+      "mode": "fade_failed_retest",
+      "exit_style": 1
+    },
+    {
+      "horizon": 12,
+      "mode": "continue_acceptance",
+      "exit_style": 0
+    },
+    {
+      "horizon": 12,
+      "mode": "continue_acceptance",
+      "exit_style": 1
+    },
+    {
+      "horizon": 12,
+      "mode": "continue_pullback",
+      "exit_style": 0
+    },
+    {
+      "horizon": 12,
+      "mode": "continue_pullback",
+      "exit_style": 1
+    }
+  ],
+  "spec": {
+    "lookback_valid_windows": 2520,
+    "percentile": 0.99,
+    "min_atr_move": {
+      "1": 2.0,
+      "4": 3.0,
+      "12": 4.0
+    },
+    "decluster_hours": 12,
+    "confirmation_hours": 6,
+    "reclaim_fraction": 0.5,
+    "pullback_min": 0.25,
+    "pullback_max": 0.5,
+    "invalid_pullback": 0.75,
+    "retest_buffer_atr": 0.25,
+    "acceptance_buffer_atr": 0.05
+  },
+  "source_hashes": {
+    "extreme_move_patterns.py": "8b29687cbb0e55ad6f751d890a766126f29921c64756a4bee1d5ffaca66ebaaf",
+    "flag_patterns.py": "414471cce84dbbf28822b37021a957932a5c1be264b77db1a53c184324608f07",
+    "mt5_time_pattern_bridge.py": "a7def85dcd62765432549cfcf725c72421ccee67dd1fcba0044e685485ed50df"
+  },
+  "runner_hash": "e12533f62816abd495d8846fe15cc6e7cf236a7b6ba7b805129f454f95bea851",
+  "cost_hash": "9b43f374fb799552fb8730876bfe4dcff02a769aab415e199586733daab0bdac",
+  "signal": "Shock move over1/4/12 consecutiveH1: absolute price change / ATR20 strictly BEFORE shock start, exceeds99thpercentile of2520previous eligible windows and2/3/4ATR minimum. Per-symbol/horizon episode cooldown12calendarhours independent of profits. Sparse past14day contexts rejected. Both UP/DOWN pooled for selection, reported separately.",
+  "entries": "Six fixed entry rules; immediate continuation/fade controls plus50%close reclaim, failed retest after25%pullback within.25ATRextreme, acceptance above75%move and2bar breakout,25..50%pullback and reacceleration. First qualifying confirmation within6H1, next exact H1open; no signal-bar entries.",
+  "exits": "SL1.5preShockATR TP2R max8H1, or SL2preShockATR TP3R max16H1. All flat22:00broker; newentry02..21. SL wins samebar ambiguity; gapSL worseopen, gapTP at target; exits insideH1 timestamped barend. No overnight carry. Stops are executable bid for long, ask for short.",
+  "costs": "Base spread1bpFX/2bpGold +.5bpRTslippage +$7RTcontractlot. Stress spread3x +1bpRTslippage +$14RTlot. Costs are explicit scenarios, not historical spreads. Separate stop/target simulation under stressed execution. Bid/ask ticks required for any shortlisted candidate.",
+  "money": "Capital1000USD riskUPTO1% with actual recorded minlot/lotstep/contract; lots clipped to remaining10xentrynotional before rounding down. max3positions/3%initialrisk,netUSDsignedriskproxy2%. Risk .5% additional sensitivity, never selected on late. Actual acceptedpositions suppress conflicts; rejected trades do not block signals. Hourlymarked equity using available opens; drawdown within hour not reconstructed.",
+  "selection": "36 configs on all7 symbols. Dev2018-23, phases2018-19/2020-21/2022-23. Rank by minphase stressR then devstressR if N>=150 and eachphase>=30, then N; select top3 distinct modes. Freeze before evaluating late2024..2026-08-21. New setup on previously explored history NOT untouchedholdout. DevgateN>=300 eachphase>=60, allphasestress>0, monthly95%CIlower>0, positive leave-one-symbol-outstress, positiveafterremovingtop5%, conditionalmaxT<.05 across36. None automatically authorizes live.",
+  "data": "H1FX6andGold warmed2016. Gold history before2016 excluded due mislabeled daily bars. Time is brokerclock, notUTC; no named exchange session mapping required. Missing future OHLCwindow rejects data-quality only and is counted.",
+  "sources": [
+    "https://www.newyorkfed.org/research/staff_reports/sr150.html",
+    "https://www.bis.org/publ/mktc09.pdf"
+  ]
+}

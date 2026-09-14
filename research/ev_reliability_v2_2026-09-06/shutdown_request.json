@@ -1,0 +1,8 @@
+{
+  "command": "shutdown.exe /s /t 0",
+  "delay_seconds": 60,
+  "force_app_close": false,
+  "helper_pid": 13920,
+  "requested_at": "2026-09-06T16:38:21.0207190+03:00",
+  "status": "scheduled"
+}

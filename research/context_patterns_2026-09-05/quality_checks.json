@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "unit_tests": 178,
+  "release_build": "x64/Release/TimePatern.exe",
+  "dataset_ohlc_and_timestamp_checks": 56,
+  "checks": ["finite positive OHLC", "high/low enclose body", "strictly increasing unique timestamps"],
+  "real_history_prefix_checks": 44,
+  "prefix_scope": "First 1500 EURUSD bars from 2010 within H1/H4; context v1 and level acceptance v2; prefixes 100..1470 in steps of 137.",
+  "ui_mouse_test": false,
+  "orders_sent": false
+}

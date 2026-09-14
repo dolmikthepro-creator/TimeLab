@@ -1,0 +1,606 @@
+[
+  {
+    "config": "relaxed_limit50:24:medium:two_closes",
+    "symbol": "GBPUSD",
+    "date": "2026-08-04",
+    "month": "2026-08",
+    "base": {
+      "filled": true,
+      "entry_raw": 1785843182712,
+      "exit_raw": 1785880801188,
+      "entry_fill": 1.3434226379999996,
+      "exit_fill": 1.345156403,
+      "reason": "TIME",
+      "pnl_per_lot": 166.37650000004425,
+      "net_r": 0.673426301416127,
+      "net_bps": 12.38049350379089
+    },
+    "stress": {
+      "filled": true,
+      "entry_raw": 1785843188335,
+      "exit_raw": 1785880801188,
+      "entry_fill": 1.3434226379999996,
+      "exit_fill": 1.3450828060000002,
+      "reason": "TIME",
+      "pnl_per_lot": 152.01680000005726,
+      "net_r": 0.590541350030336,
+      "net_bps": 11.311952137875766
+    }
+  },
+  {
+    "config": "relaxed_limit25:24:medium:two_closes",
+    "symbol": "GBPUSD",
+    "date": "2026-08-04",
+    "month": "2026-08",
+    "base": {
+      "filled": true,
+      "entry_raw": 1785843148094,
+      "exit_raw": 1785880801188,
+      "entry_fill": 1.3437185129999998,
+      "exit_fill": 1.345156403,
+      "reason": "TIME",
+      "pnl_per_lot": 136.78900000002747,
+      "net_r": 0.5536677977022272,
+      "net_bps": 10.178813269241399
+    },
+    "stress": {
+      "filled": true,
+      "entry_raw": 1785843159359,
+      "exit_raw": 1785880801188,
+      "entry_fill": 1.3437185129999998,
+      "exit_fill": 1.3450828060000002,
+      "reason": "TIME",
+      "pnl_per_lot": 122.42930000004048,
+      "net_r": 0.47560246042059623,
+      "net_bps": 9.110271903326275
+    }
+  },
+  {
+    "config": "relaxed_market:24:medium:two_closes",
+    "symbol": "GBPUSD",
+    "date": "2026-08-04",
+    "month": "2026-08",
+    "base": {
+      "entry_raw": 1785843001153,
+      "exit_raw": 1785880801188,
+      "entry_fill": 1.3439335970000001,
+      "exit_fill": 1.345156403,
+      "reason": "TIME",
+      "net_r": 0.4666102970251523,
+      "net_bps": 8.57831917015098,
+      "pnl_per_lot": 115.28059999999097,
+      "entry_spread_bps": 0.2976456231214097,
+      "ticks": 54790,
+      "filled": true
+    },
+    "stress": {
+      "entry_raw": 1785843001153,
+      "exit_raw": 1785880801188,
+      "entry_fill": 1.344007194,
+      "exit_fill": 1.3450828060000002,
+      "reason": "TIME",
+      "net_r": 0.36345823197467325,
+      "net_bps": 6.9621240307782815,
+      "pnl_per_lot": 93.56120000001701,
+      "entry_spread_bps": 0.2976456231214097,
+      "ticks": 54790,
+      "filled": true
+    }
+  },
+  {
+    "config": "relaxed_limit50:24:medium:two_closes",
+    "symbol": "USDCHF",
+    "date": "2026-07-21",
+    "month": "2026-07",
+    "base": {
+      "filled": false,
+      "entry_raw": 1784623505013,
+      "exit_raw": 1784627100000,
+      "reason": "UNFILLED",
+      "pnl_per_lot": 0.0,
+      "net_r": 0.0,
+      "net_bps": 0.0
+    },
+    "stress": {
+      "filled": false,
+      "entry_raw": 1784623505013,
+      "exit_raw": 1784627100000,
+      "reason": "UNFILLED",
+      "pnl_per_lot": 0.0,
+      "net_r": 0.0,
+      "net_bps": 0.0
+    }
+  },
+  {
+    "config": "relaxed_limit25:24:medium:two_closes",
+    "symbol": "USDCHF",
+    "date": "2026-07-21",
+    "month": "2026-07",
+    "base": {
+      "filled": true,
+      "entry_raw": 1784623773568,
+      "exit_raw": 1784651866083,
+      "entry_fill": 0.8101145,
+      "exit_fill": 0.81186024825,
+      "reason": "SL",
+      "pnl_per_lot": -222.0439450117722,
+      "net_r": -1.0030197101725182,
+      "net_bps": -22.20439450117722
+    },
+    "stress": {
+      "filled": true,
+      "entry_raw": 1784623846883,
+      "exit_raw": 1784651859251,
+      "entry_fill": 0.8101145,
+      "exit_fill": 0.8118804965000002,
+      "reason": "SL",
+      "pnl_per_lot": -231.5542346781891,
+      "net_r": -1.0029397558225015,
+      "net_bps": -23.15542346781891
+    }
+  },
+  {
+    "config": "relaxed_market:24:medium:two_closes",
+    "symbol": "USDCHF",
+    "date": "2026-07-21",
+    "month": "2026-07",
+    "base": {
+      "entry_raw": 1784623505013,
+      "exit_raw": 1784651815890,
+      "entry_fill": 0.8098897517500001,
+      "exit_fill": 0.81164024825,
+      "reason": "SL",
+      "net_r": -1.0059258491221272,
+      "net_bps": -22.268729284489957,
+      "pnl_per_lot": -222.68729284489956,
+      "entry_spread_bps": 0.49386984060263206,
+      "ticks": 14618,
+      "filled": true
+    },
+    "stress": {
+      "entry_raw": 1784623505013,
+      "exit_raw": 1784651795608,
+      "entry_fill": 0.8098295035,
+      "exit_fill": 0.8116304965000001,
+      "reason": "SL",
+      "net_r": -1.021873713616322,
+      "net_bps": -23.59256219733131,
+      "pnl_per_lot": -235.92562197331313,
+      "entry_spread_bps": 0.49386984060263206,
+      "ticks": 14603,
+      "filled": true
+    }
+  },
+  {
+    "config": "relaxed_limit50:24:medium:two_closes",
+    "symbol": "AUDUSD",
+    "date": "2026-07-22",
+    "month": "2026-07",
+    "base": {
+      "filled": true,
+      "entry_raw": 1784735022770,
+      "exit_raw": 1784757601087,
+      "entry_fill": 0.6991824489999999,
+      "exit_fill": 0.6994625126249999,
+      "reason": "TIME",
+      "pnl_per_lot": 21.006362499999327,
+      "net_r": 0.13149626612854382,
+      "net_bps": 3.003096899169299
+    },
+    "stress": {
+      "filled": true,
+      "entry_raw": 1784735022770,
+      "exit_raw": 1784757601087,
+      "entry_fill": 0.6991824489999999,
+      "exit_fill": 0.69943502525,
+      "reason": "TIME",
+      "pnl_per_lot": 11.257625000008055,
+      "net_r": 0.06681183204678784,
+      "net_bps": 1.609404709146386
+    }
+  },
+  {
+    "config": "relaxed_limit25:24:medium:two_closes",
+    "symbol": "AUDUSD",
+    "date": "2026-07-22",
+    "month": "2026-07",
+    "base": {
+      "filled": true,
+      "entry_raw": 1784733531873,
+      "exit_raw": 1784757601087,
+      "entry_fill": 0.699371199,
+      "exit_fill": 0.6994625126249999,
+      "reason": "TIME",
+      "pnl_per_lot": 2.131362499992246,
+      "net_r": 0.0133419677259872,
+      "net_bps": 0.3047023545715087
+    },
+    "stress": {
+      "filled": true,
+      "entry_raw": 1784733581940,
+      "exit_raw": 1784757601087,
+      "entry_fill": 0.699371199,
+      "exit_fill": 0.69943502525,
+      "reason": "TIME",
+      "pnl_per_lot": -7.617374999999026,
+      "net_r": -0.04520765073778628,
+      "net_bps": -1.0889898354514038
+    }
+  },
+  {
+    "config": "relaxed_market:24:medium:two_closes",
+    "symbol": "AUDUSD",
+    "date": "2026-07-22",
+    "month": "2026-07",
+    "base": {
+      "entry_raw": 1784733303592,
+      "exit_raw": 1784757601087,
+      "entry_fill": 0.699517487375,
+      "exit_fill": 0.6994625126249999,
+      "reason": "TIME",
+      "net_r": -0.078232073665086,
+      "net_bps": -1.786655277417082,
+      "pnl_per_lot": -12.497475000004748,
+      "entry_spread_bps": 0.14296027848755907,
+      "ticks": 22246,
+      "filled": true
+    },
+    "stress": {
+      "entry_raw": 1784733303592,
+      "exit_raw": 1784735815950,
+      "entry_fill": 0.6995449747500001,
+      "exit_fill": 0.6979950252500001,
+      "reason": "SL",
+      "net_r": -1.0029524181296767,
+      "net_bps": -24.159737808974835,
+      "pnl_per_lot": -168.99494999999808,
+      "entry_spread_bps": 0.14296027848755907,
+      "ticks": 2155,
+      "filled": true
+    }
+  },
+  {
+    "config": "relaxed_limit50:24:medium:two_closes",
+    "symbol": "AUDUSD",
+    "date": "2026-07-28",
+    "month": "2026-07",
+    "base": {
+      "filled": true,
+      "entry_raw": 1785235348630,
+      "exit_raw": 1785276001137,
+      "entry_fill": 0.697074487,
+      "exit_fill": 0.697482565375,
+      "reason": "TIME",
+      "pnl_per_lot": 33.80783750000094,
+      "net_r": 0.2183355819751882,
+      "net_bps": 4.847835828386381
+    },
+    "stress": {
+      "filled": true,
+      "entry_raw": 1785235349835,
+      "exit_raw": 1785276001137,
+      "entry_fill": 0.697074487,
+      "exit_fill": 0.6974551307500002,
+      "reason": "TIME",
+      "pnl_per_lot": 24.064375000024242,
+      "net_r": 0.14710451339566022,
+      "net_bps": 3.4506832716774563
+    }
+  },
+  {
+    "config": "relaxed_limit25:24:medium:two_closes",
+    "symbol": "AUDUSD",
+    "date": "2026-07-28",
+    "month": "2026-07",
+    "base": {
+      "filled": true,
+      "entry_raw": 1785234522134,
+      "exit_raw": 1785276001137,
+      "entry_fill": 0.697257112,
+      "exit_fill": 0.697482565375,
+      "reason": "TIME",
+      "pnl_per_lot": 15.54533750000176,
+      "net_r": 0.1003938897323293,
+      "net_bps": 2.2291057242825665
+    },
+    "stress": {
+      "filled": true,
+      "entry_raw": 1785234522931,
+      "exit_raw": 1785276001137,
+      "entry_fill": 0.697257112,
+      "exit_fill": 0.6974551307500002,
+      "reason": "TIME",
+      "pnl_per_lot": 5.80187500002506,
+      "net_r": 0.035466618129923286,
+      "net_bps": 0.8319531675736414
+    }
+  },
+  {
+    "config": "relaxed_market:24:medium:two_closes",
+    "symbol": "AUDUSD",
+    "date": "2026-07-28",
+    "month": "2026-07",
+    "base": {
+      "entry_raw": 1785233705383,
+      "exit_raw": 1785276001137,
+      "entry_fill": 0.697407434625,
+      "exit_fill": 0.697482565375,
+      "reason": "TIME",
+      "net_r": 0.003313507665836276,
+      "net_bps": 0.07357179729825016,
+      "pnl_per_lot": 0.5130749999985369,
+      "entry_spread_bps": 0.14339281745312116,
+      "ticks": 48307,
+      "filled": true
+    },
+    "stress": {
+      "entry_raw": 1785233705383,
+      "exit_raw": 1785276001137,
+      "entry_fill": 0.6974348692499998,
+      "exit_fill": 0.6974551307500002,
+      "reason": "TIME",
+      "net_r": -0.07319564201082356,
+      "net_bps": -1.7169763973665526,
+      "pnl_per_lot": -11.973849999954865,
+      "entry_spread_bps": 0.14339281745312116,
+      "ticks": 48307,
+      "filled": true
+    }
+  },
+  {
+    "config": "relaxed_limit50:24:medium:two_closes",
+    "symbol": "AUDUSD",
+    "date": "2026-08-04",
+    "month": "2026-08",
+    "base": {
+      "filled": false,
+      "entry_raw": 1785808808859,
+      "exit_raw": 1785812400000,
+      "reason": "UNFILLED",
+      "pnl_per_lot": 0.0,
+      "net_r": 0.0,
+      "net_bps": 0.0
+    },
+    "stress": {
+      "filled": false,
+      "entry_raw": 1785808808859,
+      "exit_raw": 1785812400000,
+      "reason": "UNFILLED",
+      "pnl_per_lot": 0.0,
+      "net_r": 0.0,
+      "net_bps": 0.0
+    }
+  },
+  {
+    "config": "relaxed_limit25:24:medium:two_closes",
+    "symbol": "AUDUSD",
+    "date": "2026-08-04",
+    "month": "2026-08",
+    "base": {
+      "filled": true,
+      "entry_raw": 1785810569548,
+      "exit_raw": 1785851072783,
+      "entry_fill": 0.699812995,
+      "exit_fill": 0.7031074962499997,
+      "reason": "TP",
+      "pnl_per_lot": 322.45012499996375,
+      "net_r": 1.8494428229443478,
+      "net_bps": 46.067594113860096
+    },
+    "stress": {
+      "filled": true,
+      "entry_raw": 1785810594266,
+      "exit_raw": 1785851072783,
+      "entry_fill": 0.699812995,
+      "exit_fill": 0.7030899974999997,
+      "reason": "TP",
+      "pnl_per_lot": 313.70024999996264,
+      "net_r": 1.713275141009154,
+      "net_bps": 44.8175226801861
+    }
+  },
+  {
+    "config": "relaxed_market:24:medium:two_closes",
+    "symbol": "AUDUSD",
+    "date": "2026-08-04",
+    "month": "2026-08",
+    "base": {
+      "entry_raw": 1785808808859,
+      "exit_raw": 1785851080607,
+      "entry_fill": 0.69996749875,
+      "exit_fill": 0.7032619999999996,
+      "reason": "TP",
+      "net_r": 1.8494428229443478,
+      "net_bps": 46.067594113860096,
+      "pnl_per_lot": 322.45012499996375,
+      "entry_spread_bps": 0.0,
+      "ticks": 34220,
+      "filled": true
+    },
+    "stress": {
+      "entry_raw": 1785808808859,
+      "exit_raw": 1785851082611,
+      "entry_fill": 0.6999849975,
+      "exit_fill": 0.7032619999999996,
+      "reason": "TP",
+      "net_r": 1.713275141009154,
+      "net_bps": 44.8175226801861,
+      "pnl_per_lot": 313.70024999996264,
+      "entry_spread_bps": 0.0,
+      "ticks": 34228,
+      "filled": true
+    }
+  },
+  {
+    "config": "relaxed_limit50:24:medium:two_closes",
+    "symbol": "NZDUSD",
+    "date": "2026-07-22",
+    "month": "2026-07",
+    "base": {
+      "filled": true,
+      "entry_raw": 1784691564248,
+      "exit_raw": 1784718909854,
+      "entry_fill": 0.582750806,
+      "exit_fill": 0.5812454224999999,
+      "reason": "SL",
+      "pnl_per_lot": -157.5383500000068,
+      "net_r": -1.013383700716072,
+      "net_bps": -27.017844586600148
+    },
+    "stress": {
+      "filled": true,
+      "entry_raw": 1784691588561,
+      "exit_raw": 1784718909854,
+      "entry_fill": 0.582750806,
+      "exit_fill": 0.581220845,
+      "reason": "SL",
+      "pnl_per_lot": -166.99609999999132,
+      "net_r": -1.0187938297475128,
+      "net_bps": -28.639849765900856
+    }
+  },
+  {
+    "config": "relaxed_limit25:24:medium:two_closes",
+    "symbol": "NZDUSD",
+    "date": "2026-07-22",
+    "month": "2026-07",
+    "base": {
+      "filled": true,
+      "entry_raw": 1784691149805,
+      "exit_raw": 1784718720488,
+      "entry_fill": 0.582934556,
+      "exit_fill": 0.5814454224999999,
+      "reason": "SL",
+      "pnl_per_lot": -155.91335000001283,
+      "net_r": -1.00293069982037,
+      "net_bps": -26.739156905454188
+    },
+    "stress": {
+      "filled": true,
+      "entry_raw": 1784691149805,
+      "exit_raw": 1784712622112,
+      "entry_fill": 0.582934556,
+      "exit_fill": 0.5814008449999999,
+      "reason": "SL",
+      "pnl_per_lot": -167.37110000001041,
+      "net_r": -1.021081593869997,
+      "net_bps": -28.704162307707286
+    }
+  },
+  {
+    "config": "relaxed_market:24:medium:two_closes",
+    "symbol": "NZDUSD",
+    "date": "2026-07-22",
+    "month": "2026-07",
+    "base": {
+      "entry_raw": 1784691001339,
+      "exit_raw": 1784712545136,
+      "entry_fill": 0.5831245775,
+      "exit_fill": 0.5816354225,
+      "reason": "SL",
+      "net_r": -1.002944529944562,
+      "net_bps": -26.739525630691997,
+      "pnl_per_lot": -155.91550000000197,
+      "entry_spread_bps": 0.34299434059372325,
+      "ticks": 17113,
+      "filled": true
+    },
+    "stress": {
+      "entry_raw": 1784691001339,
+      "exit_raw": 1784712532085,
+      "entry_fill": 0.5831591549999999,
+      "exit_fill": 0.581620845,
+      "reason": "SL",
+      "net_r": -1.0238873077895636,
+      "net_bps": -28.783035208971715,
+      "pnl_per_lot": -167.83099999999317,
+      "entry_spread_bps": 0.34299434059372325,
+      "ticks": 17101,
+      "filled": true
+    }
+  },
+  {
+    "config": "relaxed_limit50:24:medium:two_closes",
+    "symbol": "NZDUSD",
+    "date": "2026-08-18",
+    "month": "2026-08",
+    "base": {
+      "filled": false,
+      "entry_raw": 1787056201634,
+      "exit_raw": 1787059800000,
+      "reason": "UNFILLED",
+      "pnl_per_lot": 0.0,
+      "net_r": 0.0,
+      "net_bps": 0.0
+    },
+    "stress": {
+      "filled": false,
+      "entry_raw": 1787056201634,
+      "exit_raw": 1787059800000,
+      "reason": "UNFILLED",
+      "pnl_per_lot": 0.0,
+      "net_r": 0.0,
+      "net_bps": 0.0
+    }
+  },
+  {
+    "config": "relaxed_limit25:24:medium:two_closes",
+    "symbol": "NZDUSD",
+    "date": "2026-08-18",
+    "month": "2026-08",
+    "base": {
+      "filled": true,
+      "entry_raw": 1787057018393,
+      "exit_raw": 1787090401269,
+      "entry_fill": 0.5878629240000001,
+      "exit_fill": 0.5871853002499999,
+      "reason": "TIME",
+      "pnl_per_lot": -74.76237500001336,
+      "net_r": -0.4756784812112119,
+      "net_bps": -12.714905865748289
+    },
+    "stress": {
+      "filled": true,
+      "entry_raw": 1787057029062,
+      "exit_raw": 1787090401269,
+      "entry_fill": 0.5878629240000001,
+      "exit_fill": 0.5871606005000001,
+      "reason": "TIME",
+      "pnl_per_lot": -84.23234999999906,
+      "net_r": -0.5085267775074143,
+      "net_bps": -14.325473222333555
+    }
+  },
+  {
+    "config": "relaxed_market:24:medium:two_closes",
+    "symbol": "NZDUSD",
+    "date": "2026-08-18",
+    "month": "2026-08",
+    "base": {
+      "entry_raw": 1787056201634,
+      "exit_raw": 1787090401269,
+      "entry_fill": 0.58800469975,
+      "exit_fill": 0.5871853002499999,
+      "reason": "TIME",
+      "net_r": -0.5658838464534881,
+      "net_bps": -15.126099083319364,
+      "pnl_per_lot": -88.93995000000953,
+      "entry_spread_bps": 0.0,
+      "ticks": 29758,
+      "filled": true
+    },
+    "stress": {
+      "entry_raw": 1787056201634,
+      "exit_raw": 1787090401269,
+      "entry_fill": 0.5880193995,
+      "exit_fill": 0.5871606005000001,
+      "reason": "TIME",
+      "net_r": -0.6029940240864894,
+      "net_bps": -16.986666439904855,
+      "pnl_per_lot": -99.87989999999657,
+      "entry_spread_bps": 0.0,
+      "ticks": 29758,
+      "filled": true
+    }
+  }
+]

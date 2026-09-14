@@ -1,0 +1,16 @@
+{
+  "observed_at_utc": "2026-09-14T05:03:12.138559+00:00",
+  "quotes": [
+    {
+      "symbol": "GBPUSD",
+      "tick_time_msc": 1789372991312,
+      "tick_minus_current_utc_seconds": 10799.173440933228
+    },
+    {
+      "symbol": "XAUUSD",
+      "tick_time_msc": 1789372991636,
+      "tick_minus_current_utc_seconds": 10799.497440814972
+    }
+  ],
+  "note": "Observed source timestamps are about 3 hours ahead of UTC. Tick and candle histories use the same original timestamp scale; do not shift only one source. Historical offsets were not independently reconstructed."
+}

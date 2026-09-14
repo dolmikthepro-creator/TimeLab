@@ -1,0 +1,92 @@
+{
+  "version": "ev_execution_v1",
+  "boundaries": [
+    "2011-01-01",
+    "2018-01-01",
+    "2021-01-01",
+    "2024-01-01",
+    "2026-08-27"
+  ],
+  "symbols": [
+    "EURUSD",
+    "GBPUSD",
+    "USDJPY",
+    "USDCHF",
+    "AUDUSD",
+    "NZDUSD"
+  ],
+  "families": [
+    "impulse",
+    "impulse_short",
+    "pullback_long",
+    "inside_long"
+  ],
+  "entries": [
+    "open00",
+    "open02",
+    "confirm6",
+    "limit25"
+  ],
+  "exit_changes": [
+    {
+      "stop": 0.75
+    },
+    {
+      "stop": 1.5
+    },
+    {
+      "hold": 24
+    },
+    {
+      "hold": 72
+    },
+    {
+      "target": 2.0
+    },
+    {
+      "target": 3.0
+    },
+    {
+      "trail": 1.0
+    },
+    {
+      "trail": 1.0,
+      "hold": 72
+    }
+  ],
+  "filters": [
+    "normal_atr",
+    "volume",
+    "trend",
+    "no_friday",
+    "long",
+    "short",
+    "body_cap"
+  ],
+  "baseline": {
+    "family": "impulse",
+    "entry": "open00",
+    "stop": 1.0,
+    "hold": 48,
+    "target": 0.0,
+    "trail": 0.0,
+    "filter": "none"
+  },
+  "hashes": {
+    "ev_execution_engine.py": "2fb1236a6c115c20210b13a38b2aa9d284441a5d411ff86e8a77b43e2ccec5ce",
+    "alternative_pattern_search_v6.py": "592e1a2d7d2abb330f2fef033474a269896dec4d55a48c3611c0ff29461faff1",
+    "ev_patterns.py": "bf8fd85892297421f3e8f7d3e380814082bb497462191ede708446cbcad1d0e7",
+    "flag_patterns.py": "414471cce84dbbf28822b37021a957932a5c1be264b77db1a53c184324608f07",
+    "mt5_time_pattern_bridge.py": "a7def85dcd62765432549cfcf725c72421ccee67dd1fcba0044e685485ed50df",
+    "search_high_accuracy_patterns.py": "4cc5f2d8626f27756ad7e124a6a1a581f73d1a8040a167abccd0b06c98984723",
+    "candle_wick_volume_multitf_study.py": "73f426f58289d260ad4de2e20cb8de3c9a0d714097a60948a6c172e872d3722e"
+  },
+  "runner_sha": "28e2502cc0d23240bf24a376d0c29c83ded8220ef5b0c82f94ffa4c2b754f85b",
+  "cost_sha": "9b43f374fb799552fb8730876bfe4dcff02a769aab415e199586733daab0bdac",
+  "waves": "1: 4 families x 4 entry styles, stop1ATR and hold48 observed H1 bars. 2: best two distinct family/entry choices from wave1, each with eight exit changes. 3: best development config so far, seven single context filters. Baseline retained. No more than 39 unique configs, duplicates dropped. Full development ledger and reasons preserved. All 3 waves run whether improved or not, using development only.",
+  "selection": "N>=30/12/12 Train/Validation/Calibration. Rank by worst phase mean stress netR, then overall stress netR, then N. Economic flag also requires leave-one-symbol-out stress EV>0. Greedily keep up to three leaders with pair/entry/side Jaccard<.8 versus already selected development entries. Freeze these plus baseline before OldTest. No Test replacement. User requested iterative improvement; no promise of positive result.",
+  "history": "Read cache only; all bars >=2026-08-27 removed before features. Six long-history majors; USDCAD excluded from common portfolio because history starts 2025. D1 signal requires >=20 H1 bars and D1/H1 close agreement <=.1 ATR. H1 weekday gaps rejected, ordinary weekend gaps and <=2h rollover gaps permitted. Entire planned hold must stay within a split even if stop exits early.",
+  "execution": "D1 close known, then H1 entry. Open00=first subsequent market open, Open02=first open >=02:00 that trading date. Confirm6=first directional H1 close >=.05 daily ATR from session open in first6 bars, entry next open. Limit25=bid reference .25ATR pullback from session first open, expiry6 H1 bars; no positive gap improvement. H1 stops and targets: adverse stop wins if both touched; no TP credit on limit fill bar. Trail activates on >=1ATR favorable H1 close and moves only for next bar. Gap stop filled at worse open. Intrabar times approximate until tick check.",
+  "money": "Initial $10000; 0.5% current marked equity risk including base friction to initial stop; .01 lot step, 100000 base units/lot; max4 positions, one per pair, total initial risk2%, net directional USD risk proxy1%, gross notional10x equity. Quote-to-USD conversion uses contemporaneous price for USD-base pairs. Commission $7 round trip/lot. Snapshot spread and .2bps slippage. Financing is explicit adverse RESERVE 3% annual entry notional/calendar elapsed time, NOT historical swap. Stress doubles friction and uses10% annual financing. No account connection/orders.",
+  "inference": "4000 shared calendar-month bootstrap CIs. Conditional maxT monthly sign flips over actually tested development configurations, assumes symmetric monthly sums; not full correction for adaptive search path or previous waves. This is previously explored historical data, not untouched holdout. Marked equity sampled hourly; not tick-intrabar DD."
+}

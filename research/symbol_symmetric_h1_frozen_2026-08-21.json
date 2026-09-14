@@ -1,0 +1,36 @@
+﻿{
+  "protocol": "behavior fixed on Train; candidate selection on Validation with global BH-FDR; Test/tick archive unopened",
+  "train_period": "2011-01-01..2017-12-31",
+  "validation_period": "2018-01-01..2021-12-31",
+  "modeled_round_trip_cost_usd": 0.8500000000000001,
+  "notional_usd": 5000.0,
+  "fdr_q_limit": 0.1,
+  "candidates": [
+    {
+      "symbol": "BTCUSD",
+      "timeframe": "H1",
+      "analysis_mode": "symbol_symmetric_anomaly",
+      "pattern_family": "sequence2_1.5",
+      "behavior": "CONTINUATION",
+      "horizon_bars": 6,
+      "train_trades": 172,
+      "train_avg_r": 0.21257675,
+      "train_profit_factor": 1.33767893,
+      "validation_trades": 802,
+      "validation_avg_r": 0.21332408,
+      "validation_profit_factor": 1.32396917,
+      "validation_positive_folds_pct": 100.0,
+      "validation_worst_fold_r": 0.06903469,
+      "validation_p_value": 0.015889427480541493,
+      "validation_fdr_q": 0.8761402690555958,
+      "pretest_eligible": 1,
+      "modeled_round_trip_cost_usd": 0.87640495,
+      "modeled_round_trip_cost_bps": 1.7528099,
+      "score": 6.02008947,
+      "candidate_tier": "EXPLORATORY_CHAMPION",
+      "discovery_fdr_pass": 0,
+      "replication_id": "btcusd_h1_sequence2_1.5_continuation_6"
+    }
+  ],
+  "candidate_sha256": "F446C110C34E35D81721EFBC692A12597BE3BD6C4C191ED85DFD090CA5E0A1F1"
+}

@@ -1,0 +1,24 @@
+{
+  "sequence_selection": {
+    "EURUSD": "H24:medium:structure:exit0",
+    "GBPUSD": "H24:medium:two_closes:exit0",
+    "USDJPY": "H24:medium:structure:exit0",
+    "USDCHF": "H24:medium:structure:exit0",
+    "AUDUSD": "H24:medium:two_closes:exit0",
+    "NZDUSD": "H24:medium:two_closes:exit0",
+    "USDCAD": "H24:medium:structure:exit0"
+  },
+  "primary_selection": {
+    "EURUSD": "H24:strong:fade:exit0",
+    "GBPUSD": "H24:medium:fade:exit0",
+    "USDJPY": "H24:strong:fade:exit0",
+    "USDCHF": "H24:medium:structure:exit0",
+    "AUDUSD": "H24:medium:fade:exit0",
+    "NZDUSD": "H24:medium:fade:exit0",
+    "USDCAD": "H24:strong:fade:exit0"
+  },
+  "source_hash": "eb5e741286720c982eed20a4fd22e7cf9af79d6edbe12f77aba6bfc09ddf0d31",
+  "tick_helper_hash": "599e46f3836dd74195964668ecf92d631bf18c11ef6acc838d9dcb91afd0e04e",
+  "raw_trades_hash": "477048ca94f851d983cb0bdb80717d1b0a7435d8fa335ee2a82649b6d942de50",
+  "tick_window": "Apr1-Aug20 2026 broker wall clock; all selected exits intraday TP2R, actual bid/ask, first quote+1sec and separate+5min latency, max60sec stale, 3xactualspread stress. One risk-unit path per event, not a full tick account."
+}

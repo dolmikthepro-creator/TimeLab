@@ -1,0 +1,32 @@
+[
+  {
+    "wave": 1,
+    "reason": "Same shapes, change entry timing. Check whether avoiding the opening or demanding continuation retains EV after friction.",
+    "best": "impulse:confirm6:s1:h48:tp0:tr0:none",
+    "floor_stress_r": 0.06756035651932438,
+    "baseline_floor_stress_r": 0.06260584797678664,
+    "improvement_floor_r": 0.004954508542537733,
+    "economic_pass": true,
+    "tested_so_far": 16
+  },
+  {
+    "wave": 2,
+    "reason": "On two development leaders, alter stop, holding time, target or closed-bar trailing to retain large wins while limiting losses.",
+    "best": "impulse:open00:s1:h48:tp3:tr0:none",
+    "floor_stress_r": 0.11190373112215043,
+    "baseline_floor_stress_r": 0.06260584797678664,
+    "improvement_floor_r": 0.04929788314536379,
+    "economic_pass": true,
+    "tested_so_far": 32
+  },
+  {
+    "wave": 3,
+    "reason": "Check seven individual context filters; record reduced sample sizes and reject sparse/unstable improvements.",
+    "best": "impulse:open00:s1:h48:tp3:tr0:volume",
+    "floor_stress_r": 0.1417758563184511,
+    "baseline_floor_stress_r": 0.06260584797678664,
+    "improvement_floor_r": 0.07917000834166446,
+    "economic_pass": true,
+    "tested_so_far": 39
+  }
+]

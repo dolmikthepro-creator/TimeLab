@@ -1,0 +1,10 @@
+{
+  "selected": [
+    "H1:fade_reclaim:exit1",
+    "H1:continue_now:exit1",
+    "H1:fade_now:exit1"
+  ],
+  "status": "research_only",
+  "uses_late": false,
+  "dev_confirmed": 0
+}

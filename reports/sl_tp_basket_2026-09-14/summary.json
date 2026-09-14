@@ -1,0 +1,348 @@
+{
+  "eligible": 2023,
+  "by_symbol": {
+    "GBPUSD": 135,
+    "USDJPY": 228,
+    "XAUUSD": 1660
+  },
+  "cohort": {
+    "timeframe": "M30",
+    "candidates": 372,
+    "symbols": [
+      "GBPUSD",
+      "USDJPY",
+      "XAUUSD"
+    ],
+    "validation_start": "2023-05-25T00:00:00+00:00",
+    "validation_end_exclusive": "2024-12-17T00:00:00+00:00",
+    "common_validation_days": 572.0
+  },
+  "pretest_executable": 281,
+  "after_dedup": 82,
+  "selected_ids": [
+    3817,
+    2436,
+    1913,
+    1533,
+    3421,
+    5891,
+    48
+  ],
+  "selected_count": 7,
+  "policy": {
+    "max_candidates_per_symbol": 3,
+    "max_candidates": 9,
+    "minimum_validation_executed_trades": 20,
+    "entry_jaccard": 0.8,
+    "entry_containment": 0.95,
+    "weekly_pnl_correlation": 0.8,
+    "minimum_joint_active_weeks": 20,
+    "loss_week_jaccard": 0.7,
+    "minimum_joint_loss_weeks": 10,
+    "maximum_incremental_validation_dd_factor": 1.1,
+    "require_positive_incremental_validation_net": true,
+    "require_improved_validation_net_to_drawdown": true
+  },
+  "periods": {
+    "train": {
+      "start": "2018-06-15T09:00:00+00:00",
+      "end": "2023-03-25T00:00:00+00:00"
+    },
+    "validation": {
+      "start": "2023-05-25T00:00:00+00:00",
+      "end": "2024-12-17T00:00:00+00:00"
+    },
+    "test": {
+      "start": "2025-01-18T00:00:00+00:00",
+      "end": "2026-09-12T00:00:00+00:00"
+    }
+  },
+  "comparisons": {
+    "sl_tp": {
+      "train": {
+        "n": 1088,
+        "ev": 1.8906718133848883,
+        "total": 2057.0509329627585,
+        "dd": 325.39874112326834,
+        "pf": 1.257397255691041,
+        "positive_folds_pct": 100.0,
+        "ending_equity": 12057.05093296279,
+        "return_pct": 20.570509329627896,
+        "drawdown_pct": 3.099807370282133,
+        "rejected_conflicts": 2510,
+        "std": 21.6164681782237,
+        "mtm_close_dd_usd": 357.54054803744475,
+        "mtm_close_dd_pct": 3.398330150934534,
+        "net_to_mtm_dd": 5.753336074059288,
+        "double_cost_net": 1132.2509329627585,
+        "double_cost_return_pct": 11.322509329627586
+      },
+      "validation": {
+        "n": 564,
+        "ev": 2.685612555334075,
+        "total": 1514.6854812084184,
+        "dd": 143.1303848208841,
+        "pf": 1.4213047503390317,
+        "positive_folds_pct": 75.0,
+        "ending_equity": 11514.685481208408,
+        "return_pct": 15.146854812084065,
+        "drawdown_pct": 1.4211628626337787,
+        "rejected_conflicts": 1262,
+        "std": 19.666498063270005,
+        "mtm_close_dd_usd": 146.05307053210345,
+        "mtm_close_dd_pct": 1.3944326828328342,
+        "net_to_mtm_dd": 10.370788342142252,
+        "double_cost_net": 1035.2854812084183,
+        "double_cost_return_pct": 10.352854812084184
+      },
+      "test": {
+        "n": 676,
+        "ev": 2.6344236863595443,
+        "total": 1780.870411979052,
+        "dd": 267.76753845892205,
+        "pf": 1.3549043408511172,
+        "positive_folds_pct": 100.0,
+        "ending_equity": 11780.870411979071,
+        "return_pct": 17.80870411979072,
+        "drawdown_pct": 2.6589524812509735,
+        "rejected_conflicts": 750,
+        "std": 27.32575775495596,
+        "mtm_close_dd_usd": 502.3379130555368,
+        "mtm_close_dd_pct": 4.362761883128659,
+        "net_to_mtm_dd": 3.545164252378787,
+        "double_cost_net": 1206.270411979052,
+        "double_cost_return_pct": 12.062704119790519
+      }
+    },
+    "time": {
+      "train": {
+        "n": 993,
+        "ev": 1.8080287906985724,
+        "total": 1795.3725891636823,
+        "dd": 915.0564674383808,
+        "pf": 1.197061475213189,
+        "positive_folds_pct": 75.0,
+        "ending_equity": 11795.37258916367,
+        "return_pct": 17.953725891636687,
+        "drawdown_pct": 8.62158389074349,
+        "rejected_conflicts": 2605,
+        "std": 28.95289408031591,
+        "mtm_close_dd_usd": 911.8053587482027,
+        "mtm_close_dd_pct": 8.601226494371396,
+        "net_to_mtm_dd": 1.969030530406741,
+        "double_cost_net": 951.3225891636823,
+        "double_cost_return_pct": 9.513225891636823
+      },
+      "validation": {
+        "n": 494,
+        "ev": 3.2830982940455367,
+        "total": 1621.8505572584952,
+        "dd": 259.1514697277523,
+        "pf": 1.3995697589289349,
+        "positive_folds_pct": 100.0,
+        "ending_equity": 11621.85055725849,
+        "return_pct": 16.218505572584906,
+        "drawdown_pct": 2.450412347420295,
+        "rejected_conflicts": 1332,
+        "std": 27.498480915193834,
+        "mtm_close_dd_usd": 284.63174878699647,
+        "mtm_close_dd_pct": 2.6868924555729414,
+        "net_to_mtm_dd": 5.698066235303228,
+        "double_cost_net": 1201.9505572584953,
+        "double_cost_return_pct": 12.019505572584954
+      },
+      "test": {
+        "n": 590,
+        "ev": 3.391093567474923,
+        "total": 2000.7452048102048,
+        "dd": 330.5622396769693,
+        "pf": 1.3336566707500441,
+        "positive_folds_pct": 100.0,
+        "ending_equity": 12000.745204810213,
+        "return_pct": 20.007452048102124,
+        "drawdown_pct": 2.946451470489437,
+        "rejected_conflicts": 836,
+        "std": 36.554741636662065,
+        "mtm_close_dd_usd": 607.6296249813859,
+        "mtm_close_dd_pct": 5.290630529774722,
+        "net_to_mtm_dd": 3.292705165373554,
+        "double_cost_net": 1499.2452048102048,
+        "double_cost_return_pct": 14.992452048102047
+      }
+    }
+  },
+  "contributions": [
+    {
+      "variant": "sl_tp",
+      "period": "train",
+      "symbol": "GBPUSD",
+      "n": 118,
+      "net": 42.997339738162516,
+      "gross_loss": 298.68161442548217,
+      "ev": 0.3643842350691739
+    },
+    {
+      "variant": "sl_tp",
+      "period": "train",
+      "symbol": "USDJPY",
+      "n": 375,
+      "net": 338.27696502722415,
+      "gross_loss": 2460.903216442681,
+      "ev": 0.9020719067392644
+    },
+    {
+      "variant": "sl_tp",
+      "period": "train",
+      "symbol": "XAUUSD",
+      "n": 595,
+      "net": 1675.7766281973716,
+      "gross_loss": 5232.151240443637,
+      "ev": 2.8164313078947423
+    },
+    {
+      "variant": "sl_tp",
+      "period": "validation",
+      "symbol": "GBPUSD",
+      "n": 98,
+      "net": 42.06755430931321,
+      "gross_loss": 247.31105658693878,
+      "ev": 0.42926075825829807
+    },
+    {
+      "variant": "sl_tp",
+      "period": "validation",
+      "symbol": "USDJPY",
+      "n": 227,
+      "net": 379.2462220057023,
+      "gross_loss": 1493.214823079746,
+      "ev": 1.670688202668292
+    },
+    {
+      "variant": "sl_tp",
+      "period": "validation",
+      "symbol": "XAUUSD",
+      "n": 239,
+      "net": 1093.371704893403,
+      "gross_loss": 1854.6993818323194,
+      "ev": 4.574777007922188
+    },
+    {
+      "variant": "sl_tp",
+      "period": "test",
+      "symbol": "GBPUSD",
+      "n": 109,
+      "net": 87.67820118148387,
+      "gross_loss": 265.38162922272926,
+      "ev": 0.8043871668026044
+    },
+    {
+      "variant": "sl_tp",
+      "period": "test",
+      "symbol": "USDJPY",
+      "n": 236,
+      "net": 341.0077161031391,
+      "gross_loss": 1415.533070060137,
+      "ev": 1.4449479495895725
+    },
+    {
+      "variant": "sl_tp",
+      "period": "test",
+      "symbol": "XAUUSD",
+      "n": 331,
+      "net": 1352.1844946944293,
+      "gross_loss": 3336.9738047242736,
+      "ev": 4.08514953079888
+    },
+    {
+      "variant": "time",
+      "period": "train",
+      "symbol": "GBPUSD",
+      "n": 103,
+      "net": 38.44048137150348,
+      "gross_loss": 517.6240248698613,
+      "ev": 0.37320855700488814
+    },
+    {
+      "variant": "time",
+      "period": "train",
+      "symbol": "USDJPY",
+      "n": 336,
+      "net": 171.7307965735906,
+      "gross_loss": 2433.065911862195,
+      "ev": 0.5111035612309244
+    },
+    {
+      "variant": "time",
+      "period": "train",
+      "symbol": "XAUUSD",
+      "n": 554,
+      "net": 1585.2013112185882,
+      "gross_loss": 6160.033441449177,
+      "ev": 2.861374207975791
+    },
+    {
+      "variant": "time",
+      "period": "validation",
+      "symbol": "GBPUSD",
+      "n": 83,
+      "net": 233.42154284943828,
+      "gross_loss": 284.54659107129794,
+      "ev": 2.812307745173955
+    },
+    {
+      "variant": "time",
+      "period": "validation",
+      "symbol": "USDJPY",
+      "n": 195,
+      "net": 434.36118081409006,
+      "gross_loss": 1361.6899822340733,
+      "ev": 2.2274932349440517
+    },
+    {
+      "variant": "time",
+      "period": "validation",
+      "symbol": "XAUUSD",
+      "n": 216,
+      "net": 954.0678335949667,
+      "gross_loss": 2412.7556827801263,
+      "ev": 4.416980711087809
+    },
+    {
+      "variant": "time",
+      "period": "test",
+      "symbol": "GBPUSD",
+      "n": 94,
+      "net": 135.42100174169846,
+      "gross_loss": 307.33485280395587,
+      "ev": 1.4406489546989198
+    },
+    {
+      "variant": "time",
+      "period": "test",
+      "symbol": "USDJPY",
+      "n": 212,
+      "net": 211.98521346079892,
+      "gross_loss": 1573.2539316219331,
+      "ev": 0.9999302521735798
+    },
+    {
+      "variant": "time",
+      "period": "test",
+      "symbol": "XAUUSD",
+      "n": 284,
+      "net": 1653.338989607707,
+      "gross_loss": 4115.8302301037,
+      "ev": 5.8216161605905175
+    }
+  ],
+  "selection_counts": {
+    "duplicate_entries": 134,
+    "correlated_weekly_pnl": 60,
+    "coincident_loss_weeks": 5,
+    "symbol_seed": 3,
+    "no_incremental_validation_benefit": 9,
+    "added_validation_improvement": 4,
+    "basket_size_limit": 66,
+    "insufficient_or_nonpositive_pretest_execution": 91
+  }
+}

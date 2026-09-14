@@ -1,0 +1,9 @@
+{
+  "selected": [
+    "london_fade_monthend",
+    "london_pre_usd",
+    "tokyo_pre_gotobi"
+  ],
+  "uses_late_for_selection": false,
+  "status": "research_only"
+}

@@ -1,0 +1,3878 @@
+[
+  {
+    "id": 1884,
+    "status": "duplicate_entries",
+    "against_id": 1996,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.9385523726219113,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.9739417355483209,
+      "joint_active_weeks": 231,
+      "joint_loss_weeks": 95,
+      "loss_week_jaccard": 0.8636363636363636
+    }
+  },
+  {
+    "id": 2260,
+    "status": "duplicate_entries",
+    "against_id": 1913,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.9047619047619048,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.9697964075597286,
+      "joint_active_weeks": 122,
+      "joint_loss_weeks": 66,
+      "loss_week_jaccard": 0.8148148148148148
+    }
+  },
+  {
+    "id": 2287,
+    "status": "duplicate_entries",
+    "against_id": 3023,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.9518685188808452,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.9741307834061471,
+      "joint_active_weeks": 233,
+      "joint_loss_weeks": 89,
+      "loss_week_jaccard": 0.839622641509434
+    }
+  },
+  {
+    "id": 1637,
+    "status": "duplicate_entries",
+    "against_id": 1913,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.852017937219731,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.925870304633933,
+      "joint_active_weeks": 121,
+      "joint_loss_weeks": 60,
+      "loss_week_jaccard": 0.6976744186046512
+    }
+  },
+  {
+    "id": 4620,
+    "status": "duplicate_entries",
+    "against_id": 3421,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8333333333333334,
+      "entry_containment": 0.926829268292683,
+      "weekly_correlation": 0.9623821692991402,
+      "joint_active_weeks": 110,
+      "joint_loss_weeks": 70,
+      "loss_week_jaccard": 0.813953488372093
+    }
+  },
+  {
+    "id": 2086,
+    "status": "duplicate_entries",
+    "against_id": 1996,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8227558604917096,
+      "entry_containment": 0.9440192433850864,
+      "weekly_correlation": 0.883273681838476,
+      "joint_active_weeks": 233,
+      "joint_loss_weeks": 84,
+      "loss_week_jaccard": 0.6774193548387096
+    }
+  },
+  {
+    "id": 5233,
+    "status": "correlated_weekly_pnl",
+    "against_id": 1975,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.5397489539748954,
+      "entry_containment": 0.7771084337349398,
+      "weekly_correlation": 0.8280997332441549,
+      "joint_active_weeks": 80,
+      "joint_loss_weeks": 29,
+      "loss_week_jaccard": 0.58
+    }
+  },
+  {
+    "id": 2157,
+    "status": "duplicate_entries",
+    "against_id": 3023,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8972803756603405,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.9317512342334826,
+      "joint_active_weeks": 230,
+      "joint_loss_weeks": 83,
+      "loss_week_jaccard": 0.7830188679245284
+    }
+  },
+  {
+    "id": 1220,
+    "status": "correlated_weekly_pnl",
+    "against_id": 1973,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.7736598279285242,
+      "entry_containment": 0.8842662632375189,
+      "weekly_correlation": 0.8679186548572974,
+      "joint_active_weeks": 230,
+      "joint_loss_weeks": 80,
+      "loss_week_jaccard": 0.7207207207207207
+    }
+  },
+  {
+    "id": 1742,
+    "status": "duplicate_entries",
+    "against_id": 1996,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8644373247897477,
+      "entry_containment": 0.9440192433850864,
+      "weekly_correlation": 0.9141276862189389,
+      "joint_active_weeks": 232,
+      "joint_loss_weeks": 87,
+      "loss_week_jaccard": 0.7372881355932204
+    }
+  },
+  {
+    "id": 2001,
+    "status": "duplicate_entries",
+    "against_id": 1955,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.9282689912826899,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.9603572738926313,
+      "joint_active_weeks": 229,
+      "joint_loss_weeks": 89,
+      "loss_week_jaccard": 0.839622641509434
+    }
+  },
+  {
+    "id": 2724,
+    "status": "correlated_weekly_pnl",
+    "against_id": 1996,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.7344621897248412,
+      "entry_containment": 0.8594911056068453,
+      "weekly_correlation": 0.8551763490397801,
+      "joint_active_weeks": 230,
+      "joint_loss_weeks": 87,
+      "loss_week_jaccard": 0.71900826446281
+    }
+  },
+  {
+    "id": 2003,
+    "status": "correlated_weekly_pnl",
+    "against_id": 3023,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.6795888928957807,
+      "entry_containment": 0.8965271170313986,
+      "weekly_correlation": 0.8394899135756178,
+      "joint_active_weeks": 228,
+      "joint_loss_weeks": 78,
+      "loss_week_jaccard": 0.6964285714285714
+    }
+  },
+  {
+    "id": 3007,
+    "status": "coincident_loss_weeks",
+    "against_id": 1996,
+    "details": {
+      "reason": "coincident_loss_weeks",
+      "entry_jaccard": 0.6700924974306269,
+      "entry_containment": 0.9177927927927928,
+      "weekly_correlation": 0.797005614532546,
+      "joint_active_weeks": 223,
+      "joint_loss_weeks": 86,
+      "loss_week_jaccard": 0.7166666666666667
+    }
+  },
+  {
+    "id": 1798,
+    "status": "duplicate_entries",
+    "against_id": 3023,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.6464488358442575,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.8024661643709913,
+      "joint_active_weeks": 225,
+      "joint_loss_weeks": 71,
+      "loss_week_jaccard": 0.6016949152542372
+    }
+  },
+  {
+    "id": 3159,
+    "status": "correlated_weekly_pnl",
+    "against_id": 1996,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.7230737788677702,
+      "entry_containment": 0.9170554691550026,
+      "weekly_correlation": 0.834915985573385,
+      "joint_active_weeks": 226,
+      "joint_loss_weeks": 83,
+      "loss_week_jaccard": 0.6916666666666667
+    }
+  },
+  {
+    "id": 1829,
+    "status": "duplicate_entries",
+    "against_id": 1533,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.9016901408450704,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.9669360728195213,
+      "joint_active_weeks": 224,
+      "joint_loss_weeks": 88,
+      "loss_week_jaccard": 0.88
+    }
+  },
+  {
+    "id": 3036,
+    "status": "correlated_weekly_pnl",
+    "against_id": 3421,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.7591836734693878,
+      "entry_containment": 0.9073170731707317,
+      "weekly_correlation": 0.9564449980450956,
+      "joint_active_weeks": 110,
+      "joint_loss_weeks": 68,
+      "loss_week_jaccard": 0.723404255319149
+    }
+  },
+  {
+    "id": 3653,
+    "status": "correlated_weekly_pnl",
+    "against_id": 1975,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.6707818930041153,
+      "entry_containment": 0.806930693069307,
+      "weekly_correlation": 0.8439376726995617,
+      "joint_active_weeks": 86,
+      "joint_loss_weeks": 31,
+      "loss_week_jaccard": 0.5740740740740741
+    }
+  },
+  {
+    "id": 4429,
+    "status": "duplicate_entries",
+    "against_id": 4360,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.9507798960138648,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.9178278288504605,
+      "joint_active_weeks": 179,
+      "joint_loss_weeks": 72,
+      "loss_week_jaccard": 0.75
+    }
+  },
+  {
+    "id": 5304,
+    "status": "correlated_weekly_pnl",
+    "against_id": 3421,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.6779026217228464,
+      "entry_containment": 0.8829268292682927,
+      "weekly_correlation": 0.9430571254198478,
+      "joint_active_weeks": 108,
+      "joint_loss_weeks": 65,
+      "loss_week_jaccard": 0.6701030927835051
+    }
+  },
+  {
+    "id": 2500,
+    "status": "duplicate_entries",
+    "against_id": 3421,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8913043478260869,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.933476281015776,
+      "joint_active_weeks": 116,
+      "joint_loss_weeks": 74,
+      "loss_week_jaccard": 0.8705882352941177
+    }
+  },
+  {
+    "id": 2233,
+    "status": "duplicate_entries",
+    "against_id": 2341,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8925568358766739,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.9676904946006416,
+      "joint_active_weeks": 222,
+      "joint_loss_weeks": 85,
+      "loss_week_jaccard": 0.8415841584158416
+    }
+  },
+  {
+    "id": 5207,
+    "status": "duplicate_entries",
+    "against_id": 3421,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.9024390243902439,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.9125900169903034,
+      "joint_active_weeks": 111,
+      "joint_loss_weeks": 74,
+      "loss_week_jaccard": 0.961038961038961
+    }
+  },
+  {
+    "id": 3411,
+    "status": "duplicate_entries",
+    "against_id": 1996,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.6884485666104553,
+      "entry_containment": 0.9502473086994472,
+      "weekly_correlation": 0.8056086375110618,
+      "joint_active_weeks": 220,
+      "joint_loss_weeks": 84,
+      "loss_week_jaccard": 0.6885245901639344
+    }
+  },
+  {
+    "id": 2041,
+    "status": "duplicate_entries",
+    "against_id": 1996,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8128631536766179,
+      "entry_containment": 0.9065921787709498,
+      "weekly_correlation": 0.9090646368814027,
+      "joint_active_weeks": 231,
+      "joint_loss_weeks": 91,
+      "loss_week_jaccard": 0.7777777777777778
+    }
+  },
+  {
+    "id": 1943,
+    "status": "correlated_weekly_pnl",
+    "against_id": 3023,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.6243233489714904,
+      "entry_containment": 0.8892315600102801,
+      "weekly_correlation": 0.8137748921110203,
+      "joint_active_weeks": 228,
+      "joint_loss_weeks": 78,
+      "loss_week_jaccard": 0.6842105263157895
+    }
+  },
+  {
+    "id": 1562,
+    "status": "correlated_weekly_pnl",
+    "against_id": 3023,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.7784560143626571,
+      "entry_containment": 0.9042752867570386,
+      "weekly_correlation": 0.8870704607317552,
+      "joint_active_weeks": 233,
+      "joint_loss_weeks": 81,
+      "loss_week_jaccard": 0.7105263157894737
+    }
+  },
+  {
+    "id": 1470,
+    "status": "duplicate_entries",
+    "against_id": 3023,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.7143416161220896,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.8313924772564538,
+      "joint_active_weeks": 227,
+      "joint_loss_weeks": 74,
+      "loss_week_jaccard": 0.6379310344827587
+    }
+  },
+  {
+    "id": 2182,
+    "status": "duplicate_entries",
+    "against_id": 1955,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8667441860465116,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.932611261101797,
+      "joint_active_weeks": 229,
+      "joint_loss_weeks": 86,
+      "loss_week_jaccard": 0.7747747747747747
+    }
+  },
+  {
+    "id": 2005,
+    "status": "duplicate_entries",
+    "against_id": 3023,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8395617296028175,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.9029020960411883,
+      "joint_active_weeks": 229,
+      "joint_loss_weeks": 81,
+      "loss_week_jaccard": 0.7641509433962265
+    }
+  },
+  {
+    "id": 1908,
+    "status": "duplicate_entries",
+    "against_id": 3023,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8647776183644189,
+      "entry_containment": 0.9434552925063588,
+      "weekly_correlation": 0.896766142680403,
+      "joint_active_weeks": 236,
+      "joint_loss_weeks": 89,
+      "loss_week_jaccard": 0.7946428571428571
+    }
+  },
+  {
+    "id": 1483,
+    "status": "correlated_weekly_pnl",
+    "against_id": 1973,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.4869917132395452,
+      "entry_containment": 0.6738666666666666,
+      "weekly_correlation": 0.8557640402243215,
+      "joint_active_weeks": 233,
+      "joint_loss_weeks": 81,
+      "loss_week_jaccard": 0.648
+    }
+  },
+  {
+    "id": 2068,
+    "status": "duplicate_entries",
+    "against_id": 3023,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8248384781048098,
+      "entry_containment": 0.9088392327466878,
+      "weekly_correlation": 0.9089201253729876,
+      "joint_active_weeks": 234,
+      "joint_loss_weeks": 88,
+      "loss_week_jaccard": 0.8
+    }
+  },
+  {
+    "id": 3094,
+    "status": "duplicate_entries",
+    "against_id": 1996,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.751838621559151,
+      "entry_containment": 0.9505844845908608,
+      "weekly_correlation": 0.8395972257421151,
+      "joint_active_weeks": 223,
+      "joint_loss_weeks": 84,
+      "loss_week_jaccard": 0.7
+    }
+  },
+  {
+    "id": 2160,
+    "status": "duplicate_entries",
+    "against_id": 1996,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8742619724469713,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.9411343468930934,
+      "joint_active_weeks": 230,
+      "joint_loss_weeks": 93,
+      "loss_week_jaccard": 0.8303571428571429
+    }
+  },
+  {
+    "id": 4685,
+    "status": "duplicate_entries",
+    "against_id": 3421,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.9658536585365853,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.9560741033184805,
+      "joint_active_weeks": 114,
+      "joint_loss_weeks": 74,
+      "loss_week_jaccard": 0.9487179487179487
+    }
+  },
+  {
+    "id": 2714,
+    "status": "duplicate_entries",
+    "against_id": 1996,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8111111111111111,
+      "entry_containment": 0.9515494343334973,
+      "weekly_correlation": 0.8803233460865351,
+      "joint_active_weeks": 229,
+      "joint_loss_weeks": 91,
+      "loss_week_jaccard": 0.7583333333333333
+    }
+  },
+  {
+    "id": 4169,
+    "status": "duplicate_entries",
+    "against_id": 4360,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.9037891268533773,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.8646265694552475,
+      "joint_active_weeks": 177,
+      "joint_loss_weeks": 69,
+      "loss_week_jaccard": 0.6699029126213593
+    }
+  },
+  {
+    "id": 2088,
+    "status": "duplicate_entries",
+    "against_id": 2341,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.6770476487075677,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.9066431392976878,
+      "joint_active_weeks": 213,
+      "joint_loss_weeks": 78,
+      "loss_week_jaccard": 0.7289719626168224
+    }
+  },
+  {
+    "id": 2649,
+    "status": "correlated_weekly_pnl",
+    "against_id": 2341,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.7304347826086957,
+      "entry_containment": 0.9133744110184849,
+      "weekly_correlation": 0.8504015897898545,
+      "joint_active_weeks": 214,
+      "joint_loss_weeks": 80,
+      "loss_week_jaccard": 0.7407407407407407
+    }
+  },
+  {
+    "id": 2686,
+    "status": "duplicate_entries",
+    "against_id": 1973,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.6736877866485477,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.6986089245103844,
+      "joint_active_weeks": 233,
+      "joint_loss_weeks": 77,
+      "loss_week_jaccard": 0.5833333333333334
+    }
+  },
+  {
+    "id": 2440,
+    "status": "correlated_weekly_pnl",
+    "against_id": 1996,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.7561610899619314,
+      "entry_containment": 0.9002862595419847,
+      "weekly_correlation": 0.8717291930409361,
+      "joint_active_weeks": 230,
+      "joint_loss_weeks": 88,
+      "loss_week_jaccard": 0.7213114754098361
+    }
+  },
+  {
+    "id": 2864,
+    "status": "correlated_weekly_pnl",
+    "against_id": 1955,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.7211678832116788,
+      "entry_containment": 0.8855691664176875,
+      "weekly_correlation": 0.8718058691586964,
+      "joint_active_weeks": 224,
+      "joint_loss_weeks": 87,
+      "loss_week_jaccard": 0.7909090909090909
+    }
+  },
+  {
+    "id": 2225,
+    "status": "coincident_loss_weeks",
+    "against_id": 1533,
+    "details": {
+      "reason": "coincident_loss_weeks",
+      "entry_jaccard": 0.5116279069767442,
+      "entry_containment": 0.7685589519650655,
+      "weekly_correlation": 0.7615191794109489,
+      "joint_active_weeks": 212,
+      "joint_loss_weeks": 75,
+      "loss_week_jaccard": 0.7009345794392523
+    }
+  },
+  {
+    "id": 3263,
+    "status": "correlated_weekly_pnl",
+    "against_id": 1996,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.7000597490539733,
+      "entry_containment": 0.8869543275296492,
+      "weekly_correlation": 0.81246080354464,
+      "joint_active_weeks": 228,
+      "joint_loss_weeks": 86,
+      "loss_week_jaccard": 0.7107438016528925
+    }
+  },
+  {
+    "id": 2526,
+    "status": "duplicate_entries",
+    "against_id": 2341,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.9062941010443127,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.9657186796162581,
+      "joint_active_weeks": 227,
+      "joint_loss_weeks": 91,
+      "loss_week_jaccard": 0.8504672897196262
+    }
+  },
+  {
+    "id": 3208,
+    "status": "correlated_weekly_pnl",
+    "against_id": 3421,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.5441176470588235,
+      "entry_containment": 0.7219512195121951,
+      "weekly_correlation": 0.8593243031602441,
+      "joint_active_weeks": 91,
+      "joint_loss_weeks": 54,
+      "loss_week_jaccard": 0.5510204081632653
+    }
+  },
+  {
+    "id": 2531,
+    "status": "coincident_loss_weeks",
+    "against_id": 1996,
+    "details": {
+      "reason": "coincident_loss_weeks",
+      "entry_jaccard": 0.651083467094703,
+      "entry_containment": 0.887582056892779,
+      "weekly_correlation": 0.7884799170777904,
+      "joint_active_weeks": 225,
+      "joint_loss_weeks": 86,
+      "loss_week_jaccard": 0.7166666666666667
+    }
+  },
+  {
+    "id": 7542,
+    "status": "duplicate_entries",
+    "against_id": 7790,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8083832335329342,
+      "entry_containment": 0.9080717488789237,
+      "weekly_correlation": 0.9426096757213769,
+      "joint_active_weeks": 117,
+      "joint_loss_weeks": 58,
+      "loss_week_jaccard": 0.7435897435897436
+    }
+  },
+  {
+    "id": 2825,
+    "status": "correlated_weekly_pnl",
+    "against_id": 1996,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.6947452868030486,
+      "entry_containment": 0.8934743358266701,
+      "weekly_correlation": 0.8408689822197546,
+      "joint_active_weeks": 230,
+      "joint_loss_weeks": 85,
+      "loss_week_jaccard": 0.68
+    }
+  },
+  {
+    "id": 4697,
+    "status": "correlated_weekly_pnl",
+    "against_id": 3421,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.7083333333333334,
+      "entry_containment": 0.8292682926829268,
+      "weekly_correlation": 0.866270415025295,
+      "joint_active_weeks": 107,
+      "joint_loss_weeks": 68,
+      "loss_week_jaccard": 0.7157894736842105
+    }
+  },
+  {
+    "id": 2149,
+    "status": "correlated_weekly_pnl",
+    "against_id": 1533,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.6568789959744258,
+      "entry_containment": 0.866604186191815,
+      "weekly_correlation": 0.8344919002904437,
+      "joint_active_weeks": 220,
+      "joint_loss_weeks": 71,
+      "loss_week_jaccard": 0.6513761467889908
+    }
+  },
+  {
+    "id": 4426,
+    "status": "duplicate_entries",
+    "against_id": 4360,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8534536403235843,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.8374731790646391,
+      "joint_active_weeks": 177,
+      "joint_loss_weeks": 69,
+      "loss_week_jaccard": 0.6106194690265486
+    }
+  },
+  {
+    "id": 1926,
+    "status": "duplicate_entries",
+    "against_id": 3023,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.7787125807082763,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.8709155955119687,
+      "joint_active_weeks": 228,
+      "joint_loss_weeks": 79,
+      "loss_week_jaccard": 0.7181818181818181
+    }
+  },
+  {
+    "id": 2845,
+    "status": "correlated_weekly_pnl",
+    "against_id": 1996,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.7764442636289667,
+      "entry_containment": 0.9175480769230769,
+      "weekly_correlation": 0.8526443361106285,
+      "joint_active_weeks": 230,
+      "joint_loss_weeks": 86,
+      "loss_week_jaccard": 0.7166666666666667
+    }
+  },
+  {
+    "id": 2138,
+    "status": "duplicate_entries",
+    "against_id": 1487,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8508634222919937,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.7394403524082374,
+      "joint_active_weeks": 278,
+      "joint_loss_weeks": 150,
+      "loss_week_jaccard": 0.7075471698113207
+    }
+  },
+  {
+    "id": 2458,
+    "status": "correlated_weekly_pnl",
+    "against_id": 3023,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.7682598451699765,
+      "entry_containment": 0.8931715906867541,
+      "weekly_correlation": 0.8276223686605492,
+      "joint_active_weeks": 235,
+      "joint_loss_weeks": 86,
+      "loss_week_jaccard": 0.7226890756302521
+    }
+  },
+  {
+    "id": 5039,
+    "status": "correlated_weekly_pnl",
+    "against_id": 2890,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.7408272181454303,
+      "entry_containment": 0.8522640061396777,
+      "weekly_correlation": 0.8534386797429546,
+      "joint_active_weeks": 239,
+      "joint_loss_weeks": 87,
+      "loss_week_jaccard": 0.6692307692307692
+    }
+  },
+  {
+    "id": 2937,
+    "status": "coincident_loss_weeks",
+    "against_id": 1955,
+    "details": {
+      "reason": "coincident_loss_weeks",
+      "entry_jaccard": 0.4689922480620155,
+      "entry_containment": 0.7037156704361874,
+      "weekly_correlation": 0.798818735298128,
+      "joint_active_weeks": 215,
+      "joint_loss_weeks": 82,
+      "loss_week_jaccard": 0.7387387387387387
+    }
+  },
+  {
+    "id": 3146,
+    "status": "correlated_weekly_pnl",
+    "against_id": 2890,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.6984974958263773,
+      "entry_containment": 0.8455941794664511,
+      "weekly_correlation": 0.8387300160536159,
+      "joint_active_weeks": 238,
+      "joint_loss_weeks": 84,
+      "loss_week_jaccard": 0.6176470588235294
+    }
+  },
+  {
+    "id": 2754,
+    "status": "correlated_weekly_pnl",
+    "against_id": 1996,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.662207987942728,
+      "entry_containment": 0.8270588235294117,
+      "weekly_correlation": 0.8147818017278788,
+      "joint_active_weeks": 230,
+      "joint_loss_weeks": 86,
+      "loss_week_jaccard": 0.7166666666666667
+    }
+  },
+  {
+    "id": 2045,
+    "status": "correlated_weekly_pnl",
+    "against_id": 3023,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.6944491310949891,
+      "entry_containment": 0.8345498783454988,
+      "weekly_correlation": 0.8622964900318832,
+      "joint_active_weeks": 233,
+      "joint_loss_weeks": 84,
+      "loss_week_jaccard": 0.7
+    }
+  },
+  {
+    "id": 1730,
+    "status": "correlated_weekly_pnl",
+    "against_id": 3023,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.731004681310767,
+      "entry_containment": 0.901621141461248,
+      "weekly_correlation": 0.8649445654352195,
+      "joint_active_weeks": 230,
+      "joint_loss_weeks": 80,
+      "loss_week_jaccard": 0.7207207207207207
+    }
+  },
+  {
+    "id": 6404,
+    "status": "correlated_weekly_pnl",
+    "against_id": 2890,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.7760771918150058,
+      "entry_containment": 0.8926521239954076,
+      "weekly_correlation": 0.8377270847492413,
+      "joint_active_weeks": 240,
+      "joint_loss_weeks": 87,
+      "loss_week_jaccard": 0.6590909090909091
+    }
+  },
+  {
+    "id": 5662,
+    "status": "correlated_weekly_pnl",
+    "against_id": 3421,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.578544061302682,
+      "entry_containment": 0.7365853658536585,
+      "weekly_correlation": 0.8324451216817363,
+      "joint_active_weeks": 101,
+      "joint_loss_weeks": 60,
+      "loss_week_jaccard": 0.5714285714285714
+    }
+  },
+  {
+    "id": 2741,
+    "status": "duplicate_entries",
+    "against_id": 3291,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.9581589958158996,
+      "entry_containment": 0.9828326180257511,
+      "weekly_correlation": 0.982388913557431,
+      "joint_active_weeks": 138,
+      "joint_loss_weeks": 74,
+      "loss_week_jaccard": 0.9367088607594937
+    }
+  },
+  {
+    "id": 1529,
+    "status": "duplicate_entries",
+    "against_id": 1544,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.961081081081081,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.9106796350605653,
+      "joint_active_weeks": 246,
+      "joint_loss_weeks": 101,
+      "loss_week_jaccard": 0.7890625
+    }
+  },
+  {
+    "id": 2265,
+    "status": "correlated_weekly_pnl",
+    "against_id": 3023,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.7342881213142376,
+      "entry_containment": 0.8526707102328311,
+      "weekly_correlation": 0.8459917158728529,
+      "joint_active_weeks": 234,
+      "joint_loss_weeks": 87,
+      "loss_week_jaccard": 0.71900826446281
+    }
+  },
+  {
+    "id": 3601,
+    "status": "duplicate_entries",
+    "against_id": 3291,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8711538461538462,
+      "entry_containment": 0.9721030042918455,
+      "weekly_correlation": 0.933516687397857,
+      "joint_active_weeks": 138,
+      "joint_loss_weeks": 69,
+      "loss_week_jaccard": 0.8023255813953488
+    }
+  },
+  {
+    "id": 4285,
+    "status": "correlated_weekly_pnl",
+    "against_id": 4913,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.6521739130434783,
+      "entry_containment": 0.8875739644970414,
+      "weekly_correlation": 0.812948715600533,
+      "joint_active_weeks": 92,
+      "joint_loss_weeks": 53,
+      "loss_week_jaccard": 0.5955056179775281
+    }
+  },
+  {
+    "id": 7035,
+    "status": "duplicate_entries",
+    "against_id": 3936,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.9705882352941176,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.8411577491617162,
+      "joint_active_weeks": 97,
+      "joint_loss_weeks": 40,
+      "loss_week_jaccard": 0.7272727272727273
+    }
+  },
+  {
+    "id": 3617,
+    "status": "correlated_weekly_pnl",
+    "against_id": 1913,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.7285067873303167,
+      "entry_containment": 0.8473684210526315,
+      "weekly_correlation": 0.8055288277190114,
+      "joint_active_weeks": 113,
+      "joint_loss_weeks": 53,
+      "loss_week_jaccard": 0.6235294117647059
+    }
+  },
+  {
+    "id": 3676,
+    "status": "duplicate_entries",
+    "against_id": 4611,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.9544973544973545,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.9270752810398409,
+      "joint_active_weeks": 249,
+      "joint_loss_weeks": 125,
+      "loss_week_jaccard": 0.8389261744966443
+    }
+  },
+  {
+    "id": 3774,
+    "status": "duplicate_entries",
+    "against_id": 2890,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8643349231584526,
+      "entry_containment": 0.936280137772675,
+      "weekly_correlation": 0.863787475242674,
+      "joint_active_weeks": 239,
+      "joint_loss_weeks": 89,
+      "loss_week_jaccard": 0.6793893129770993
+    }
+  },
+  {
+    "id": 2325,
+    "status": "duplicate_entries",
+    "against_id": 1955,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8132227798385337,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.9006785072575493,
+      "joint_active_weeks": 229,
+      "joint_loss_weeks": 85,
+      "loss_week_jaccard": 0.7391304347826086
+    }
+  },
+  {
+    "id": 6814,
+    "status": "correlated_weekly_pnl",
+    "against_id": 7790,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.7775590551181102,
+      "entry_containment": 0.8856502242152466,
+      "weekly_correlation": 0.8920413918839841,
+      "joint_active_weeks": 116,
+      "joint_loss_weeks": 58,
+      "loss_week_jaccard": 0.7160493827160493
+    }
+  },
+  {
+    "id": 2320,
+    "status": "duplicate_entries",
+    "against_id": 3291,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.944206008583691,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.930043500254827,
+      "joint_active_weeks": 134,
+      "joint_loss_weeks": 66,
+      "loss_week_jaccard": 0.7857142857142857
+    }
+  },
+  {
+    "id": 4164,
+    "status": "duplicate_entries",
+    "against_id": 4360,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.959533357637623,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.8844876668555712,
+      "joint_active_weeks": 178,
+      "joint_loss_weeks": 76,
+      "loss_week_jaccard": 0.8351648351648352
+    }
+  },
+  {
+    "id": 2044,
+    "status": "duplicate_entries",
+    "against_id": 2436,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.9481268011527377,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.953762729120649,
+      "joint_active_weeks": 178,
+      "joint_loss_weeks": 72,
+      "loss_week_jaccard": 0.8275862068965517
+    }
+  },
+  {
+    "id": 2082,
+    "status": "duplicate_entries",
+    "against_id": 3291,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.9037656903765691,
+      "entry_containment": 0.972972972972973,
+      "weekly_correlation": 0.9163624550062175,
+      "joint_active_weeks": 133,
+      "joint_loss_weeks": 65,
+      "loss_week_jaccard": 0.7386363636363636
+    }
+  },
+  {
+    "id": 4693,
+    "status": "correlated_weekly_pnl",
+    "against_id": 4143,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.7283842794759825,
+      "entry_containment": 0.8778947368421053,
+      "weekly_correlation": 0.8432161566558618,
+      "joint_active_weeks": 250,
+      "joint_loss_weeks": 131,
+      "loss_week_jaccard": 0.7158469945355191
+    }
+  },
+  {
+    "id": 4202,
+    "status": "duplicate_entries",
+    "against_id": 3291,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8519924098671727,
+      "entry_containment": 0.9635193133047211,
+      "weekly_correlation": 0.9347343421102667,
+      "joint_active_weeks": 138,
+      "joint_loss_weeks": 70,
+      "loss_week_jaccard": 0.8045977011494253
+    }
+  },
+  {
+    "id": 5626,
+    "status": "duplicate_entries",
+    "against_id": 3291,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8547169811320755,
+      "entry_containment": 0.9721030042918455,
+      "weekly_correlation": 0.8480036096011883,
+      "joint_active_weeks": 137,
+      "joint_loss_weeks": 63,
+      "loss_week_jaccard": 0.7241379310344828
+    }
+  },
+  {
+    "id": 2594,
+    "status": "correlated_weekly_pnl",
+    "against_id": 1544,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.7120213433772756,
+      "entry_containment": 0.8505811773528309,
+      "weekly_correlation": 0.8287624296646804,
+      "joint_active_weeks": 245,
+      "joint_loss_weeks": 91,
+      "loss_week_jaccard": 0.6691176470588235
+    }
+  },
+  {
+    "id": 2449,
+    "status": "correlated_weekly_pnl",
+    "against_id": 1544,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.7005867819641755,
+      "entry_containment": 0.8505811773528309,
+      "weekly_correlation": 0.8048735855808677,
+      "joint_active_weeks": 245,
+      "joint_loss_weeks": 87,
+      "loss_week_jaccard": 0.6258992805755396
+    }
+  },
+  {
+    "id": 4898,
+    "status": "duplicate_entries",
+    "against_id": 4360,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8077149587750294,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.7839317469079938,
+      "joint_active_weeks": 177,
+      "joint_loss_weeks": 68,
+      "loss_week_jaccard": 0.5714285714285714
+    }
+  },
+  {
+    "id": 5850,
+    "status": "duplicate_entries",
+    "against_id": 3291,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.89272030651341,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.8598389873518175,
+      "joint_active_weeks": 139,
+      "joint_loss_weeks": 65,
+      "loss_week_jaccard": 0.7738095238095238
+    }
+  },
+  {
+    "id": 3729,
+    "status": "duplicate_entries",
+    "against_id": 2890,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8358387427400068,
+      "entry_containment": 0.936280137772675,
+      "weekly_correlation": 0.8089904943462746,
+      "joint_active_weeks": 239,
+      "joint_loss_weeks": 80,
+      "loss_week_jaccard": 0.5673758865248227
+    }
+  },
+  {
+    "id": 6475,
+    "status": "duplicate_entries",
+    "against_id": 3291,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8044692737430168,
+      "entry_containment": 0.927038626609442,
+      "weekly_correlation": 0.8491360199351915,
+      "joint_active_weeks": 134,
+      "joint_loss_weeks": 61,
+      "loss_week_jaccard": 0.7011494252873564
+    }
+  },
+  {
+    "id": 2553,
+    "status": "duplicate_entries",
+    "against_id": 1973,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.6878251821019771,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.6975642001792305,
+      "joint_active_weeks": 233,
+      "joint_loss_weeks": 75,
+      "loss_week_jaccard": 0.5597014925373134
+    }
+  },
+  {
+    "id": 4061,
+    "status": "correlated_weekly_pnl",
+    "against_id": 4143,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.76,
+      "entry_containment": 0.878391959798995,
+      "weekly_correlation": 0.9129374843984739,
+      "joint_active_weeks": 254,
+      "joint_loss_weeks": 142,
+      "loss_week_jaccard": 0.8255813953488372
+    }
+  },
+  {
+    "id": 1663,
+    "status": "duplicate_entries",
+    "against_id": 1291,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.9956709956709957,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.9988757123686615,
+      "joint_active_weeks": 116,
+      "joint_loss_weeks": 75,
+      "loss_week_jaccard": 0.9868421052631579
+    }
+  },
+  {
+    "id": 1664,
+    "status": "duplicate_entries",
+    "against_id": 1291,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.9956709956709957,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.9988757123686615,
+      "joint_active_weeks": 116,
+      "joint_loss_weeks": 75,
+      "loss_week_jaccard": 0.9868421052631579
+    }
+  },
+  {
+    "id": 6479,
+    "status": "duplicate_entries",
+    "against_id": 5597,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.9363957597173145,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.9113277769089949,
+      "joint_active_weeks": 261,
+      "joint_loss_weeks": 131,
+      "loss_week_jaccard": 0.81875
+    }
+  },
+  {
+    "id": 5325,
+    "status": "duplicate_entries",
+    "against_id": 3291,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8246268656716418,
+      "entry_containment": 0.9484978540772532,
+      "weekly_correlation": 0.8498691010677015,
+      "joint_active_weeks": 135,
+      "joint_loss_weeks": 62,
+      "loss_week_jaccard": 0.7045454545454546
+    }
+  },
+  {
+    "id": 7083,
+    "status": "correlated_weekly_pnl",
+    "against_id": 3291,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.5869947275922671,
+      "entry_containment": 0.7643020594965675,
+      "weekly_correlation": 0.8032018921635485,
+      "joint_active_weeks": 115,
+      "joint_loss_weeks": 50,
+      "loss_week_jaccard": 0.5494505494505495
+    }
+  },
+  {
+    "id": 2930,
+    "status": "duplicate_entries",
+    "against_id": 2561,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.7211895910780669,
+      "entry_containment": 0.9897959183673469,
+      "weekly_correlation": 0.940363692919917,
+      "joint_active_weeks": 78,
+      "joint_loss_weeks": 35,
+      "loss_week_jaccard": 0.6140350877192983
+    }
+  },
+  {
+    "id": 3257,
+    "status": "duplicate_entries",
+    "against_id": 2561,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8546255506607929,
+      "entry_containment": 0.9897959183673469,
+      "weekly_correlation": 0.9590140267596401,
+      "joint_active_weeks": 77,
+      "joint_loss_weeks": 35,
+      "loss_week_jaccard": 0.7446808510638298
+    }
+  },
+  {
+    "id": 2311,
+    "status": "duplicate_entries",
+    "against_id": 1973,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.7049413437611092,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.7242525846694351,
+      "joint_active_weeks": 233,
+      "joint_loss_weeks": 78,
+      "loss_week_jaccard": 0.5954198473282443
+    }
+  },
+  {
+    "id": 1683,
+    "status": "duplicate_entries",
+    "against_id": 2561,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8075313807531381,
+      "entry_containment": 0.9846938775510204,
+      "weekly_correlation": 0.9499530057048181,
+      "joint_active_weeks": 78,
+      "joint_loss_weeks": 35,
+      "loss_week_jaccard": 0.7
+    }
+  },
+  {
+    "id": 2450,
+    "status": "duplicate_entries",
+    "against_id": 2561,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.7423076923076923,
+      "entry_containment": 0.9846938775510204,
+      "weekly_correlation": 0.9408974473615014,
+      "joint_active_weeks": 78,
+      "joint_loss_weeks": 35,
+      "loss_week_jaccard": 0.6140350877192983
+    }
+  },
+  {
+    "id": 2349,
+    "status": "duplicate_entries",
+    "against_id": 2561,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.9607843137254902,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.9884012749107649,
+      "joint_active_weeks": 78,
+      "joint_loss_weeks": 37,
+      "loss_week_jaccard": 0.8604651162790697
+    }
+  },
+  {
+    "id": 2084,
+    "status": "duplicate_entries",
+    "against_id": 7265,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.18793342579750347,
+      "entry_containment": 0.9508771929824561,
+      "weekly_correlation": 0.37660851728988787,
+      "joint_active_weeks": 101,
+      "joint_loss_weeks": 30,
+      "loss_week_jaccard": 0.18181818181818182
+    }
+  },
+  {
+    "id": 3318,
+    "status": "duplicate_entries",
+    "against_id": 2561,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8828828828828829,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.9371306028591964,
+      "joint_active_weeks": 78,
+      "joint_loss_weeks": 35,
+      "loss_week_jaccard": 0.7777777777777778
+    }
+  },
+  {
+    "id": 2944,
+    "status": "duplicate_entries",
+    "against_id": 2561,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.919431279620853,
+      "entry_containment": 0.9897959183673469,
+      "weekly_correlation": 0.994516065532455,
+      "joint_active_weeks": 77,
+      "joint_loss_weeks": 40,
+      "loss_week_jaccard": 0.851063829787234
+    }
+  },
+  {
+    "id": 2342,
+    "status": "duplicate_entries",
+    "against_id": 2561,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.92018779342723,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.9651632356455473,
+      "joint_active_weeks": 78,
+      "joint_loss_weeks": 35,
+      "loss_week_jaccard": 0.8333333333333334
+    }
+  },
+  {
+    "id": 5117,
+    "status": "duplicate_entries",
+    "against_id": 3291,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8576779026217228,
+      "entry_containment": 0.9828326180257511,
+      "weekly_correlation": 0.8537281596346064,
+      "joint_active_weeks": 138,
+      "joint_loss_weeks": 64,
+      "loss_week_jaccard": 0.7111111111111111
+    }
+  },
+  {
+    "id": 2012,
+    "status": "duplicate_entries",
+    "against_id": 2561,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.9543147208121827,
+      "entry_containment": 0.9947089947089947,
+      "weekly_correlation": 0.9946411442069789,
+      "joint_active_weeks": 76,
+      "joint_loss_weeks": 40,
+      "loss_week_jaccard": 0.975609756097561
+    }
+  },
+  {
+    "id": 2151,
+    "status": "duplicate_entries",
+    "against_id": 2561,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8693693693693694,
+      "entry_containment": 0.9846938775510204,
+      "weekly_correlation": 0.9862951398993938,
+      "joint_active_weeks": 78,
+      "joint_loss_weeks": 40,
+      "loss_week_jaccard": 0.7843137254901961
+    }
+  },
+  {
+    "id": 2217,
+    "status": "duplicate_entries",
+    "against_id": 2561,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.9215686274509803,
+      "entry_containment": 0.9591836734693877,
+      "weekly_correlation": 0.9806821051070181,
+      "joint_active_weeks": 77,
+      "joint_loss_weeks": 37,
+      "loss_week_jaccard": 0.8409090909090909
+    }
+  },
+  {
+    "id": 3594,
+    "status": "duplicate_entries",
+    "against_id": 2561,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.6879432624113475,
+      "entry_containment": 0.9897959183673469,
+      "weekly_correlation": 0.9178684921493419,
+      "joint_active_weeks": 78,
+      "joint_loss_weeks": 35,
+      "loss_week_jaccard": 0.5645161290322581
+    }
+  },
+  {
+    "id": 2610,
+    "status": "duplicate_entries",
+    "against_id": 2561,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.7710843373493976,
+      "entry_containment": 0.9795918367346939,
+      "weekly_correlation": 0.9436164883885938,
+      "joint_active_weeks": 78,
+      "joint_loss_weeks": 35,
+      "loss_week_jaccard": 0.660377358490566
+    }
+  },
+  {
+    "id": 7245,
+    "status": "duplicate_entries",
+    "against_id": 7265,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8723821989528796,
+      "entry_containment": 0.9334733893557423,
+      "weekly_correlation": 0.8188763942974693,
+      "joint_active_weeks": 238,
+      "joint_loss_weeks": 120,
+      "loss_week_jaccard": 0.75
+    }
+  },
+  {
+    "id": 2395,
+    "status": "duplicate_entries",
+    "against_id": 2561,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8858447488584474,
+      "entry_containment": 0.9897959183673469,
+      "weekly_correlation": 0.9827539870108739,
+      "joint_active_weeks": 77,
+      "joint_loss_weeks": 37,
+      "loss_week_jaccard": 0.74
+    }
+  },
+  {
+    "id": 2858,
+    "status": "duplicate_entries",
+    "against_id": 2561,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.751937984496124,
+      "entry_containment": 0.9897959183673469,
+      "weekly_correlation": 0.9645426137258919,
+      "joint_active_weeks": 78,
+      "joint_loss_weeks": 37,
+      "loss_week_jaccard": 0.6166666666666667
+    }
+  },
+  {
+    "id": 4904,
+    "status": "duplicate_entries",
+    "against_id": 4360,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.7657733109994417,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.7933812057062529,
+      "joint_active_weeks": 177,
+      "joint_loss_weeks": 64,
+      "loss_week_jaccard": 0.5517241379310345
+    }
+  },
+  {
+    "id": 3779,
+    "status": "duplicate_entries",
+    "against_id": 2561,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.7791164658634538,
+      "entry_containment": 0.9897959183673469,
+      "weekly_correlation": 0.9739942928293249,
+      "joint_active_weeks": 78,
+      "joint_loss_weeks": 39,
+      "loss_week_jaccard": 0.6842105263157895
+    }
+  },
+  {
+    "id": 2113,
+    "status": "duplicate_entries",
+    "against_id": 2561,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8826291079812206,
+      "entry_containment": 0.9591836734693877,
+      "weekly_correlation": 0.9614134313627107,
+      "joint_active_weeks": 77,
+      "joint_loss_weeks": 35,
+      "loss_week_jaccard": 0.813953488372093
+    }
+  },
+  {
+    "id": 3426,
+    "status": "duplicate_entries",
+    "against_id": 2561,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8311688311688312,
+      "entry_containment": 0.9795918367346939,
+      "weekly_correlation": 0.9788655735766129,
+      "joint_active_weeks": 78,
+      "joint_loss_weeks": 39,
+      "loss_week_jaccard": 0.7358490566037735
+    }
+  },
+  {
+    "id": 1630,
+    "status": "duplicate_entries",
+    "against_id": 2561,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8354978354978355,
+      "entry_containment": 0.9846938775510204,
+      "weekly_correlation": 0.9753716416081669,
+      "joint_active_weeks": 78,
+      "joint_loss_weeks": 37,
+      "loss_week_jaccard": 0.6981132075471698
+    }
+  },
+  {
+    "id": 3406,
+    "status": "duplicate_entries",
+    "against_id": 2890,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8127906976744186,
+      "entry_containment": 0.936280137772675,
+      "weekly_correlation": 0.796110751417787,
+      "joint_active_weeks": 239,
+      "joint_loss_weeks": 80,
+      "loss_week_jaccard": 0.5925925925925926
+    }
+  },
+  {
+    "id": 4203,
+    "status": "duplicate_entries",
+    "against_id": 2561,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.6666666666666666,
+      "entry_containment": 0.9897959183673469,
+      "weekly_correlation": 0.8907806976057216,
+      "joint_active_weeks": 78,
+      "joint_loss_weeks": 34,
+      "loss_week_jaccard": 0.53125
+    }
+  },
+  {
+    "id": 5868,
+    "status": "duplicate_entries",
+    "against_id": 4268,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.9488778054862843,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.9398252615293636,
+      "joint_active_weeks": 180,
+      "joint_loss_weeks": 91,
+      "loss_week_jaccard": 0.8584905660377359
+    }
+  },
+  {
+    "id": 2296,
+    "status": "duplicate_entries",
+    "against_id": 2561,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.772,
+      "entry_containment": 0.9846938775510204,
+      "weekly_correlation": 0.9652490336153167,
+      "joint_active_weeks": 78,
+      "joint_loss_weeks": 37,
+      "loss_week_jaccard": 0.6166666666666667
+    }
+  },
+  {
+    "id": 4528,
+    "status": "duplicate_entries",
+    "against_id": 2561,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.6575342465753424,
+      "entry_containment": 0.9795918367346939,
+      "weekly_correlation": 0.9098337131192024,
+      "joint_active_weeks": 78,
+      "joint_loss_weeks": 35,
+      "loss_week_jaccard": 0.5384615384615384
+    }
+  },
+  {
+    "id": 3502,
+    "status": "duplicate_entries",
+    "against_id": 2561,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8008298755186722,
+      "entry_containment": 0.9846938775510204,
+      "weekly_correlation": 0.9747392216448089,
+      "joint_active_weeks": 78,
+      "joint_loss_weeks": 39,
+      "loss_week_jaccard": 0.6842105263157895
+    }
+  },
+  {
+    "id": 2859,
+    "status": "duplicate_entries",
+    "against_id": 2890,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8229571984435797,
+      "entry_containment": 0.9157646132651053,
+      "weekly_correlation": 0.8545443876740658,
+      "joint_active_weeks": 238,
+      "joint_loss_weeks": 85,
+      "loss_week_jaccard": 0.648854961832061
+    }
+  },
+  {
+    "id": 2286,
+    "status": "duplicate_entries",
+    "against_id": 2561,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8,
+      "entry_containment": 0.9795918367346939,
+      "weekly_correlation": 0.9685439451205686,
+      "joint_active_weeks": 78,
+      "joint_loss_weeks": 37,
+      "loss_week_jaccard": 0.6607142857142857
+    }
+  },
+  {
+    "id": 2304,
+    "status": "duplicate_entries",
+    "against_id": 2306,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.9487847222222222,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.9527007090751619,
+      "joint_active_weeks": 125,
+      "joint_loss_weeks": 53,
+      "loss_week_jaccard": 0.8548387096774194
+    }
+  },
+  {
+    "id": 4377,
+    "status": "duplicate_entries",
+    "against_id": 4376,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 1.0,
+      "entry_containment": 1.0,
+      "weekly_correlation": 1.0,
+      "joint_active_weeks": 315,
+      "joint_loss_weeks": 160,
+      "loss_week_jaccard": 1.0
+    }
+  },
+  {
+    "id": 3387,
+    "status": "duplicate_entries",
+    "against_id": 4611,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.7841269841269841,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.7467873629692584,
+      "joint_active_weeks": 236,
+      "joint_loss_weeks": 105,
+      "loss_week_jaccard": 0.6441717791411042
+    }
+  },
+  {
+    "id": 3836,
+    "status": "duplicate_entries",
+    "against_id": 2561,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.7158671586715867,
+      "entry_containment": 0.9897959183673469,
+      "weekly_correlation": 0.9506777342067293,
+      "joint_active_weeks": 78,
+      "joint_loss_weeks": 36,
+      "loss_week_jaccard": 0.5625
+    }
+  },
+  {
+    "id": 6178,
+    "status": "duplicate_entries",
+    "against_id": 4611,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.6412698412698413,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.5168109752322401,
+      "joint_active_weeks": 219,
+      "joint_loss_weeks": 106,
+      "loss_week_jaccard": 0.572972972972973
+    }
+  },
+  {
+    "id": 6127,
+    "status": "correlated_weekly_pnl",
+    "against_id": 7790,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.6316666666666667,
+      "entry_containment": 0.8497757847533632,
+      "weekly_correlation": 0.8758941148249353,
+      "joint_active_weeks": 113,
+      "joint_loss_weeks": 54,
+      "loss_week_jaccard": 0.574468085106383
+    }
+  },
+  {
+    "id": 2824,
+    "status": "correlated_weekly_pnl",
+    "against_id": 5102,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.7857142857142857,
+      "entry_containment": 0.9041095890410958,
+      "weekly_correlation": 0.9613373650561431,
+      "joint_active_weeks": 70,
+      "joint_loss_weeks": 33,
+      "loss_week_jaccard": 0.75
+    }
+  },
+  {
+    "id": 3772,
+    "status": "duplicate_entries",
+    "against_id": 4424,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.7513484358144552,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.7080721604276898,
+      "joint_active_weeks": 289,
+      "joint_loss_weeks": 147,
+      "loss_week_jaccard": 0.665158371040724
+    }
+  },
+  {
+    "id": 5811,
+    "status": "duplicate_entries",
+    "against_id": 4822,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.9685393258426966,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.9853440620364423,
+      "joint_active_weeks": 115,
+      "joint_loss_weeks": 71,
+      "loss_week_jaccard": 0.9726027397260274
+    }
+  },
+  {
+    "id": 6341,
+    "status": "duplicate_entries",
+    "against_id": 5851,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.894005212858384,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.8370290697835739,
+      "joint_active_weeks": 267,
+      "joint_loss_weeks": 120,
+      "loss_week_jaccard": 0.6936416184971098
+    }
+  },
+  {
+    "id": 4287,
+    "status": "duplicate_entries",
+    "against_id": 2561,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.6336633663366337,
+      "entry_containment": 0.9795918367346939,
+      "weekly_correlation": 0.8555540757139531,
+      "joint_active_weeks": 77,
+      "joint_loss_weeks": 35,
+      "loss_week_jaccard": 0.4861111111111111
+    }
+  },
+  {
+    "id": 5308,
+    "status": "duplicate_entries",
+    "against_id": 5597,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.9699646643109541,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.9544175791670283,
+      "joint_active_weeks": 264,
+      "joint_loss_weeks": 134,
+      "loss_week_jaccard": 0.8758169934640523
+    }
+  },
+  {
+    "id": 2576,
+    "status": "correlated_weekly_pnl",
+    "against_id": 4068,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.7799126637554585,
+      "entry_containment": 0.8789370078740157,
+      "weekly_correlation": 0.8926637254250568,
+      "joint_active_weeks": 248,
+      "joint_loss_weeks": 145,
+      "loss_week_jaccard": 0.838150289017341
+    }
+  },
+  {
+    "id": 1910,
+    "status": "correlated_weekly_pnl",
+    "against_id": 1544,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.7261523687580026,
+      "entry_containment": 0.8505811773528309,
+      "weekly_correlation": 0.8443505240247007,
+      "joint_active_weeks": 245,
+      "joint_loss_weeks": 97,
+      "loss_week_jaccard": 0.7132352941176471
+    }
+  },
+  {
+    "id": 5003,
+    "status": "correlated_weekly_pnl",
+    "against_id": 6468,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.5983077265642396,
+      "entry_containment": 0.790759270158917,
+      "weekly_correlation": 0.879624128675679,
+      "joint_active_weeks": 190,
+      "joint_loss_weeks": 80,
+      "loss_week_jaccard": 0.6779661016949152
+    }
+  },
+  {
+    "id": 4597,
+    "status": "duplicate_entries",
+    "against_id": 2561,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.6832740213523132,
+      "entry_containment": 0.9795918367346939,
+      "weekly_correlation": 0.942045933876337,
+      "joint_active_weeks": 78,
+      "joint_loss_weeks": 36,
+      "loss_week_jaccard": 0.5373134328358209
+    }
+  },
+  {
+    "id": 1573,
+    "status": "duplicate_entries",
+    "against_id": 1973,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.7865926219754066,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.8060818601052856,
+      "joint_active_weeks": 233,
+      "joint_loss_weeks": 76,
+      "loss_week_jaccard": 0.5801526717557252
+    }
+  },
+  {
+    "id": 4187,
+    "status": "duplicate_entries",
+    "against_id": 4611,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8539682539682539,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.8318262093545077,
+      "joint_active_weeks": 243,
+      "joint_loss_weeks": 117,
+      "loss_week_jaccard": 0.7597402597402597
+    }
+  },
+  {
+    "id": 4373,
+    "status": "duplicate_entries",
+    "against_id": 2561,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.630718954248366,
+      "entry_containment": 0.9846938775510204,
+      "weekly_correlation": 0.8561706371941057,
+      "joint_active_weeks": 77,
+      "joint_loss_weeks": 35,
+      "loss_week_jaccard": 0.49295774647887325
+    }
+  },
+  {
+    "id": 2523,
+    "status": "duplicate_entries",
+    "against_id": 3367,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.968186638388123,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.9657900513387949,
+      "joint_active_weeks": 238,
+      "joint_loss_weeks": 118,
+      "loss_week_jaccard": 0.8489208633093526
+    }
+  },
+  {
+    "id": 3147,
+    "status": "correlated_weekly_pnl",
+    "against_id": 5102,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.7415730337078652,
+      "entry_containment": 0.8571428571428571,
+      "weekly_correlation": 0.9325759492791083,
+      "joint_active_weeks": 70,
+      "joint_loss_weeks": 31,
+      "loss_week_jaccard": 0.6595744680851063
+    }
+  },
+  {
+    "id": 4513,
+    "status": "duplicate_entries",
+    "against_id": 3421,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.5216284987277354,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.5359440091533823,
+      "joint_active_weeks": 114,
+      "joint_loss_weeks": 46,
+      "loss_week_jaccard": 0.39316239316239315
+    }
+  },
+  {
+    "id": 3272,
+    "status": "duplicate_entries",
+    "against_id": 3271,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 1.0,
+      "entry_containment": 1.0,
+      "weekly_correlation": 1.0,
+      "joint_active_weeks": 114,
+      "joint_loss_weeks": 65,
+      "loss_week_jaccard": 1.0
+    }
+  },
+  {
+    "id": 3273,
+    "status": "duplicate_entries",
+    "against_id": 3271,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 1.0,
+      "entry_containment": 1.0,
+      "weekly_correlation": 1.0,
+      "joint_active_weeks": 114,
+      "joint_loss_weeks": 65,
+      "loss_week_jaccard": 1.0
+    }
+  },
+  {
+    "id": 6913,
+    "status": "duplicate_entries",
+    "against_id": 7265,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8151057401812689,
+      "entry_containment": 0.9446778711484594,
+      "weekly_correlation": 0.7976185786221229,
+      "joint_active_weeks": 237,
+      "joint_loss_weeks": 115,
+      "loss_week_jaccard": 0.6609195402298851
+    }
+  },
+  {
+    "id": 4029,
+    "status": "duplicate_entries",
+    "against_id": 2561,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.6575342465753424,
+      "entry_containment": 0.9795918367346939,
+      "weekly_correlation": 0.8948131594407046,
+      "joint_active_weeks": 77,
+      "joint_loss_weeks": 35,
+      "loss_week_jaccard": 0.4794520547945205
+    }
+  },
+  {
+    "id": 6071,
+    "status": "duplicate_entries",
+    "against_id": 5901,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.9438775510204082,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.9366868919378235,
+      "joint_active_weeks": 85,
+      "joint_loss_weeks": 66,
+      "loss_week_jaccard": 0.9850746268656716
+    }
+  },
+  {
+    "id": 3662,
+    "status": "correlated_weekly_pnl",
+    "against_id": 5102,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.757396449704142,
+      "entry_containment": 0.8951048951048951,
+      "weekly_correlation": 0.948541467630707,
+      "joint_active_weeks": 70,
+      "joint_loss_weeks": 33,
+      "loss_week_jaccard": 0.75
+    }
+  },
+  {
+    "id": 4435,
+    "status": "duplicate_entries",
+    "against_id": 2367,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8218623481781376,
+      "entry_containment": 0.9103139013452914,
+      "weekly_correlation": 0.9656381848583816,
+      "joint_active_weeks": 102,
+      "joint_loss_weeks": 45,
+      "loss_week_jaccard": 0.8490566037735849
+    }
+  },
+  {
+    "id": 4967,
+    "status": "duplicate_entries",
+    "against_id": 4068,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.9657794676806084,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.9700456586892151,
+      "joint_active_weeks": 257,
+      "joint_loss_weeks": 152,
+      "loss_week_jaccard": 0.8994082840236687
+    }
+  },
+  {
+    "id": 3572,
+    "status": "duplicate_entries",
+    "against_id": 2561,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.6542372881355932,
+      "entry_containment": 0.9846938775510204,
+      "weekly_correlation": 0.8953481266872982,
+      "joint_active_weeks": 77,
+      "joint_loss_weeks": 35,
+      "loss_week_jaccard": 0.4861111111111111
+    }
+  },
+  {
+    "id": 1826,
+    "status": "duplicate_entries",
+    "against_id": 1973,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.72464827334186,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.7346990765229982,
+      "joint_active_weeks": 233,
+      "joint_loss_weeks": 77,
+      "loss_week_jaccard": 0.5789473684210527
+    }
+  },
+  {
+    "id": 7481,
+    "status": "duplicate_entries",
+    "against_id": 5851,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.9423076923076923,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.9026573537389501,
+      "joint_active_weeks": 267,
+      "joint_loss_weeks": 126,
+      "loss_week_jaccard": 0.7636363636363637
+    }
+  },
+  {
+    "id": 6426,
+    "status": "correlated_weekly_pnl",
+    "against_id": 5597,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.7431693989071039,
+      "entry_containment": 0.8646684831970936,
+      "weekly_correlation": 0.830295050120826,
+      "joint_active_weeks": 255,
+      "joint_loss_weeks": 117,
+      "loss_week_jaccard": 0.7005988023952096
+    }
+  },
+  {
+    "id": 4859,
+    "status": "coincident_loss_weeks",
+    "against_id": 6289,
+    "details": {
+      "reason": "coincident_loss_weeks",
+      "entry_jaccard": 0.6952296819787986,
+      "entry_containment": 0.828421052631579,
+      "weekly_correlation": 0.7882255490324698,
+      "joint_active_weeks": 209,
+      "joint_loss_weeks": 91,
+      "loss_week_jaccard": 0.7054263565891473
+    }
+  },
+  {
+    "id": 5445,
+    "status": "duplicate_entries",
+    "against_id": 4822,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8215767634854771,
+      "entry_containment": 0.9187935034802784,
+      "weekly_correlation": 0.9107131907670132,
+      "joint_active_weeks": 110,
+      "joint_loss_weeks": 66,
+      "loss_week_jaccard": 0.8048780487804879
+    }
+  },
+  {
+    "id": 2417,
+    "status": "duplicate_entries",
+    "against_id": 4227,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.40406976744186046,
+      "entry_containment": 0.9858156028368794,
+      "weekly_correlation": 0.5189901796492964,
+      "joint_active_weeks": 69,
+      "joint_loss_weeks": 39,
+      "loss_week_jaccard": 0.52
+    }
+  },
+  {
+    "id": 219,
+    "status": "correlated_weekly_pnl",
+    "against_id": 48,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.7724425887265136,
+      "entry_containment": 0.9090909090909091,
+      "weekly_correlation": 0.8360726085418682,
+      "joint_active_weeks": 67,
+      "joint_loss_weeks": 31,
+      "loss_week_jaccard": 0.7560975609756098
+    }
+  },
+  {
+    "id": 6251,
+    "status": "duplicate_entries",
+    "against_id": 6733,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.9738528138528139,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.925261600203244,
+      "joint_active_weeks": 242,
+      "joint_loss_weeks": 103,
+      "loss_week_jaccard": 0.7984496124031008
+    }
+  },
+  {
+    "id": 3647,
+    "status": "correlated_weekly_pnl",
+    "against_id": 4068,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.6789606035205364,
+      "entry_containment": 0.8206686930091185,
+      "weekly_correlation": 0.8026124701075144,
+      "joint_active_weeks": 243,
+      "joint_loss_weeks": 135,
+      "loss_week_jaccard": 0.7336956521739131
+    }
+  },
+  {
+    "id": 2399,
+    "status": "correlated_weekly_pnl",
+    "against_id": 6350,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.6363636363636364,
+      "entry_containment": 0.806282722513089,
+      "weekly_correlation": 0.8393875931855898,
+      "joint_active_weeks": 83,
+      "joint_loss_weeks": 30,
+      "loss_week_jaccard": 0.6382978723404256
+    }
+  },
+  {
+    "id": 3650,
+    "status": "correlated_weekly_pnl",
+    "against_id": 4068,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.7486865148861647,
+      "entry_containment": 0.8715596330275229,
+      "weekly_correlation": 0.8464259456255244,
+      "joint_active_weeks": 247,
+      "joint_loss_weeks": 138,
+      "loss_week_jaccard": 0.7624309392265194
+    }
+  },
+  {
+    "id": 5576,
+    "status": "correlated_weekly_pnl",
+    "against_id": 2947,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.2793322360686574,
+      "entry_containment": 0.5024318037640093,
+      "weekly_correlation": 0.8197689968321705,
+      "joint_active_weeks": 252,
+      "joint_loss_weeks": 99,
+      "loss_week_jaccard": 0.7071428571428572
+    }
+  },
+  {
+    "id": 5577,
+    "status": "correlated_weekly_pnl",
+    "against_id": 2947,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.2793322360686574,
+      "entry_containment": 0.5024318037640093,
+      "weekly_correlation": 0.8197689968321705,
+      "joint_active_weeks": 252,
+      "joint_loss_weeks": 99,
+      "loss_week_jaccard": 0.7071428571428572
+    }
+  },
+  {
+    "id": 6037,
+    "status": "duplicate_entries",
+    "against_id": 6209,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.89419795221843,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.9293704879392101,
+      "joint_active_weeks": 138,
+      "joint_loss_weeks": 96,
+      "loss_week_jaccard": 0.8495575221238938
+    }
+  },
+  {
+    "id": 5760,
+    "status": "duplicate_entries",
+    "against_id": 4360,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.7281656490576055,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.7694805071608772,
+      "joint_active_weeks": 177,
+      "joint_loss_weeks": 68,
+      "loss_week_jaccard": 0.5714285714285714
+    }
+  },
+  {
+    "id": 4770,
+    "status": "correlated_weekly_pnl",
+    "against_id": 4986,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.7084639498432602,
+      "entry_containment": 0.8517587939698492,
+      "weekly_correlation": 0.8810190910531243,
+      "joint_active_weeks": 230,
+      "joint_loss_weeks": 145,
+      "loss_week_jaccard": 0.7712765957446809
+    }
+  },
+  {
+    "id": 5897,
+    "status": "correlated_weekly_pnl",
+    "against_id": 4143,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.7633136094674556,
+      "entry_containment": 0.8775510204081632,
+      "weekly_correlation": 0.8516158632932102,
+      "joint_active_weeks": 255,
+      "joint_loss_weeks": 143,
+      "loss_week_jaccard": 0.8265895953757225
+    }
+  },
+  {
+    "id": 1706,
+    "status": "correlated_weekly_pnl",
+    "against_id": 1753,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.6798378926038501,
+      "entry_containment": 0.8294190358467244,
+      "weekly_correlation": 0.8746911899798966,
+      "joint_active_weeks": 191,
+      "joint_loss_weeks": 84,
+      "loss_week_jaccard": 0.7636363636363637
+    }
+  },
+  {
+    "id": 3742,
+    "status": "correlated_weekly_pnl",
+    "against_id": 4068,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.754222972972973,
+      "entry_containment": 0.8789370078740157,
+      "weekly_correlation": 0.863386949056829,
+      "joint_active_weeks": 249,
+      "joint_loss_weeks": 139,
+      "loss_week_jaccard": 0.7808988764044944
+    }
+  },
+  {
+    "id": 1728,
+    "status": "duplicate_entries",
+    "against_id": 1973,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.7518483412322274,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.7810259725899237,
+      "joint_active_weeks": 233,
+      "joint_loss_weeks": 77,
+      "loss_week_jaccard": 0.5661764705882353
+    }
+  },
+  {
+    "id": 6322,
+    "status": "duplicate_entries",
+    "against_id": 6582,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.9641255605381166,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.8430342151818204,
+      "joint_active_weeks": 276,
+      "joint_loss_weeks": 128,
+      "loss_week_jaccard": 0.8
+    }
+  },
+  {
+    "id": 6762,
+    "status": "correlated_weekly_pnl",
+    "against_id": 5097,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.7231404958677686,
+      "entry_containment": 0.8706467661691543,
+      "weekly_correlation": 0.8266342190558512,
+      "joint_active_weeks": 94,
+      "joint_loss_weeks": 40,
+      "loss_week_jaccard": 0.6451612903225806
+    }
+  },
+  {
+    "id": 6963,
+    "status": "duplicate_entries",
+    "against_id": 5063,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8537234042553191,
+      "entry_containment": 0.9385964912280702,
+      "weekly_correlation": 0.9456878536194057,
+      "joint_active_weeks": 114,
+      "joint_loss_weeks": 76,
+      "loss_week_jaccard": 0.9156626506024096
+    }
+  },
+  {
+    "id": 5429,
+    "status": "correlated_weekly_pnl",
+    "against_id": 4143,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.7324301439458086,
+      "entry_containment": 0.8505408062930186,
+      "weekly_correlation": 0.8446707270907147,
+      "joint_active_weeks": 251,
+      "joint_loss_weeks": 136,
+      "loss_week_jaccard": 0.7555555555555555
+    }
+  },
+  {
+    "id": 5992,
+    "status": "duplicate_entries",
+    "against_id": 3271,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8951310861423221,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.9034947543698383,
+      "joint_active_weeks": 113,
+      "joint_loss_weeks": 58,
+      "loss_week_jaccard": 0.7532467532467533
+    }
+  },
+  {
+    "id": 5993,
+    "status": "duplicate_entries",
+    "against_id": 3271,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8951310861423221,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.9034947543698383,
+      "joint_active_weeks": 113,
+      "joint_loss_weeks": 58,
+      "loss_week_jaccard": 0.7532467532467533
+    }
+  },
+  {
+    "id": 5994,
+    "status": "duplicate_entries",
+    "against_id": 3271,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8951310861423221,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.9034947543698383,
+      "joint_active_weeks": 113,
+      "joint_loss_weeks": 58,
+      "loss_week_jaccard": 0.7532467532467533
+    }
+  },
+  {
+    "id": 204,
+    "status": "duplicate_entries",
+    "against_id": 48,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.9736842105263158,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.9539342790094807,
+      "joint_active_weeks": 71,
+      "joint_loss_weeks": 30,
+      "loss_week_jaccard": 0.7692307692307693
+    }
+  },
+  {
+    "id": 2691,
+    "status": "duplicate_entries",
+    "against_id": 2947,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.989849862550222,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.9825637303224825,
+      "joint_active_weeks": 253,
+      "joint_loss_weeks": 114,
+      "loss_week_jaccard": 0.8769230769230769
+    }
+  },
+  {
+    "id": 1857,
+    "status": "duplicate_entries",
+    "against_id": 2947,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.9767392683442588,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.8928658227568118,
+      "joint_active_weeks": 253,
+      "joint_loss_weeks": 111,
+      "loss_week_jaccard": 0.7928571428571428
+    }
+  },
+  {
+    "id": 5086,
+    "status": "correlated_weekly_pnl",
+    "against_id": 6468,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.6357983566511215,
+      "entry_containment": 0.798382598996096,
+      "weekly_correlation": 0.8713988441367023,
+      "joint_active_weeks": 191,
+      "joint_loss_weeks": 81,
+      "loss_week_jaccard": 0.6982758620689655
+    }
+  },
+  {
+    "id": 1853,
+    "status": "duplicate_entries",
+    "against_id": 2436,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.89280868385346,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.921087020002204,
+      "joint_active_weeks": 178,
+      "joint_loss_weeks": 70,
+      "loss_week_jaccard": 0.7070707070707071
+    }
+  },
+  {
+    "id": 5836,
+    "status": "duplicate_entries",
+    "against_id": 3271,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.956,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.966333857439539,
+      "joint_active_weeks": 113,
+      "joint_loss_weeks": 63,
+      "loss_week_jaccard": 0.8873239436619719
+    }
+  },
+  {
+    "id": 5837,
+    "status": "duplicate_entries",
+    "against_id": 3271,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.956,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.966333857439539,
+      "joint_active_weeks": 113,
+      "joint_loss_weeks": 63,
+      "loss_week_jaccard": 0.8873239436619719
+    }
+  },
+  {
+    "id": 5838,
+    "status": "duplicate_entries",
+    "against_id": 3271,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.956,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.966333857439539,
+      "joint_active_weeks": 113,
+      "joint_loss_weeks": 63,
+      "loss_week_jaccard": 0.8873239436619719
+    }
+  },
+  {
+    "id": 3078,
+    "status": "correlated_weekly_pnl",
+    "against_id": 4068,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.7031772575250836,
+      "entry_containment": 0.827755905511811,
+      "weekly_correlation": 0.8189442511770975,
+      "joint_active_weeks": 246,
+      "joint_loss_weeks": 140,
+      "loss_week_jaccard": 0.7821229050279329
+    }
+  },
+  {
+    "id": 4282,
+    "status": "duplicate_entries",
+    "against_id": 4424,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.8628858578607322,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.6295726054775227,
+      "joint_active_weeks": 277,
+      "joint_loss_weeks": 141,
+      "loss_week_jaccard": 0.6844660194174758
+    }
+  },
+  {
+    "id": 5852,
+    "status": "correlated_weekly_pnl",
+    "against_id": 5457,
+    "details": {
+      "reason": "correlated_weekly_pnl",
+      "entry_jaccard": 0.7424924924924925,
+      "entry_containment": 0.8846153846153846,
+      "weekly_correlation": 0.9216852232998604,
+      "joint_active_weeks": 165,
+      "joint_loss_weeks": 85,
+      "loss_week_jaccard": 0.7203389830508474
+    }
+  },
+  {
+    "id": 6255,
+    "status": "duplicate_entries",
+    "against_id": 6116,
+    "details": {
+      "reason": "duplicate_entries",
+      "entry_jaccard": 0.9631578947368421,
+      "entry_containment": 1.0,
+      "weekly_correlation": 0.9556752866483839,
+      "joint_active_weeks": 91,
+      "joint_loss_weeks": 37,
+      "loss_week_jaccard": 0.7708333333333334
+    }
+  },
+  {
+    "id": 3817,
+    "status": "symbol_seed",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 2436,
+    "status": "symbol_seed",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 1913,
+    "status": "symbol_seed",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 1996,
+    "status": "no_incremental_validation_benefit",
+    "against_id": null,
+    "details": {
+      "total": 955.9211416073082,
+      "mtm_close_dd_usd": 204.38223525391368,
+      "net_to_mtm_dd": 4.6771244106403005
+    }
+  },
+  {
+    "id": 3023,
+    "status": "no_incremental_validation_benefit",
+    "against_id": null,
+    "details": {
+      "total": 1117.1013358141288,
+      "mtm_close_dd_usd": 156.151910129498,
+      "net_to_mtm_dd": 7.153939614877
+    }
+  },
+  {
+    "id": 1533,
+    "status": "added_validation_improvement",
+    "against_id": null,
+    "details": {
+      "total": 1125.2293331704745,
+      "mtm_close_dd_usd": 143.16164436538384,
+      "net_to_mtm_dd": 7.859851974727334
+    }
+  },
+  {
+    "id": 1955,
+    "status": "no_incremental_validation_benefit",
+    "against_id": null,
+    "details": {
+      "total": 1150.7676262275463,
+      "mtm_close_dd_usd": 150.82104390791937,
+      "net_to_mtm_dd": 7.630020296969456
+    }
+  },
+  {
+    "id": 3421,
+    "status": "added_validation_improvement",
+    "against_id": null,
+    "details": {
+      "total": 1344.9934365967997,
+      "mtm_close_dd_usd": 143.16164436538384,
+      "net_to_mtm_dd": 9.394928666536162
+    }
+  },
+  {
+    "id": 2890,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 1975,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 1973,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 3936,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 4360,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 2341,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 4913,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 1544,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 6350,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 3933,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 7790,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 7228,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 4067,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 4227,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 1487,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 3291,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 7247,
+    "status": "no_incremental_validation_benefit",
+    "against_id": null,
+    "details": {
+      "total": 1319.4376994156876,
+      "mtm_close_dd_usd": 156.1391427247254,
+      "net_to_mtm_dd": 8.450396719174174
+    }
+  },
+  {
+    "id": 4133,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 4611,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 4268,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 3845,
+    "status": "no_incremental_validation_benefit",
+    "against_id": null,
+    "details": {
+      "total": 1520.065853416126,
+      "mtm_close_dd_usd": 179.97864846024277,
+      "net_to_mtm_dd": 8.445812136165186
+    }
+  },
+  {
+    "id": 7265,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 4143,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 4424,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 4175,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 3017,
+    "status": "no_incremental_validation_benefit",
+    "against_id": null,
+    "details": {
+      "total": 1340.044213716327,
+      "mtm_close_dd_usd": 163.54123059554695,
+      "net_to_mtm_dd": 8.193922773091906
+    }
+  },
+  {
+    "id": 1291,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 7372,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 5597,
+    "status": "no_incremental_validation_benefit",
+    "against_id": null,
+    "details": {
+      "total": 1446.5301154829417,
+      "mtm_close_dd_usd": 179.4920514224741,
+      "net_to_mtm_dd": 8.059020463687354
+    }
+  },
+  {
+    "id": 3986,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 4243,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 5097,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 2561,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 1668,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 3826,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 2306,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 5102,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 6289,
+    "status": "no_incremental_validation_benefit",
+    "against_id": null,
+    "details": {
+      "total": 1320.4228930084719,
+      "mtm_close_dd_usd": 155.68348560219056,
+      "net_to_mtm_dd": 8.481457669713766
+    }
+  },
+  {
+    "id": 3367,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 6468,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 6116,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 5851,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 1568,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 4822,
+    "status": "no_incremental_validation_benefit",
+    "against_id": null,
+    "details": {
+      "total": 1478.8793183073021,
+      "mtm_close_dd_usd": 175.81315626449577,
+      "net_to_mtm_dd": 8.411653312693252
+    }
+  },
+  {
+    "id": 4005,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 4376,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 5063,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 4068,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 6363,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 2240,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 6209,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 6733,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 5891,
+    "status": "added_validation_improvement",
+    "against_id": null,
+    "details": {
+      "total": 1489.431462474564,
+      "mtm_close_dd_usd": 148.1329018794986,
+      "net_to_mtm_dd": 10.0546971238447
+    }
+  },
+  {
+    "id": 2367,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 48,
+    "status": "added_validation_improvement",
+    "against_id": null,
+    "details": {
+      "total": 1514.6854812084184,
+      "mtm_close_dd_usd": 146.05307053210345,
+      "net_to_mtm_dd": 10.370788342142252
+    }
+  },
+  {
+    "id": 4986,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 6838,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 5901,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 3271,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 1753,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 6582,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 6991,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 2763,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 2947,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 6650,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 7231,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 4714,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 5300,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 5457,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 7593,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 3892,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 927,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 1991,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 7784,
+    "status": "basket_size_limit",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 2208,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 2418,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 3463,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 3805,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 4182,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 4271,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 5362,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 5741,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 5845,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 7300,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 7704,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 25,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 406,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 411,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 1065,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 1181,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 1217,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 1374,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 1473,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 2186,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 2302,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 3072,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 3226,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 3506,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 3969,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 4090,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 4335,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 5848,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 5879,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 6542,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 6745,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 6999,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 1734,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 1773,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 2585,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 2789,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 2875,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 2877,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 2941,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 2942,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 2973,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 3044,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 3160,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 3191,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 3454,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 3599,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 3718,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 3823,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 3870,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 3871,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 3874,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 3911,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 4059,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 4079,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 4222,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 4236,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 4266,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 4357,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 4398,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 4401,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 4496,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 4570,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 4598,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 4641,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 4642,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 4868,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 4962,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 4996,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 5296,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 5315,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 5359,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 5648,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 5656,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 5679,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 5736,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 5786,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 5975,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 5990,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 5999,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 6031,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 6303,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 6666,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 6867,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 6960,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 7016,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 7080,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 7121,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 7158,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 7181,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 7209,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  },
+  {
+    "id": 7832,
+    "status": "insufficient_or_nonpositive_pretest_execution",
+    "against_id": null,
+    "details": {}
+  }
+]

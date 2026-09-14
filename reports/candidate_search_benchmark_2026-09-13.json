@@ -1,0 +1,18 @@
+{
+  "bars": 7200,
+  "n": "1..10",
+  "horizons": "1..10",
+  "candidates": 7503,
+  "exact_rows_scores_curves_match": true,
+  "repetitions": 3,
+  "before_seconds": 11.393373200000497,
+  "after_seconds": 7.929256399977021,
+  "speedup": 1.4368778893356904,
+  "feature_preparation": {
+    "bars": 21600,
+    "before_peak_bytes": 44142214,
+    "after_peak_bytes": 7966316,
+    "reduction_factor": 5.541107583480244
+  },
+  "note": "Synthetic H1 fixture; CPU search excludes loading/CSV/UI. Feature memory is traced Python allocations, not total process RAM."
+}

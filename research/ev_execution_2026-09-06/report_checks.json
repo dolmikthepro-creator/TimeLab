@@ -1,0 +1,14 @@
+{
+  "status": "complete",
+  "selected_candidates_unchanged": true,
+  "portfolio_reconciliation": "8/8 passed",
+  "figures": [
+    "reports\\ev_execution_2026-09-06\\profit_comparison.png",
+    "reports\\ev_execution_2026-09-06\\candidate_1.png",
+    "reports\\ev_execution_2026-09-06\\candidate_2.png",
+    "reports\\ev_execution_2026-09-06\\candidate_3.png",
+    "reports\\ev_execution_2026-09-06\\candidate_4.png"
+  ],
+  "report": "reports\\ev_execution_2026-09-06.md",
+  "note": "Extra10bps and winner removal are postcheck diagnostics only, fixed accepted trades/lots."
+}

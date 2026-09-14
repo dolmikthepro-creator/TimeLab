@@ -1,0 +1,31 @@
+﻿{
+  "protocol": "direction and candidates selected on Train/Validation only; Test unopened",
+  "train_end": "2019-12-31",
+  "validation_end": "2021-12-31",
+  "fdr_q_limit": 0.1,
+  "candidates": [
+    {
+      "symbol": "BTCUSD",
+      "timeframe": "H1",
+      "analysis_mode": "anomaly_event",
+      "pattern_key": "sequence2_bull_2",
+      "window": "sequence2_bull_2 -> +3 bar",
+      "direction": "LONG",
+      "horizon_bars": 3,
+      "train_trades": 204,
+      "train_win_rate": 53.9216,
+      "train_ev_usd": 14.879117,
+      "train_profit_factor": 1.676311,
+      "validation_trades": 171,
+      "validation_win_rate": 58.4795,
+      "validation_ev_usd": 18.448343,
+      "validation_profit_factor": 2.032608,
+      "validation_positive_folds_pct": 100.0,
+      "validation_worst_fold_usd": 10.733486,
+      "validation_p_value": 0.0008919998493224029,
+      "validation_fdr_q": 0.06600798884985781,
+      "score": 194.569698,
+      "replication_id": "btcusd_h1_sequence2_bull_2_3"
+    }
+  ]
+}

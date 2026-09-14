@@ -1,0 +1,281 @@
+{
+  "version": 1,
+  "configs": [
+    {
+      "window": 24,
+      "strength": "medium",
+      "mode": "fade",
+      "exit_style": 0
+    },
+    {
+      "window": 24,
+      "strength": "medium",
+      "mode": "fade",
+      "exit_style": 1
+    },
+    {
+      "window": 24,
+      "strength": "medium",
+      "mode": "structure",
+      "exit_style": 0
+    },
+    {
+      "window": 24,
+      "strength": "medium",
+      "mode": "structure",
+      "exit_style": 1
+    },
+    {
+      "window": 24,
+      "strength": "medium",
+      "mode": "failed_renewal",
+      "exit_style": 0
+    },
+    {
+      "window": 24,
+      "strength": "medium",
+      "mode": "failed_renewal",
+      "exit_style": 1
+    },
+    {
+      "window": 24,
+      "strength": "medium",
+      "mode": "break_retest",
+      "exit_style": 0
+    },
+    {
+      "window": 24,
+      "strength": "medium",
+      "mode": "break_retest",
+      "exit_style": 1
+    },
+    {
+      "window": 24,
+      "strength": "medium",
+      "mode": "two_closes",
+      "exit_style": 0
+    },
+    {
+      "window": 24,
+      "strength": "medium",
+      "mode": "two_closes",
+      "exit_style": 1
+    },
+    {
+      "window": 24,
+      "strength": "strong",
+      "mode": "fade",
+      "exit_style": 0
+    },
+    {
+      "window": 24,
+      "strength": "strong",
+      "mode": "fade",
+      "exit_style": 1
+    },
+    {
+      "window": 24,
+      "strength": "strong",
+      "mode": "structure",
+      "exit_style": 0
+    },
+    {
+      "window": 24,
+      "strength": "strong",
+      "mode": "structure",
+      "exit_style": 1
+    },
+    {
+      "window": 24,
+      "strength": "strong",
+      "mode": "failed_renewal",
+      "exit_style": 0
+    },
+    {
+      "window": 24,
+      "strength": "strong",
+      "mode": "failed_renewal",
+      "exit_style": 1
+    },
+    {
+      "window": 24,
+      "strength": "strong",
+      "mode": "break_retest",
+      "exit_style": 0
+    },
+    {
+      "window": 24,
+      "strength": "strong",
+      "mode": "break_retest",
+      "exit_style": 1
+    },
+    {
+      "window": 24,
+      "strength": "strong",
+      "mode": "two_closes",
+      "exit_style": 0
+    },
+    {
+      "window": 24,
+      "strength": "strong",
+      "mode": "two_closes",
+      "exit_style": 1
+    },
+    {
+      "window": 48,
+      "strength": "medium",
+      "mode": "fade",
+      "exit_style": 0
+    },
+    {
+      "window": 48,
+      "strength": "medium",
+      "mode": "fade",
+      "exit_style": 1
+    },
+    {
+      "window": 48,
+      "strength": "medium",
+      "mode": "structure",
+      "exit_style": 0
+    },
+    {
+      "window": 48,
+      "strength": "medium",
+      "mode": "structure",
+      "exit_style": 1
+    },
+    {
+      "window": 48,
+      "strength": "medium",
+      "mode": "failed_renewal",
+      "exit_style": 0
+    },
+    {
+      "window": 48,
+      "strength": "medium",
+      "mode": "failed_renewal",
+      "exit_style": 1
+    },
+    {
+      "window": 48,
+      "strength": "medium",
+      "mode": "break_retest",
+      "exit_style": 0
+    },
+    {
+      "window": 48,
+      "strength": "medium",
+      "mode": "break_retest",
+      "exit_style": 1
+    },
+    {
+      "window": 48,
+      "strength": "medium",
+      "mode": "two_closes",
+      "exit_style": 0
+    },
+    {
+      "window": 48,
+      "strength": "medium",
+      "mode": "two_closes",
+      "exit_style": 1
+    },
+    {
+      "window": 48,
+      "strength": "strong",
+      "mode": "fade",
+      "exit_style": 0
+    },
+    {
+      "window": 48,
+      "strength": "strong",
+      "mode": "fade",
+      "exit_style": 1
+    },
+    {
+      "window": 48,
+      "strength": "strong",
+      "mode": "structure",
+      "exit_style": 0
+    },
+    {
+      "window": 48,
+      "strength": "strong",
+      "mode": "structure",
+      "exit_style": 1
+    },
+    {
+      "window": 48,
+      "strength": "strong",
+      "mode": "failed_renewal",
+      "exit_style": 0
+    },
+    {
+      "window": 48,
+      "strength": "strong",
+      "mode": "failed_renewal",
+      "exit_style": 1
+    },
+    {
+      "window": 48,
+      "strength": "strong",
+      "mode": "break_retest",
+      "exit_style": 0
+    },
+    {
+      "window": 48,
+      "strength": "strong",
+      "mode": "break_retest",
+      "exit_style": 1
+    },
+    {
+      "window": 48,
+      "strength": "strong",
+      "mode": "two_closes",
+      "exit_style": 0
+    },
+    {
+      "window": 48,
+      "strength": "strong",
+      "mode": "two_closes",
+      "exit_style": 1
+    }
+  ],
+  "spec": {
+    "windows": [
+      24,
+      48
+    ],
+    "medium_atr": [
+      3.0,
+      5.0
+    ],
+    "strong_atr_min": 5.0,
+    "efficiency_min": 0.35,
+    "close_quality_min": 0.75,
+    "max_body_share": 0.65,
+    "episode_cooldown_hours": 48,
+    "confirmation_hours": 12,
+    "timeframe_minutes": 60
+  },
+  "source_hashes": {
+    "trend_reversal_patterns.py": "b72c34c0f4d0625ff8c18e5b8fdd6be4c498b05ab7ec87b5ae7d1c6354b047c9",
+    "flag_patterns.py": "414471cce84dbbf28822b37021a957932a5c1be264b77db1a53c184324608f07",
+    "trend_reversal_engine.py": "c3aff45e137467a6abb77c11699933301058a656607795e742f2267da728bfb7",
+    "mt5_time_pattern_bridge.py": "3d3b4ec5dca47dd0f0ef39cffd49ec51da34c93c039d3c94a22f69a727e4537b"
+  },
+  "runner_sha256": "6da01a5910be299836e275380a8f663bab4110aeadbde223bbde13c161cfe5d6",
+  "cost_sha256": "9b43f374fb799552fb8730876bfe4dcff02a769aab415e199586733daab0bdac",
+  "trend": "24/48 consecutive H1; abs move / ATR20 before window; medium3..<5ATR, strong>=5; close-path efficiency>=.35, range-edge quality>=.75; no single body>.65move. FIRST qualifying episode per window, 48calendar-hour cooldown shared between strengths. Confirm within12H1. No future peaks or outcome labels in signals.",
+  "sequence": "Immediate fade CONTROL, close through prior6bar range after.75ATRpullback, 1ATRpullback→.5ATRrebound failing original peak+.1ATR→close below first trough-.05ATR, structurebreak→later retest within.15ATRand rejection.05ATR, two closes beyond priorSMA12 after1ATRpullback. Mirror for downtrend. Following new peak>.1ATR after initial pullback cancels remaining sequence search; previously emitted confirmations remain.",
+  "execution": "Next exact H1open02..21broker. ATR20 strictly before confirmation bar; SL2ATR, intradayTP2R max12h flat22; multidayTP3R max36calendarh flatFriday22. Predetermined window end flatten2hbeforemidnight, not future-exit filtering. Bid/ask triggers; SL wins bar ambiguity, gapSL worseopen, gapTP cappedtarget. Stress paths independent.",
+  "costs": "FX spread1bp normally/10bp broker00hour; stress3x. Slippage.5bp RT base/1bp stress; commission7USD/lot RT base/14stress. Carry charge.75bp/night base/2stress, tripleWed. Charges are assumptions, historical swap NOT recovered. Hourly bars do not show within-hour spread or drawdown.",
+  "selection": "PerFX6 40 configs on2018-23, rank sample>=100 and each2yearphase>=25 then minimumphase stressEV then overallstressEV. Freeze selected perpair before Late2024-Aug2026. USDCAD insufficient Dev: use pooledFX6 devchosen config without CAD fitting. DevgateN150 eachphase40positive stress, CI lowerpositive, removebest5% stresspositive, maxT240test<.05. All history previously searched, NOT independent untouchedholdout.",
+  "account": "1000USD, riskup to1%, .5%sensitivity, recorded minlot+step andcontract; max10xgross entrynotional,max3positions,3xnominalriskbudget,netUSDsignedriskproxy2x. One accepted position perpair. Skipped minlot does not block later signals. HourlymarkedPnL with accrued carry. Year2025-08-21..2026-08-21.",
+  "labels": "Outcome only: next24 consecutive closedH1prices hit reversal2ATR beforecontinuation2ATR; separately3ATRstrong. All nonreversal controls retained. Features frozen attrendclose: slowdown last6<25%move, wick>=40%, distanceprior120barlevel<=.5ATR, TRlast6<=.75preceding6. Descriptive perpair comparisons only; no fitting features onlate.",
+  "sources": [
+    "https://www.newyorkfed.org/research/staff_reports/sr125.html",
+    "https://www.newyorkfed.org/research/epr/00v06n2/0007osle.html"
+  ]
+}

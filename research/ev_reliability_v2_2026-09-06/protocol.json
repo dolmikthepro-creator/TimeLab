@@ -1,0 +1,543 @@
+{
+  "version": "reliability_v2",
+  "dates": [
+    "2018-01-01",
+    "2020-01-01",
+    "2022-01-01",
+    "2024-01-01",
+    "2026-08-21"
+  ],
+  "symbols": [
+    "EURUSD",
+    "GBPUSD",
+    "USDJPY",
+    "USDCHF",
+    "AUDUSD",
+    "NZDUSD",
+    "XAUUSD"
+  ],
+  "configs": [
+    {
+      "family": "breakout20",
+      "hours": 1,
+      "exit_style": 0,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "breakout20",
+      "hours": 1,
+      "exit_style": 0,
+      "universe": "fx_gold",
+      "filter": "none"
+    },
+    {
+      "family": "breakout20",
+      "hours": 1,
+      "exit_style": 1,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "breakout20",
+      "hours": 1,
+      "exit_style": 1,
+      "universe": "fx_gold",
+      "filter": "none"
+    },
+    {
+      "family": "breakout20",
+      "hours": 1,
+      "exit_style": 2,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "breakout20",
+      "hours": 1,
+      "exit_style": 2,
+      "universe": "fx_gold",
+      "filter": "none"
+    },
+    {
+      "family": "breakout20",
+      "hours": 4,
+      "exit_style": 0,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "breakout20",
+      "hours": 4,
+      "exit_style": 0,
+      "universe": "fx_gold",
+      "filter": "none"
+    },
+    {
+      "family": "breakout20",
+      "hours": 4,
+      "exit_style": 1,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "breakout20",
+      "hours": 4,
+      "exit_style": 1,
+      "universe": "fx_gold",
+      "filter": "none"
+    },
+    {
+      "family": "breakout20",
+      "hours": 4,
+      "exit_style": 2,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "breakout20",
+      "hours": 4,
+      "exit_style": 2,
+      "universe": "fx_gold",
+      "filter": "none"
+    },
+    {
+      "family": "breakout55",
+      "hours": 1,
+      "exit_style": 0,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "breakout55",
+      "hours": 1,
+      "exit_style": 0,
+      "universe": "fx_gold",
+      "filter": "none"
+    },
+    {
+      "family": "breakout55",
+      "hours": 1,
+      "exit_style": 1,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "breakout55",
+      "hours": 1,
+      "exit_style": 1,
+      "universe": "fx_gold",
+      "filter": "none"
+    },
+    {
+      "family": "breakout55",
+      "hours": 1,
+      "exit_style": 2,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "breakout55",
+      "hours": 1,
+      "exit_style": 2,
+      "universe": "fx_gold",
+      "filter": "none"
+    },
+    {
+      "family": "breakout55",
+      "hours": 4,
+      "exit_style": 0,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "breakout55",
+      "hours": 4,
+      "exit_style": 0,
+      "universe": "fx_gold",
+      "filter": "none"
+    },
+    {
+      "family": "breakout55",
+      "hours": 4,
+      "exit_style": 1,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "breakout55",
+      "hours": 4,
+      "exit_style": 1,
+      "universe": "fx_gold",
+      "filter": "none"
+    },
+    {
+      "family": "breakout55",
+      "hours": 4,
+      "exit_style": 2,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "breakout55",
+      "hours": 4,
+      "exit_style": 2,
+      "universe": "fx_gold",
+      "filter": "none"
+    },
+    {
+      "family": "trend_pullback",
+      "hours": 1,
+      "exit_style": 0,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "trend_pullback",
+      "hours": 1,
+      "exit_style": 0,
+      "universe": "fx_gold",
+      "filter": "none"
+    },
+    {
+      "family": "trend_pullback",
+      "hours": 1,
+      "exit_style": 1,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "trend_pullback",
+      "hours": 1,
+      "exit_style": 1,
+      "universe": "fx_gold",
+      "filter": "none"
+    },
+    {
+      "family": "trend_pullback",
+      "hours": 1,
+      "exit_style": 2,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "trend_pullback",
+      "hours": 1,
+      "exit_style": 2,
+      "universe": "fx_gold",
+      "filter": "none"
+    },
+    {
+      "family": "trend_pullback",
+      "hours": 4,
+      "exit_style": 0,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "trend_pullback",
+      "hours": 4,
+      "exit_style": 0,
+      "universe": "fx_gold",
+      "filter": "none"
+    },
+    {
+      "family": "trend_pullback",
+      "hours": 4,
+      "exit_style": 1,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "trend_pullback",
+      "hours": 4,
+      "exit_style": 1,
+      "universe": "fx_gold",
+      "filter": "none"
+    },
+    {
+      "family": "trend_pullback",
+      "hours": 4,
+      "exit_style": 2,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "trend_pullback",
+      "hours": 4,
+      "exit_style": 2,
+      "universe": "fx_gold",
+      "filter": "none"
+    },
+    {
+      "family": "range_reentry",
+      "hours": 1,
+      "exit_style": 0,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "range_reentry",
+      "hours": 1,
+      "exit_style": 0,
+      "universe": "fx_gold",
+      "filter": "none"
+    },
+    {
+      "family": "range_reentry",
+      "hours": 1,
+      "exit_style": 1,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "range_reentry",
+      "hours": 1,
+      "exit_style": 1,
+      "universe": "fx_gold",
+      "filter": "none"
+    },
+    {
+      "family": "range_reentry",
+      "hours": 1,
+      "exit_style": 2,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "range_reentry",
+      "hours": 1,
+      "exit_style": 2,
+      "universe": "fx_gold",
+      "filter": "none"
+    },
+    {
+      "family": "range_reentry",
+      "hours": 4,
+      "exit_style": 0,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "range_reentry",
+      "hours": 4,
+      "exit_style": 0,
+      "universe": "fx_gold",
+      "filter": "none"
+    },
+    {
+      "family": "range_reentry",
+      "hours": 4,
+      "exit_style": 1,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "range_reentry",
+      "hours": 4,
+      "exit_style": 1,
+      "universe": "fx_gold",
+      "filter": "none"
+    },
+    {
+      "family": "range_reentry",
+      "hours": 4,
+      "exit_style": 2,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "range_reentry",
+      "hours": 4,
+      "exit_style": 2,
+      "universe": "fx_gold",
+      "filter": "none"
+    },
+    {
+      "family": "impulse_fade",
+      "hours": 1,
+      "exit_style": 0,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "impulse_fade",
+      "hours": 1,
+      "exit_style": 0,
+      "universe": "fx_gold",
+      "filter": "none"
+    },
+    {
+      "family": "impulse_fade",
+      "hours": 1,
+      "exit_style": 1,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "impulse_fade",
+      "hours": 1,
+      "exit_style": 1,
+      "universe": "fx_gold",
+      "filter": "none"
+    },
+    {
+      "family": "impulse_fade",
+      "hours": 1,
+      "exit_style": 2,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "impulse_fade",
+      "hours": 1,
+      "exit_style": 2,
+      "universe": "fx_gold",
+      "filter": "none"
+    },
+    {
+      "family": "impulse_fade",
+      "hours": 4,
+      "exit_style": 0,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "impulse_fade",
+      "hours": 4,
+      "exit_style": 0,
+      "universe": "fx_gold",
+      "filter": "none"
+    },
+    {
+      "family": "impulse_fade",
+      "hours": 4,
+      "exit_style": 1,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "impulse_fade",
+      "hours": 4,
+      "exit_style": 1,
+      "universe": "fx_gold",
+      "filter": "none"
+    },
+    {
+      "family": "impulse_fade",
+      "hours": 4,
+      "exit_style": 2,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "impulse_fade",
+      "hours": 4,
+      "exit_style": 2,
+      "universe": "fx_gold",
+      "filter": "none"
+    },
+    {
+      "family": "momentum",
+      "hours": 1,
+      "exit_style": 0,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "momentum",
+      "hours": 1,
+      "exit_style": 0,
+      "universe": "fx_gold",
+      "filter": "none"
+    },
+    {
+      "family": "momentum",
+      "hours": 1,
+      "exit_style": 1,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "momentum",
+      "hours": 1,
+      "exit_style": 1,
+      "universe": "fx_gold",
+      "filter": "none"
+    },
+    {
+      "family": "momentum",
+      "hours": 1,
+      "exit_style": 2,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "momentum",
+      "hours": 1,
+      "exit_style": 2,
+      "universe": "fx_gold",
+      "filter": "none"
+    },
+    {
+      "family": "momentum",
+      "hours": 4,
+      "exit_style": 0,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "momentum",
+      "hours": 4,
+      "exit_style": 0,
+      "universe": "fx_gold",
+      "filter": "none"
+    },
+    {
+      "family": "momentum",
+      "hours": 4,
+      "exit_style": 1,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "momentum",
+      "hours": 4,
+      "exit_style": 1,
+      "universe": "fx_gold",
+      "filter": "none"
+    },
+    {
+      "family": "momentum",
+      "hours": 4,
+      "exit_style": 2,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "momentum",
+      "hours": 4,
+      "exit_style": 2,
+      "universe": "fx_gold",
+      "filter": "none"
+    }
+  ],
+  "amendment": "v1 retained with original source snapshots. H4 momentum fixed clock incorrectly produced only04:00 closes, all rejected by06..18 entry gate, so12 configs had no trades. Correct signal-close clock phase anchored12:00, based on calendar logic and causal fixture, not returns. Rerun full72 configuration set; prior late portfolio outcomes were not inspected before this correction. NumPy month timedelta made explicit, unchanged dates.",
+  "source_hashes": {
+    "ev_reliability_engine.py": "3510afa0c339e50314dca5e049b3fdf3a170285b6c6e4d0b449db5e8dd09e609",
+    "ev_execution_engine.py": "2fb1236a6c115c20210b13a38b2aa9d284441a5d411ff86e8a77b43e2ccec5ce",
+    "mt5_time_pattern_bridge.py": "a7def85dcd62765432549cfcf725c72421ccee67dd1fcba0044e685485ed50df",
+    "flag_patterns.py": "414471cce84dbbf28822b37021a957932a5c1be264b77db1a53c184324608f07",
+    "ev_patterns.py": "bf8fd85892297421f3e8f7d3e380814082bb497462191ede708446cbcad1d0e7",
+    "alternative_pattern_search_v6.py": "592e1a2d7d2abb330f2fef033474a269896dec4d55a48c3611c0ff29461faff1"
+  },
+  "runner_sha": "054951dc38259d05a9a694e855a153a29bc015530c4bdeef7b187663de229511",
+  "cost_sha": "9b43f374fb799552fb8730876bfe4dcff02a769aab415e199586733daab0bdac",
+  "search": "Exactly72 predetermined configs: six fixed signal families, H1/H4, three exit styles, FX6 or FX6+gold. No post-Test parameter iteration. BTC excluded from candidate universe because early H1 coverage is inconsistent; XAU hourly history before2016 is largely daily placeholders and excluded. H4 constructed from complete clock-aligned H1 groups.",
+  "signals": "Breakouts20/55 with .05ATR buffer and fresh cross; SMA20/80 trend pullback; 2std band reentry if prior20 efficiency<.25; fade candle body>=1.25ATR after 3bar move>=2ATR and close in outer15%; momentum50bars >=3ATR alignedSMA20/80 on fixed12bar clock anchored at12:00 signal close. Entries only next exact H1 open after signal close, FX/gold06:00..18:00 on archive time axis.",
+  "execution": "Three exits: stop1.5ATR,target2R,hold12 signal-bars; stop2ATR,target3R,hold24 signal-bars; stop2ATR,trail2ATR activated at2ATR favorable H1 close,hold48 signal-bars. All execution H1; adverse stop wins ambiguity, gap stop worse open. Whole planned hold purged across splits. Sparse previous14day context rejected, unexpected H1 gaps rejected. Signal indicators use closed bars, ATR prior20.",
+  "selection": "Dev2018..2023 only. N>=600 and each phase>=100. Reliability: every phase stressEV>0, shared calendar-month bootstrap95% lowerEV>0, leave-one-symbol-out stressEV>0, removing top5% winners still positive stressEV, >=70% profitable development calendar years, each included symbol>=20 trades per development phase. Conditional maxT over all72 configs must be <.05 for confirmed-in-development label. Previously explored history; even that label would NOT mean independently confirmed. Rank by reliability gate, sample gate, worst phase stressEV, overall stressEV, N; greedily select3 distinct family/timeframe pairs. Freeze before any2024+ evaluation.",
+  "money": "Capital1000USD, nominal risk .5%,1%,2% per trade. Actual cached contract/minimum/lotstep, round lots down; max4 positions, total risk4x per-trade budget, netUSD direction proxy2x budget, gross notional10x equity. No martingale, deposits or fitted leverage. Spread floor1bpFX/2bpXAU; rollover entry or exit22:00..01:59 floor10bp; slippage >=.5bp; explicit assumed $7 RT per contract lot. Financing adverse reserve3% notional annual; stress friction2x and financing10%. Historical exact swaps unavailable.",
+  "goal": "$1000 to $2000 ending equity over one year with no deposits. Main historical drawdown screen20%, optional user preference may only alter screen later, not strategy selection. Risks are fixed sensitivity cases, not live orders. Primary complete year2025-08-21..2026-08-21; also2024/2025 and monthly-start12month windows in2024+.",
+  "risk_selection": "For each frozen candidate, assess .5/1/2% on Development and stress. Choose highest risk with base and stress maxDD<=20%, positive total profit in both and positive base annual returns >=70%; require raw reliability gate and conditionalmaxT<.05. If none, all cases research_only and .5% is default illustration. No Test-year tuning."
+}

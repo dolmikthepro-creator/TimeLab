@@ -1,0 +1,17 @@
+{
+  "purpose": "Preserve exact pre-integration bridge and native code for old frozen protocol hashes. Restore in a separate project copy; old results/protocols remain unchanged.",
+  "sha256": {
+    "context_patterns.py": "f645b0688e44284b6f5a71d01d97f04db872994fffbd0d680df6b2e1a4a329cb",
+    "ev_patterns.py": "bf8fd85892297421f3e8f7d3e380814082bb497462191ede708446cbcad1d0e7",
+    "extreme_move_patterns.py": "8b29687cbb0e55ad6f751d890a766126f29921c64756a4bee1d5ffaca66ebaaf",
+    "flag_patterns.py": "414471cce84dbbf28822b37021a957932a5c1be264b77db1a53c184324608f07",
+    "level_acceptance_patterns.py": "006c00f145e4012dca9d96ce9803d79f908cbc0fdb229558ca97f2f18a0dfbad",
+    "level_acceptance_v2.py": "046e64686448d20cb01ab6ea310bb5660cbe8615e4169db804ee1998876ff1e5",
+    "main.cpp": "812ce39e596c30f92fec6869ff6a64128df1e629f21a307efb2da0ac7738b75f",
+    "market_context.py": "8e135d538823f6b16cfb622a2149e30d77ac48a3a51510e3f23c8f3b09d5bf1a",
+    "mt5_time_pattern_bridge.py": "a7def85dcd62765432549cfcf725c72421ccee67dd1fcba0044e685485ed50df",
+    "sharp_sweep_patterns.py": "db13022931ffdd9b441c85daf845d58b46e01e3eaf4f490897fbacb69f2ec817",
+    "TimePatern.vcxproj": "09a2d0de7b3b3bbd0aea91bcdf8606e7ecc45f46a31747e0f4ce8887796d9f11",
+    "trend_reversal_patterns.py": "ed2346f2444d73aa5330a98b515ded2fcab379efa25ac89ce309ffc8b4717148"
+  }
+}

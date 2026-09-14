@@ -1,0 +1,14 @@
+{
+  "selected": {
+    "EURUSD": "H24:medium:structure:exit0",
+    "GBPUSD": "H24:medium:two_closes:exit0",
+    "USDJPY": "H24:medium:structure:exit0",
+    "USDCHF": "H24:medium:structure:exit0",
+    "AUDUSD": "H24:medium:two_closes:exit0",
+    "NZDUSD": "H24:medium:two_closes:exit0",
+    "USDCAD": "H24:medium:structure:exit0"
+  },
+  "rule": "Secondary descriptive shortlist: same development ranking excluding immediate fade control. No new parameter tests. Chosen after primary study failed; all late history previously searched. Not independent confirmation.",
+  "status": "research_only",
+  "uses_late_for_ranking": false
+}

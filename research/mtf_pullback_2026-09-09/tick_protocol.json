@@ -1,0 +1,5 @@
+{
+  "source_hash": "446fb639a2e09b704efb922ed5dc93b0ff66ff056f6ae030826cedd60375c4d5",
+  "orders_hash": "0c7433ae0397a012c657cd55884874be205f1dc0142b6e7199f0c620f8a7f4d8",
+  "protocol": "All9 devselected groups, all7pairs Apr1-Jul10 2026. Actual bidask, orderplaced+1sec/+5min, price level fixed when order submitted, fills at limit without favorable improvement, ordered stop/targetquotes. No fill => zero PnL/order retained. Base and3xspread path independent; reserve-risk yearly accounts remain M15 model."
+}

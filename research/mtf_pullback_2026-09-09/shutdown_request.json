@@ -1,0 +1,9 @@
+{
+  "status": "scheduled",
+  "requested_at": "2026-09-09T17:58:27.2524820+03:00",
+  "delay_seconds": 60,
+  "helper_pid": 26336,
+  "force_apps": false,
+  "command": "shutdown.exe /s /t 0",
+  "results_saved": "research/mtf_pullback_2026-09-09/final_checks.json"
+}

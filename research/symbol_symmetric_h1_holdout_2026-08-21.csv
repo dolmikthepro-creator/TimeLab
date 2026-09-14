@@ -1,0 +1,2 @@
+﻿replication_id;symbol;timeframe;pattern_family;behavior;horizon_bars;test_trades;test_avg_r;test_profit_factor;test_positive_folds_pct;test_worst_fold_r;test_block_length;test_block_ci_low;test_block_ci_high;test_block_p_value;test_holm_p;replicated
+btcusd_h1_sequence2_1.5_continuation_6;BTCUSD;H1;sequence2_1.5;CONTINUATION;6;1044;-0.04545564;0.94477715;50.0;-0.37407971;10;-0.16637379;0.078302;0.7640471905618876;0.7640471905618876;0

@@ -1,0 +1,19 @@
+{
+  "bars": 1800,
+  "signals": 878,
+  "parameter_pairs": 121,
+  "repetitions": 3,
+  "note": "Synthetic fixture; grid timing, not whole application speed.",
+  "fixed_tp": {
+    "before_seconds": 0.6954774000041652,
+    "after_seconds": 0.17936120001832023,
+    "speedup": 3.8775242356380764,
+    "identical": true
+  },
+  "atr_trailing": {
+    "before_seconds": 0.7026138000073843,
+    "after_seconds": 0.1883277999877464,
+    "speedup": 3.7308023565989727,
+    "identical": true
+  }
+}

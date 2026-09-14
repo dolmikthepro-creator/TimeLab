@@ -1,0 +1,8 @@
+﻿variant;scope;symbol;events;hit_pct;mean_net_atr;median_net_atr;mean_double_cost_atr;mean_mfe_atr;mean_mae_atr
+atrtrend_upper_sweep;diagnostic_final;EURUSD;2;50.0;-0.1032181931;-0.1032181931;-0.1163868191;0.1595224528;0.638849071
+atrtrend_upper_sweep;diagnostic_final;GBPUSD;7;71.4285714286;0.0441819881;0.2603786748;0.0292483553;0.5701100256;0.564698638
+atrtrend_upper_sweep;diagnostic_final;USDJPY;5;40.0;-0.1163515519;-0.1402858184;-0.1318489786;0.3952465862;0.3629855381
+atrtrend_upper_sweep;diagnostic_final;USDCHF;10;40.0;-0.0496209295;-0.1193686692;-0.0679618566;0.6879662862;0.5047877705
+atrtrend_upper_sweep;diagnostic_final;USDCAD;2;0.0;-0.7080324482;-0.7080324482;-0.7366889945;0.2920103268;0.9438545061
+atrtrend_upper_sweep;diagnostic_final;AUDUSD;6;66.6666666667;-0.0775079678;0.0916330382;-0.0927025476;0.5115520403;0.5035068799
+atrtrend_upper_sweep;diagnostic_final;NZDUSD;6;100.0;0.887487283;0.5115702445;0.864787121;1.288498909;0.27429165

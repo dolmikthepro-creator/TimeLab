@@ -1,0 +1,67 @@
+{
+  "status": "research_only",
+  "selected": [
+    {
+      "family": "impulse",
+      "entry": "open00",
+      "stop": 1.0,
+      "hold": 48,
+      "target": 3.0,
+      "trail": 0.0,
+      "filter": "volume"
+    },
+    {
+      "family": "impulse",
+      "entry": "open00",
+      "stop": 1.0,
+      "hold": 48,
+      "target": 3.0,
+      "trail": 0.0,
+      "filter": "normal_atr"
+    },
+    {
+      "family": "impulse",
+      "entry": "open00",
+      "stop": 1.0,
+      "hold": 48,
+      "target": 3.0,
+      "trail": 0.0,
+      "filter": "body_cap"
+    },
+    {
+      "family": "impulse",
+      "entry": "open00",
+      "stop": 1.0,
+      "hold": 48,
+      "target": 0.0,
+      "trail": 0.0,
+      "filter": "none"
+    }
+  ],
+  "leader": "impulse:open00:s1:h48:tp3:tr0:volume",
+  "baseline": "impulse:open00:s1:h48:tp0:tr0:none",
+  "uses_oldtest_for_selection": false,
+  "tested": 39,
+  "economic_pass": [
+    "impulse:open00:s1:h48:tp3:tr0:volume",
+    "impulse:open00:s1:h48:tp3:tr0:normal_atr",
+    "impulse:open00:s1:h48:tp3:tr0:none",
+    "impulse:open00:s1:h48:tp3:tr0:body_cap",
+    "impulse:open00:s1.5:h48:tp0:tr0:none",
+    "impulse:confirm6:s1:h48:tp3:tr0:none",
+    "impulse:open00:s1:h48:tp2:tr0:none",
+    "impulse:open00:s1:h48:tp0:tr1:none",
+    "impulse:confirm6:s1:h48:tp0:tr0:none",
+    "impulse:confirm6:s1:h24:tp0:tr0:none",
+    "impulse:open00:s1:h48:tp0:tr0:none",
+    "impulse:open00:s1:h48:tp3:tr0:short",
+    "impulse:open00:s1:h48:tp3:tr0:trend",
+    "impulse_short:open00:s1:h48:tp0:tr0:none",
+    "impulse:open00:s1:h72:tp0:tr1:none",
+    "impulse:open00:s1:h24:tp0:tr0:none",
+    "impulse:open00:s0.75:h48:tp0:tr0:none",
+    "impulse:open02:s1:h48:tp0:tr0:none",
+    "impulse:confirm6:s1.5:h48:tp0:tr0:none"
+  ],
+  "note": "Individual configurations can overlap strongly. No cherry-picked combined portfolio."
+}

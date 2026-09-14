@@ -1,0 +1,11 @@
+﻿rule,conditional_maxT_p,research_gate
+london_pre_usd,1.0,False
+london_post_usd,1.0,False
+london_fade,1.0,False
+london_fade_10bp,1.0,False
+london_fade_monthend,0.7973006748312922,False
+london_post_monthend,1.0,False
+tokyo_pre,1.0,False
+tokyo_pre_gotobi,0.9960009997500625,False
+tokyo_post,1.0,False
+tokyo_post_gotobi,0.9987503124218945,False

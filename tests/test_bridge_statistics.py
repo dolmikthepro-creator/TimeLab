@@ -20,6 +20,90 @@ class StatisticsTests(unittest.TestCase):
         self.assertEqual(bridge.select_train_direction([0.03, -0.001, -0.001]), "LONG")
         self.assertEqual(bridge.select_train_direction([-0.03, 0.001, 0.001]), "SHORT")
 
+    def test_pattern_search_mode_is_registered_without_sl_tp_optimizer(self):
+        self.assertIs(bridge.analysis_function_for("pattern_search"), bridge.analyze_pattern_symbol)
+        candidate = {
+            "analysis_mode": "pattern_search",
+            "backtest_status": "manual_sl_tp",
+            "backtest_strength": "research_only",
+        }
+        self.assertFalse(bridge.candidate_is_autotrade_eligible(candidate))
+
+    def test_pattern_search_hit_rate_is_directional_not_cost_adjusted(self):
+        metrics = bridge.pattern_direction_metrics([0.00001, -0.00001, 0.00002], 5000.0, 1.0)
+        self.assertAlmostEqual(metrics["rate"], 200.0 / 3.0)
+        self.assertLess(metrics["ev"], 0.0)
+
+    def test_pattern_search_wick_uses_direction_away_from_tail(self):
+        start = int(datetime(2026, 1, 1, tzinfo=timezone.utc).timestamp() * 1000)
+
+        def bars_with_signal(signal):
+            bars = []
+            for index in range(25):
+                bars.append({
+                    "time": start + index * 60 * 60 * 1000,
+                    "open": 1.000,
+                    "high": 1.006,
+                    "low": 0.994,
+                    "close": 1.001,
+                    "volume": 100.0,
+                })
+            bars[-1].update(signal)
+            return bars
+
+        _, lower = bridge.pattern_search_masks(bars_with_signal({
+            "open": 1.000, "high": 1.010, "low": 0.950, "close": 1.008,
+        }), 60)
+        self.assertTrue(lower["lower_wick_close75"]["mask"][-1])
+        self.assertEqual(lower["lower_wick_close75"]["event_sign"][-1], 1.0)
+
+        _, upper = bridge.pattern_search_masks(bars_with_signal({
+            "open": 1.000, "high": 1.050, "low": 0.990, "close": 0.992,
+        }), 60)
+        self.assertTrue(upper["upper_wick_close25"]["mask"][-1])
+        self.assertEqual(upper["upper_wick_close25"]["event_sign"][-1], -1.0)
+
+    def test_pattern_search_detects_late_h1_run_exhaustion_only_on_h1(self):
+        start = int(datetime(2025, 12, 31, 21, tzinfo=timezone.utc).timestamp() * 1000)
+        bars = []
+        for index in range(25):
+            bars.append({
+                "time": start + index * 60 * 60 * 1000,
+                "open": 1.0000,
+                "high": 1.0010,
+                "low": 0.9990,
+                "close": 1.0002,
+                "volume": 100.0,
+            })
+        bars[-3].update({"open": 1.0000, "high": 1.0012, "low": 0.9999, "close": 1.0010})
+        bars[-2].update({"open": 1.0010, "high": 1.0022, "low": 1.0009, "close": 1.0020})
+        bars[-1].update({"open": 1.0020, "high": 1.0051, "low": 1.0019, "close": 1.0050})
+
+        _, hourly = bridge.pattern_search_masks(bars, 60)
+        self.assertTrue(hourly["late_h1_run_exhaustion"]["mask"][-1])
+        self.assertEqual(hourly["late_h1_run_exhaustion"]["event_sign"][-1], 1.0)
+        self.assertEqual(hourly["late_h1_run_exhaustion"]["fixed_relation"], "REVERSAL")
+        self.assertEqual(hourly["late_h1_run_exhaustion"]["fixed_horizon"], 1)
+
+        _, half_hour = bridge.pattern_search_masks(bars, 30)
+        self.assertFalse(half_hour["late_h1_run_exhaustion"]["mask"][-1])
+
+    def test_pattern_search_display_keeps_negative_validation_for_diagnosis(self):
+        settings = {
+            "analysis_mode": "pattern_search",
+            "min_observations": 20,
+            "require_nonnegative_ev": True,
+            "min_display_trades_each_sample": 150,
+        }
+        row = {
+            "analysis_mode": "pattern_search",
+            "ev_in_usd": 1.0,
+            "ev_validation_usd": -0.5,
+            "in_obs": 30,
+            "validation_obs": 20,
+        }
+        self.assertEqual(bridge.filter_display_rows([row], settings), [row])
+
     def test_chronological_split_has_three_non_overlapping_parts(self):
         days = [f"2026-01-{day:02d}" for day in range(1, 11)]
         train, validation, test, bounds = bridge.chronological_day_split(days, {"split_in_sample": 0.6})

@@ -1,0 +1,74 @@
+{
+  "strategy": "institutional_sweep_v2",
+  "status": "FORWARD_WATCH_ONLY",
+  "autotrade_enabled": false,
+  "decision": "H1 confirmation is retained as an observation filter; it did not improve the reused diagnostic Final and is not trade-approved",
+  "created_utc": "2026-09-02T17:43:13.211966+00:00",
+  "historical_cutoff_inclusive": "2026-07-14",
+  "forward_as_of_exclusive": "2026-09-02",
+  "signal_key": "sweep20_r10_w25_immediate",
+  "hold_bars": 2,
+  "frozen_exit": {
+    "exit_mode": "smart_trailing",
+    "sl_atr": 1.0,
+    "tp_atr": 0.0,
+    "activation_atr": 1.0,
+    "trail_atr": 1.0
+  },
+  "feature_weights": {
+    "overshoot_atr": 1.0,
+    "wick_fraction": 0.75,
+    "close_back_atr": 0.75,
+    "range_atr": 0.25,
+    "log_volume_ratio": 0.25,
+    "trend_extension": 0.35,
+    "broad_median": -1.0,
+    "broad_breadth": -0.75
+  },
+  "scaler": {
+    "center": {
+      "overshoot_atr": 0.297112438488444,
+      "wick_fraction": 0.4471931493815395,
+      "close_back_atr": 0.4942660550458697,
+      "range_atr": 1.261164892763526,
+      "log_volume_ratio": 0.11745281092848078,
+      "trend_extension": 1.2736921910537953,
+      "broad_median": -0.10968306305093899,
+      "broad_breadth": 0.4
+    },
+    "scale": {
+      "overshoot_atr": 0.30490680201238407,
+      "wick_fraction": 0.2587523388580588,
+      "close_back_atr": 0.5557707344782418,
+      "range_atr": 0.38344672611038577,
+      "log_volume_ratio": 0.25462547871166646,
+      "trend_extension": 1.4943892400016099,
+      "broad_median": 0.6946921263189194,
+      "broad_breadth": 0.6000000000000001
+    }
+  },
+  "score_thresholds": {
+    "score_top50_d1": 0.3212483469255159,
+    "score_top33_d1": 1.0742483763337045,
+    "score_top20_d1": 1.957155253647886
+  },
+  "broad_rule": {
+    "median_min": 0.15,
+    "breadth_min": 0.6666666666666666
+  },
+  "selected_variant_before_diagnostic_final": "h1_reversal",
+  "selection_rule": "N>=100/35/25, positive mean and double-cost floor; maximize floor+0.25*median on Train/Validation/Calibration only",
+  "news_csv": null,
+  "news_sha256": "not supplied",
+  "data_provenance": {
+    "post_cutoff_d1_aggregated_from_complete_h1_days": {
+      "EURUSD": 2,
+      "USDCHF": 3,
+      "USDCAD": 3,
+      "AUDUSD": 1,
+      "NZDUSD": 3
+    },
+    "minimum_h1_bars_per_synthetic_d1": 20
+  },
+  "forward_events_seen_after_freeze": 11
+}

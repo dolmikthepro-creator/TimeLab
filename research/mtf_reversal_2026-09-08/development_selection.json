@@ -1,0 +1,12 @@
+{
+  "selected": {
+    "M15": "M15:48:strong:fade",
+    "H1": "H1:48:strong:fade",
+    "M15_H1": "M15_H1:24:strong:fade",
+    "H1_H4": "H1_H4:48:strong:break_retest",
+    "H1_to_M15": "H1_to_M15:48:strong:fade",
+    "H1_to_M15_H4": "H1_to_M15_H4:48:strong:break_retest"
+  },
+  "uses_validation_or_test": false,
+  "dev_pass": 0
+}

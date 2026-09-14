@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "declared": "2026-09-09",
+  "configs": [
+    "relaxed_limit50:24:medium:two_closes",
+    "relaxed_limit25:24:medium:two_closes",
+    "relaxed_market:24:medium:two_closes"
+  ],
+  "new_dates": "2026-07-13..2026-08-21 (39 calendar days). Additional dates for locked MTF rules, but underlying market has appeared in previous unrelated studies; not independently untouched data.",
+  "method": "Build M15 bidOHLC from complete indexed daily tick archives; overlapJul6-10 checked against oldM15. Never modify originalcache. Before new outcomes: locked .5ATR winner, .25ATR descriptive candidate andmarketcontrol; sameH4relaxed andcostguard, no reranking. Separate1000USD account pergroup/pair, not annualized. Replay actualbidask after each causal signal.",
+  "source_hash": "d5edbe7965fa2636fd86ba1e669da93054eef9afcfda717e3a92fba389f460f4",
+  "parent_protocol_hash": "a7c6221c82d9c6328a4e57553c95bafb38648c40d607ceb84aef3171ab966133"
+}

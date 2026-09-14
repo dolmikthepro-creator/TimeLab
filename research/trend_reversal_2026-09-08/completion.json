@@ -1,0 +1,9 @@
+{
+  "configs_per_pair": 40,
+  "development_trials": 240,
+  "late_cells": 280,
+  "cash_cases": 32,
+  "dev_confirmed": 0,
+  "raw_late_trades": 7398,
+  "status": "completed_research_not_live"
+}

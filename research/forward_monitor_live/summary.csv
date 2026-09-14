@@ -1,0 +1,9 @@
+﻿entry_mode;horizon_market_hours;events;direction_hit_pct;hit_ci_low_pct;hit_ci_high_pct;mean_close_atr;mean_net_atr;mean_mfe_atr;mean_mae_atr;median_close_atr;mfe_ge_0_5_atr_pct;mfe_ge_1_0_atr_pct;mfe_ge_1_5_atr_pct
+baseline_next_h1;6;0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0
+baseline_next_h1;12;0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0
+baseline_next_h1;24;0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0
+baseline_next_h1;48;0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0
+h1_reversal;6;0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0
+h1_reversal;12;0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0
+h1_reversal;24;0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0
+h1_reversal;48;0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0;0.0

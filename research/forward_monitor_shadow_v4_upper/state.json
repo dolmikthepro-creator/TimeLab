@@ -1,0 +1,27 @@
+{
+  "monitor_version": 1,
+  "strategy": "sweep_improvement_v4_upper_shadow",
+  "status": "COLLECTING_FORWARD",
+  "autotrade_enabled": false,
+  "parameters_locked": true,
+  "created_utc": "2026-09-03T16:37:19.606903+00:00",
+  "last_run_utc": "2026-09-03T16:37:19.606903+00:00",
+  "monitor_start": "2026-09-04",
+  "as_of_exclusive": "2026-09-03",
+  "frozen_spec_sha256": "1588171a2ab217a8772087939d3caa2d9674a902d7265ff0d897a385a920c7d5",
+  "source_monitor_start": "2026-09-02",
+  "source_frozen_spec_sha256": "1bbe703ead3611f23b80c94812ef0df9117af394ec61ef5b9a282577935fb5d6",
+  "source_as_of_exclusive": "2026-09-03",
+  "target_confirmed_per_candidate": 50,
+  "source_signals_after_start": 0,
+  "candidates": {
+    "atrtrend_upper_sweep": {
+      "eligible_signals": 0,
+      "confirmed_signals": 0,
+      "complete_48h_signals": 0,
+      "remaining_confirmed_to_target": 50,
+      "status": "COLLECTING_FORWARD"
+    }
+  },
+  "decision_rule": "No parameter or pair exclusions before 50 newly confirmed signals. Signals dated before 2026-09-04 are never counted."
+}

@@ -1,0 +1,75 @@
+{
+  "version": "relative_v1",
+  "configs": [
+    {
+      "family": "relative_momentum_24",
+      "hours": 1,
+      "exit_style": 0,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "relative_momentum_24",
+      "hours": 1,
+      "exit_style": 1,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "relative_momentum_120",
+      "hours": 1,
+      "exit_style": 0,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "relative_momentum_120",
+      "hours": 1,
+      "exit_style": 1,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "relative_reversal_24",
+      "hours": 1,
+      "exit_style": 0,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "relative_reversal_24",
+      "hours": 1,
+      "exit_style": 1,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "relative_reversal_120",
+      "hours": 1,
+      "exit_style": 0,
+      "universe": "fx",
+      "filter": "none"
+    },
+    {
+      "family": "relative_reversal_120",
+      "hours": 1,
+      "exit_style": 1,
+      "universe": "fx",
+      "filter": "none"
+    }
+  ],
+  "source_sha": "e94829b1ef6ea703d6d1fdb5a454a4e76bcb6376c0ca6e01339bad0a3a3c7e64",
+  "base_protocol_sha": "d218eed1f30b8382e61d7db6129e0e4586a35369253818e45016ffa8b7cdf410",
+  "engine_sha": "3510afa0c339e50314dca5e049b3fdf3a170285b6c6e4d0b449db5e8dd09e609",
+  "method": "At12:00 archive time, synchronize six FX majors using only preceding completed H1 bar; currency/USD strength = signed logreturn over24or120 observed H1 bars / ATR20 relative to close. USD-base quotes inverted in direction. Require strongest-minus-weakest score>=2. Momentum buys strongest foreign currency and sells weakest; reversal does opposite. Two simultaneous individual signals, per-symbol stops/targets; lot/cap skips can leave one leg. NOT market-neutral or atomic pair arbitrage. Unexpected gaps inside lookback rejected. Eight fixed variants, select2 distinct family strings on2018..2023 reliability rank before2024+ read.",
+  "execution": "Three exits: stop1.5ATR,target2R,hold12 signal-bars; stop2ATR,target3R,hold24 signal-bars; stop2ATR,trail2ATR activated at2ATR favorable H1 close,hold48 signal-bars. All execution H1; adverse stop wins ambiguity, gap stop worse open. Whole planned hold purged across splits. Sparse previous14day context rejected, unexpected H1 gaps rejected. Signal indicators use closed bars, ATR prior20.",
+  "money": "Capital1000USD, nominal risk .5%,1%,2% per trade. Actual cached contract/minimum/lotstep, round lots down; max4 positions, total risk4x per-trade budget, netUSD direction proxy2x budget, gross notional10x equity. No martingale, deposits or fitted leverage. Spread floor1bpFX/2bpXAU; rollover entry or exit22:00..01:59 floor10bp; slippage >=.5bp; explicit assumed $7 RT per contract lot. Financing adverse reserve3% notional annual; stress friction2x and financing10%. Historical exact swaps unavailable.",
+  "inference": "Additional batch after72 negative candle configurations. Total80 unique specifications. New-candidate monthly sign-flip rawp*80 capped1 as conservative multiplicity diagnostic, not correction of all historical adaptive decisions. Reliability gates from base study; no independent confirmation claim.",
+  "goal": "$1000 to $2000 ending equity over one year with no deposits. Main historical drawdown screen20%, optional user preference may only alter screen later, not strategy selection. Risks are fixed sensitivity cases, not live orders. Primary complete year2025-08-21..2026-08-21; also2024/2025 and monthly-start12month windows in2024+.",
+  "risks": [
+    0.005,
+    0.01,
+    0.02
+  ],
+  "controls": "Reprice the four already frozen old D1 candidates with NEW cost floors and $1000 lot rounding. They are controls and not new independent discoveries."
+}

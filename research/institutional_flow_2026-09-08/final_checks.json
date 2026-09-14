@@ -1,0 +1,191 @@
+{
+  "status": "complete",
+  "hypotheses": 13,
+  "controls": 5,
+  "unit_tests_passed": 230,
+  "cash_scenarios_checked": 36,
+  "protocols_verified": 2,
+  "cash_checks": [
+    {
+      "rule": "london_pre_usd",
+      "stress": "False",
+      "cash_reconciled": true
+    },
+    {
+      "rule": "london_pre_usd",
+      "stress": "True",
+      "cash_reconciled": true
+    },
+    {
+      "rule": "london_post_usd",
+      "stress": "False",
+      "cash_reconciled": true
+    },
+    {
+      "rule": "london_post_usd",
+      "stress": "True",
+      "cash_reconciled": true
+    },
+    {
+      "rule": "london_fade",
+      "stress": "False",
+      "cash_reconciled": true
+    },
+    {
+      "rule": "london_fade",
+      "stress": "True",
+      "cash_reconciled": true
+    },
+    {
+      "rule": "london_fade_10bp",
+      "stress": "False",
+      "cash_reconciled": true
+    },
+    {
+      "rule": "london_fade_10bp",
+      "stress": "True",
+      "cash_reconciled": true
+    },
+    {
+      "rule": "london_fade_monthend",
+      "stress": "False",
+      "cash_reconciled": true
+    },
+    {
+      "rule": "london_fade_monthend",
+      "stress": "True",
+      "cash_reconciled": true
+    },
+    {
+      "rule": "london_post_monthend",
+      "stress": "False",
+      "cash_reconciled": true
+    },
+    {
+      "rule": "london_post_monthend",
+      "stress": "True",
+      "cash_reconciled": true
+    },
+    {
+      "rule": "tokyo_pre",
+      "stress": "False",
+      "cash_reconciled": true
+    },
+    {
+      "rule": "tokyo_pre",
+      "stress": "True",
+      "cash_reconciled": true
+    },
+    {
+      "rule": "tokyo_pre_gotobi",
+      "stress": "False",
+      "cash_reconciled": true
+    },
+    {
+      "rule": "tokyo_pre_gotobi",
+      "stress": "True",
+      "cash_reconciled": true
+    },
+    {
+      "rule": "tokyo_post",
+      "stress": "False",
+      "cash_reconciled": true
+    },
+    {
+      "rule": "tokyo_post",
+      "stress": "True",
+      "cash_reconciled": true
+    },
+    {
+      "rule": "tokyo_post_gotobi",
+      "stress": "False",
+      "cash_reconciled": true
+    },
+    {
+      "rule": "tokyo_post_gotobi",
+      "stress": "True",
+      "cash_reconciled": true
+    },
+    {
+      "rule": "control_london_early",
+      "stress": "False",
+      "cash_reconciled": true
+    },
+    {
+      "rule": "control_london_early",
+      "stress": "True",
+      "cash_reconciled": true
+    },
+    {
+      "rule": "control_london_late",
+      "stress": "False",
+      "cash_reconciled": true
+    },
+    {
+      "rule": "control_london_late",
+      "stress": "True",
+      "cash_reconciled": true
+    },
+    {
+      "rule": "control_tokyo_pre_holiday",
+      "stress": "False",
+      "cash_reconciled": true
+    },
+    {
+      "rule": "control_tokyo_pre_holiday",
+      "stress": "True",
+      "cash_reconciled": true
+    },
+    {
+      "rule": "control_tokyo_post_holiday",
+      "stress": "False",
+      "cash_reconciled": true
+    },
+    {
+      "rule": "control_tokyo_post_holiday",
+      "stress": "True",
+      "cash_reconciled": true
+    },
+    {
+      "rule": "equity_hedge_pre",
+      "stress": "False",
+      "cash_reconciled": true
+    },
+    {
+      "rule": "equity_hedge_pre",
+      "stress": "True",
+      "cash_reconciled": true
+    },
+    {
+      "rule": "equity_hedge_post",
+      "stress": "False",
+      "cash_reconciled": true
+    },
+    {
+      "rule": "equity_hedge_post",
+      "stress": "True",
+      "cash_reconciled": true
+    },
+    {
+      "rule": "equity_hedge_post_confirmed",
+      "stress": "False",
+      "cash_reconciled": true
+    },
+    {
+      "rule": "equity_hedge_post_confirmed",
+      "stress": "True",
+      "cash_reconciled": true
+    },
+    {
+      "rule": "control_equity_pre_penultimate",
+      "stress": "False",
+      "cash_reconciled": true
+    },
+    {
+      "rule": "control_equity_pre_penultimate",
+      "stress": "True",
+      "cash_reconciled": true
+    }
+  ],
+  "note": "Plots visually inspected; overview spacing corrected. Closed-equity curves only. No future independent confirmation."
+}

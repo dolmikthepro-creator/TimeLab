@@ -1,0 +1,55 @@
+{
+  "status": "PASS",
+  "gui_visible_rows": 243,
+  "detector": "flags_v1",
+  "shipped_hashes_match": true,
+  "hashes": {
+    "mt5_time_pattern_bridge.py": "a85fbce9fec0da87aade33e46958cfbe102ef67cfd981a118f689b10553b24ae",
+    "flag_patterns.py": "414471cce84dbbf28822b37021a957932a5c1be264b77db1a53c184324608f07"
+  },
+  "symbols": [
+    {
+      "symbol": "EURUSD",
+      "raw_rows": 36,
+      "visible_rows": 36,
+      "summary": "EURUSD: Флаги v1 без SL/TP, свечей 100980, дней 4221, горизонт +1..+3 бар., Train 2020-02-21, Validation 2020-02-24..2023-05-23, Test 2023-05-24..2026-08-26, период свечей 2010-05-24..2026-08-26, лучший вариант flag_bear_formed_dry +3 (SHORT)."
+    },
+    {
+      "symbol": "GBPUSD",
+      "raw_rows": 36,
+      "visible_rows": 36,
+      "summary": "GBPUSD: Флаги v1 без SL/TP, свечей 100978, дней 4221, горизонт +1..+3 бар., Train 2020-02-21, Validation 2020-02-24..2023-05-23, Test 2023-05-24..2026-08-26, период свечей 2010-05-24..2026-08-26, лучший вариант flag_bear_breakout_volume +2 (SHORT)."
+    },
+    {
+      "symbol": "USDJPY",
+      "raw_rows": 36,
+      "visible_rows": 36,
+      "summary": "USDJPY: Флаги v1 без SL/TP, свечей 100977, дней 4221, горизонт +1..+3 бар., Train 2020-02-21, Validation 2020-02-24..2023-05-23, Test 2023-05-24..2026-08-26, период свечей 2010-05-24..2026-08-26, лучший вариант flag_bear_breakout_volume +3 (SHORT)."
+    },
+    {
+      "symbol": "USDCHF",
+      "raw_rows": 36,
+      "visible_rows": 36,
+      "summary": "USDCHF: Флаги v1 без SL/TP, свечей 100977, дней 4221, горизонт +1..+3 бар., Train 2020-02-21, Validation 2020-02-24..2023-05-23, Test 2023-05-24..2026-08-26, период свечей 2010-05-24..2026-08-26, лучший вариант flag_bull_formed_base +3 (LONG)."
+    },
+    {
+      "symbol": "USDCAD",
+      "raw_rows": 27,
+      "visible_rows": 27,
+      "summary": "USDCAD: Флаги v1 без SL/TP, свечей 10270, дней 428, горизонт +1..+3 бар., Train 2025-12-26, Validation 2025-12-29..2026-04-28, Test 2026-04-29..2026-08-26, период свечей 2025-01-02..2026-08-26, лучший вариант flag_bear_breakout_base +2 (SHORT)."
+    },
+    {
+      "symbol": "AUDUSD",
+      "raw_rows": 36,
+      "visible_rows": 36,
+      "summary": "AUDUSD: Флаги v1 без SL/TP, свечей 100978, дней 4221, горизонт +1..+3 бар., Train 2020-02-21, Validation 2020-02-24..2023-05-23, Test 2023-05-24..2026-08-26, период свечей 2010-05-24..2026-08-26, лучший вариант flag_bear_breakout_base +3 (SHORT)."
+    },
+    {
+      "symbol": "NZDUSD",
+      "raw_rows": 36,
+      "visible_rows": 36,
+      "summary": "NZDUSD: Флаги v1 без SL/TP, свечей 100977, дней 4222, горизонт +1..+3 бар., Train 2020-02-21, Validation 2020-02-24..2023-05-23, Test 2023-05-24..2026-08-26, период свечей 2010-05-21..2026-08-26, лучший вариант flag_bear_formed_base +1 (SHORT)."
+    }
+  ],
+  "no_mt5_connection_or_orders": true
+}

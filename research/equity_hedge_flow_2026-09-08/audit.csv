@@ -1,0 +1,5 @@
+﻿rule,missing_equity,missing_fx,disagreeing_price
+equity_hedge_pre,0,0,0
+equity_hedge_post,0,0,0
+equity_hedge_post_confirmed,0,0,55
+control_equity_pre_penultimate,0,0,0

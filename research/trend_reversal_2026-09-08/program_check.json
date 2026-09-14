@@ -1,0 +1,49 @@
+{
+  "status": "PASS",
+  "visible_rows": 1125,
+  "symbols": [
+    {
+      "symbol": "EURUSD",
+      "rows": 171,
+      "summary": "EURUSD: Развороты после тренда H1 · исследование без SL/TP, свечей 66193, дней 2760, горизонт +1..+3 бар., Train 2022-05-19, Validation 2022-05-20..2024-07-04, Test 2024-07-05..2026-08-21, период свечей 2016-01-04..2026-08-21, лучший вариант h24_medium_failed_renewal_long +3 (LONG)."
+    },
+    {
+      "symbol": "GBPUSD",
+      "rows": 168,
+      "summary": "GBPUSD: Развороты после тренда H1 · исследование без SL/TP, свечей 66195, дней 2760, горизонт +1..+3 бар., Train 2022-05-19, Validation 2022-05-20..2024-07-04, Test 2024-07-05..2026-08-21, период свечей 2016-01-04..2026-08-21, лучший вариант h48_strong_two_closes_long +3 (LONG)."
+    },
+    {
+      "symbol": "USDJPY",
+      "rows": 174,
+      "summary": "USDJPY: Развороты после тренда H1 · исследование без SL/TP, свечей 66195, дней 2760, горизонт +1..+3 бар., Train 2022-05-19, Validation 2022-05-20..2024-07-04, Test 2024-07-05..2026-08-21, период свечей 2016-01-04..2026-08-21, лучший вариант h48_medium_fade_short +2 (SHORT)."
+    },
+    {
+      "symbol": "USDCHF",
+      "rows": 165,
+      "summary": "USDCHF: Развороты после тренда H1 · исследование без SL/TP, свечей 66195, дней 2760, горизонт +1..+3 бар., Train 2022-05-19, Validation 2022-05-20..2024-07-04, Test 2024-07-05..2026-08-21, период свечей 2016-01-04..2026-08-21, лучший вариант h24_strong_break_retest_long +3 (LONG)."
+    },
+    {
+      "symbol": "AUDUSD",
+      "rows": 144,
+      "summary": "AUDUSD: Развороты после тренда H1 · исследование без SL/TP, свечей 66196, дней 2760, горизонт +1..+3 бар., Train 2022-05-19, Validation 2022-05-20..2024-07-04, Test 2024-07-05..2026-08-21, период свечей 2016-01-04..2026-08-21, лучший вариант h48_strong_failed_renewal_short +3 (SHORT)."
+    },
+    {
+      "symbol": "NZDUSD",
+      "rows": 168,
+      "summary": "NZDUSD: Развороты после тренда H1 · исследование без SL/TP, свечей 66192, дней 2760, горизонт +1..+3 бар., Train 2022-05-19, Validation 2022-05-20..2024-07-04, Test 2024-07-05..2026-08-21, период свечей 2016-01-04..2026-08-21, лучший вариант h48_strong_failed_renewal_short +3 (SHORT)."
+    },
+    {
+      "symbol": "USDCAD",
+      "rows": 135,
+      "summary": "USDCAD: Развороты после тренда H1 · исследование без SL/TP, свечей 10198, дней 425, горизонт +1..+3 бар., Train 2025-12-24, Validation 2025-12-26..2026-04-24, Test 2026-04-27..2026-08-21, период свечей 2025-01-02..2026-08-21, лучший вариант h24_strong_fade_long +3 (LONG)."
+    }
+  ],
+  "shipped_hashes": {
+    "flag_patterns.py": "414471cce84dbbf28822b37021a957932a5c1be264b77db1a53c184324608f07",
+    "mt5_time_pattern_bridge.py": "3d3b4ec5dca47dd0f0ef39cffd49ec51da34c93c039d3c94a22f69a727e4537b",
+    "trend_reversal_patterns.py": "b72c34c0f4d0625ff8c18e5b8fdd6be4c498b05ab7ec87b5ae7d1c6354b047c9"
+  },
+  "read_only_cache": true,
+  "no_mt5_connection_or_orders": true,
+  "detector": "trend_reversal_v1"
+}

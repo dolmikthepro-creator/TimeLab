@@ -1,0 +1,26 @@
+{
+  "monitor_version": 1,
+  "strategy": "institutional_sweep_v2_h1_reversal",
+  "status": "COLLECTING_FORWARD",
+  "autotrade_enabled": false,
+  "parameters_locked": true,
+  "created_utc": "2026-09-02T18:17:37.476295+00:00",
+  "last_run_utc": "2026-09-02T18:20:36.338617+00:00",
+  "monitor_start": "2026-07-15",
+  "as_of_exclusive": "2026-09-02",
+  "frozen_spec_sha256": "1bbe703ead3611f23b80c94812ef0df9117af394ec61ef5b9a282577935fb5d6",
+  "news_csv_sha256": "not supplied",
+  "target_confirmed_signals": 50,
+  "raw_sweep_signals": 11,
+  "confirmed_signals": 10,
+  "complete_48h_confirmed_signals": 9,
+  "remaining_to_target": 40,
+  "horizons_market_hours": [
+    6,
+    12,
+    24,
+    48
+  ],
+  "confirmation_window_market_hours": 48,
+  "entry_rule": "first 08:00-16:00 UTC H1 open after a 07:00-15:00 UTC opposite candle closes back inside the swept D1 level"
+}

@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "event_returns_unchanged": true,
+  "original_observations_sha": "445aab8e917e459e8f410fe2541edcdcdffe048237b0e7e4b7fab4c16f6a4919",
+  "observations": 218401,
+  "matched": 192731,
+  "old_control_withdrawn": true,
+  "limitation": "Correctness repair after viewing v1 results, not a fresh hypothesis test. No new rule selected."
+}

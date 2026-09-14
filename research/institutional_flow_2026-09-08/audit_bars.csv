@@ -1,0 +1,15 @@
+﻿rule,scheduled,missing_price_window,signal_filter,missing_signal
+london_pre_usd,13092,,,
+london_post_usd,13092,6,,
+london_fade,13092,6,45,
+london_fade_10bp,13092,6,6896,
+london_fade_monthend,618,,2,
+london_post_monthend,618,,,
+tokyo_pre,977,4,,
+tokyo_pre_gotobi,304,3,,
+tokyo_post,977,4,,
+tokyo_post_gotobi,304,3,,
+control_london_early,13092,,46,6
+control_london_late,13092,54,80,
+control_tokyo_pre_holiday,66,3,,
+control_tokyo_post_holiday,66,3,,

@@ -1,0 +1,17 @@
+{
+  "history_folder": "D:\\Парный_трейдинг\\TimePatern\\x64\\Release\\data\\history\\2026-09-13_16-51-19_review_basket",
+  "return_code": 0,
+  "candidates": 36,
+  "statuses": {
+    "test_failed": 9,
+    "valid": 17,
+    "validation_failed": 8,
+    "pretest_duplicate": 2
+  },
+  "strengths": {
+    "": 19,
+    "unconfirmed": 17
+  },
+  "eligible": 0,
+  "note": "No trading was enabled. Source Test was used in historical screening."
+}

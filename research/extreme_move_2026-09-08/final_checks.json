@@ -1,0 +1,119 @@
+{
+  "status": "complete",
+  "configs": 36,
+  "instrumental_cells": 252,
+  "diagnostic_picks": 2,
+  "tests_passed": 244,
+  "cash_scenarios": 20,
+  "raw_trade_cases": 29884,
+  "cash_checks": [
+    {
+      "artifact": "candidate_2_risk0.5",
+      "cash_reconciled": true,
+      "no_same_symbol_overlap": true
+    },
+    {
+      "artifact": "candidate_2_risk0.5_stress",
+      "cash_reconciled": true,
+      "no_same_symbol_overlap": true
+    },
+    {
+      "artifact": "candidate_2_risk1",
+      "cash_reconciled": true,
+      "no_same_symbol_overlap": true
+    },
+    {
+      "artifact": "candidate_2_risk1_stress",
+      "cash_reconciled": true,
+      "no_same_symbol_overlap": true
+    },
+    {
+      "artifact": "candidate_3_risk0.5",
+      "cash_reconciled": true,
+      "no_same_symbol_overlap": true
+    },
+    {
+      "artifact": "candidate_3_risk0.5_stress",
+      "cash_reconciled": true,
+      "no_same_symbol_overlap": true
+    },
+    {
+      "artifact": "candidate_3_risk1",
+      "cash_reconciled": true,
+      "no_same_symbol_overlap": true
+    },
+    {
+      "artifact": "candidate_3_risk1_stress",
+      "cash_reconciled": true,
+      "no_same_symbol_overlap": true
+    },
+    {
+      "artifact": "candidate_1_risk0.5",
+      "cash_reconciled": true,
+      "no_same_symbol_overlap": true
+    },
+    {
+      "artifact": "candidate_1_risk0.5_stress",
+      "cash_reconciled": true,
+      "no_same_symbol_overlap": true
+    },
+    {
+      "artifact": "candidate_1_risk1",
+      "cash_reconciled": true,
+      "no_same_symbol_overlap": true
+    },
+    {
+      "artifact": "candidate_1_risk1_stress",
+      "cash_reconciled": true,
+      "no_same_symbol_overlap": true
+    },
+    {
+      "artifact": "diagnostic_1_risk0.5",
+      "cash_reconciled": true,
+      "no_same_symbol_overlap": true
+    },
+    {
+      "artifact": "diagnostic_1_risk0.5_stress",
+      "cash_reconciled": true,
+      "no_same_symbol_overlap": true
+    },
+    {
+      "artifact": "diagnostic_1_risk1",
+      "cash_reconciled": true,
+      "no_same_symbol_overlap": true
+    },
+    {
+      "artifact": "diagnostic_1_risk1_stress",
+      "cash_reconciled": true,
+      "no_same_symbol_overlap": true
+    },
+    {
+      "artifact": "diagnostic_2_risk0.5",
+      "cash_reconciled": true,
+      "no_same_symbol_overlap": true
+    },
+    {
+      "artifact": "diagnostic_2_risk0.5_stress",
+      "cash_reconciled": true,
+      "no_same_symbol_overlap": true
+    },
+    {
+      "artifact": "diagnostic_2_risk1",
+      "cash_reconciled": true,
+      "no_same_symbol_overlap": true
+    },
+    {
+      "artifact": "diagnostic_2_risk1_stress",
+      "cash_reconciled": true,
+      "no_same_symbol_overlap": true
+    }
+  ],
+  "source_hashes": {
+    "extreme_move_study.py": "e12533f62816abd495d8846fe15cc6e7cf236a7b6ba7b805129f454f95bea851",
+    "extreme_move_patterns.py": "8b29687cbb0e55ad6f751d890a766126f29921c64756a4bee1d5ffaca66ebaaf",
+    "extreme_move_tick_check.py": "599e46f3836dd74195964668ecf92d631bf18c11ef6acc838d9dcb91afd0e04e",
+    "extreme_move_diagnostics.py": "6e66d8ef5cdaef74dac02603b0827b271563fab08ca42454e99eccc1c0507394"
+  },
+  "plots_reviewed": true,
+  "independent_confirmations": 0
+}

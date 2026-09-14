@@ -1,0 +1,62 @@
+{
+  "archive_start": "2026-01-01",
+  "archive_end": "2026-08-21",
+  "selection_unchanged": true,
+  "rows": [
+    {
+      "variant": "impulse:open00:s1:h48:tp3:tr0:volume",
+      "oldtest_n": 42,
+      "checked": 8,
+      "matched_model_mean_r": 0.4252946953572062,
+      "tick_mean_r": 0.33740139892100673,
+      "mean_delta_r": -0.08789329643619942,
+      "mean_entry_spread_bps": 8.634745251939542,
+      "reason_counts": {
+        "no_files": 1,
+        "outside_archive_window": 33
+      }
+    },
+    {
+      "variant": "impulse:open00:s1:h48:tp3:tr0:normal_atr",
+      "oldtest_n": 45,
+      "checked": 10,
+      "matched_model_mean_r": 0.619981656126176,
+      "tick_mean_r": 0.5263146853186131,
+      "mean_delta_r": -0.09366697080756299,
+      "mean_entry_spread_bps": 7.994214715090981,
+      "reason_counts": {
+        "boundary_tick_missing_or_delayed": 2,
+        "no_files": 1,
+        "outside_archive_window": 32
+      }
+    },
+    {
+      "variant": "impulse:open00:s1:h48:tp3:tr0:body_cap",
+      "oldtest_n": 36,
+      "checked": 9,
+      "matched_model_mean_r": 0.7996462415472405,
+      "tick_mean_r": 0.6952089476642229,
+      "mean_delta_r": -0.10443729388301766,
+      "mean_entry_spread_bps": 7.670963244908805,
+      "reason_counts": {
+        "boundary_tick_missing_or_delayed": 2,
+        "outside_archive_window": 25
+      }
+    },
+    {
+      "variant": "impulse:open00:s1:h48:tp0:tr0:none",
+      "oldtest_n": 48,
+      "checked": 10,
+      "matched_model_mean_r": 0.619981656126176,
+      "tick_mean_r": 0.5263146853186131,
+      "mean_delta_r": -0.09366697080756299,
+      "mean_entry_spread_bps": 7.994214715090981,
+      "reason_counts": {
+        "boundary_tick_missing_or_delayed": 2,
+        "no_files": 1,
+        "outside_archive_window": 35
+      }
+    }
+  ],
+  "note": "2026-only diagnostic; fixed reference bid stop/target, exact executable bid/ask, $7/lot plus .2bps slippage and3% financing reserve. Not a full tick portfolio or historical swap reconstruction."
+}

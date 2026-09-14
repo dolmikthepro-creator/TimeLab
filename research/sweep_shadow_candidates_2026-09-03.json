@@ -1,0 +1,34 @@
+{
+  "strategy": "sweep_improvement_v3_parallel_shadow",
+  "status": "FROZEN_FORWARD_ONLY",
+  "autotrade_enabled": false,
+  "parameters_locked": true,
+  "created_utc": "2026-09-03T16:10:03.5054081Z",
+  "monitor_start": "2026-09-04",
+  "target_confirmed_per_candidate": 50,
+  "source_strategy": "institutional_sweep_v2_h1_reversal",
+  "source_monitor_start": "2026-09-02",
+  "source_frozen_spec_sha256": "1bbe703ead3611f23b80c94812ef0df9117af394ec61ef5b9a282577935fb5d6",
+  "selection_artifact": "sweep_improvement_v3_2026-09-03/sweep_improvement_v3_candidate.json",
+  "selection_artifact_sha256": "9b88835077ead60c4c6a96cd8722a58c58ae0ee16b9bed8e17dfb2f2d9ee64f8",
+  "entry_mode": "h1_reversal",
+  "horizons_market_hours": [6, 12, 24, 48],
+  "candidates": [
+    {
+      "name": "atr_normal_le120",
+      "label": "D1 ATR20 <= 1.2 x ATR100",
+      "feature": "atr_ratio100",
+      "min_inclusive": null,
+      "max_inclusive": 1.2
+    },
+    {
+      "name": "trend_extension_0_2",
+      "label": "Prior directional move from 0 to 2 ATR",
+      "feature": "trend_extension",
+      "min_inclusive": 0.0,
+      "max_inclusive": 2.0
+    }
+  ],
+  "decision_rule": "No parameter changes before each candidate reaches 50 newly confirmed signals. Signals dated before 2026-09-04 are never counted.",
+  "notes": "Research-only direction and excursion tracking without SL, TP, position sizing, or autotrading."
+}

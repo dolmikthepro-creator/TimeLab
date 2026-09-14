@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="780" viewBox="0 0 1400 780">
+<rect width="1400" height="780" fill="#081321"/>
+<style>.t{font-family:Segoe UI,Arial;fill:#f8fafc}.m{font-family:Segoe UI,Arial;fill:#9fb0c7}.card{fill:#132238;stroke:#324967;stroke-width:1.5}</style>
+<text x="60" y="82" class="t" font-size="44" font-weight="700">Sweep Improvement Search v3</text>
+<text x="60" y="120" class="m" font-size="20">No SL/TP · H1 quality · D1 regimes · clean forward protected</text>
+<text x="60" y="151" fill="#fb7185" font-family="Segoe UI,Arial" font-size="20" font-weight="600">VERDICT: no confirmed edge on the old Final sample</text>
+<rect x="60" y="170" width="400" height="260" rx="24" class="card"/>
+<text x="90" y="220" class="t" font-size="24" font-weight="600">Base · old Final · 24h</text>
+<text x="90" y="290" class="t" font-size="38">N 137</text>
+<text x="90" y="345" class="t" font-size="30">Hit 51.8%</text>
+<text x="90" y="400" fill="#fb7185" font-family="Segoe UI,Arial" font-size="30">Mean -0.083 ATR</text>
+<rect x="500" y="170" width="400" height="260" rx="24" class="card"/>
+<text x="530" y="220" class="t" font-size="24" font-weight="600">atr_normal_le120</text>
+<text x="530" y="290" class="t" font-size="38">N 132</text>
+<text x="530" y="345" class="t" font-size="30">Hit 52.3%</text>
+<text x="530" y="400" fill="#fb7185" font-family="Segoe UI,Arial" font-size="30">Mean -0.050 ATR</text>
+<rect x="940" y="170" width="400" height="260" rx="24" class="card"/>
+<text x="970" y="220" class="t" font-size="24" font-weight="600">Seen forward · 24h</text>
+<text x="970" y="290" class="t" font-size="38">N 10</text>
+<text x="970" y="345" class="t" font-size="30">Hit 70.0%</text>
+<text x="970" y="400" fill="#60a5fa" font-family="Segoe UI,Arial" font-size="30">Mean +0.410 ATR</text>
+<rect x="60" y="485" width="1280" height="205" rx="24" class="card"/>
+<text x="90" y="540" class="t" font-size="25" font-weight="600">Strict control</text>
+<text x="90" y="590" class="m" font-size="21">Variant selection used Train / Validation / Calibration only. Old Final is diagnostic.</text>
+<text x="90" y="630" fill="#34d399" font-family="Segoe UI,Arial" font-size="21">Clean forward from 2026-09-02 was not evaluated, ranked, or filtered.</text>
+<text x="90" y="670" class="m" font-size="18">24 predeclared variants; 24h and 48h must both survive normal and double costs.</text>
+</svg>

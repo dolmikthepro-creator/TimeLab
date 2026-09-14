@@ -1,0 +1,30 @@
+[
+  {
+    "symbol": "^spx",
+    "url": "https://stooq.com/q/d/l/?s=%5Espx&d1=20171201&d2=20260821&i=d",
+    "ok": false,
+    "n": 2,
+    "sha256": "bf5b01dcbb45b7c425480b0da36b64044891d33ab859bebdf087105d8f37963a"
+  },
+  {
+    "symbol": "^ukx",
+    "url": "https://stooq.com/q/d/l/?s=%5Eukx&d1=20171201&d2=20260821&i=d",
+    "ok": false,
+    "n": 2,
+    "sha256": "a935914af96fbd2da42842dfc9550c5a8d722a1016fda961669e2366a6478f58"
+  },
+  {
+    "symbol": "^nkx",
+    "url": "https://stooq.com/q/d/l/?s=%5Enkx&d1=20171201&d2=20260821&i=d",
+    "ok": false,
+    "n": 2,
+    "sha256": "b4d7f15f97bab5b3f7de28482f1b2fae2cafd28f7c5513cd640b8be18105a367"
+  },
+  {
+    "symbol": "^stoxx50e",
+    "url": "https://stooq.com/q/d/l/?s=%5Estoxx50e&d1=20171201&d2=20260821&i=d",
+    "ok": false,
+    "n": 2,
+    "sha256": "8a804a619fe233e0308edd8a6e64d6575d8d077fafacbe3d058183a4c2803b6f"
+  }
+]

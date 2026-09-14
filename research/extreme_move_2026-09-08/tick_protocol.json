@@ -1,0 +1,10 @@
+{
+  "selection": [
+    "H1:fade_reclaim:exit1",
+    "H1:continue_now:exit1",
+    "H1:fade_now:exit1"
+  ],
+  "source_sha256": "599e46f3836dd74195964668ecf92d631bf18c11ef6acc838d9dcb91afd0e04e",
+  "window": "2026-04-01..2026-08-21 common FX/gold. Same causal H1 signal, first quote scheduled+1sec, actual bid/ask, SLgap at first quote, TP capped at target; 3xspread stress; no reoptimization.",
+  "bars_sha256": "b1e60cbff04cc9e0209ff44f9611d6b4c2a5891ec585ea2603bd588feed95bd2"
+}

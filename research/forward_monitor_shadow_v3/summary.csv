@@ -1,0 +1,9 @@
+﻿candidate;candidate_label;horizon_market_hours;eligible_signals;confirmed_signals;complete_events;direction_hit_pct;hit_ci_low_pct;hit_ci_high_pct;mean_close_atr;mean_net_atr;mean_mfe_atr;mean_mae_atr
+atr_normal_le120;D1 ATR20 <= 1.2 x ATR100;6;0;0;0;0.0;0.0;0.0;0.0;0.0;0.0;0.0
+atr_normal_le120;D1 ATR20 <= 1.2 x ATR100;12;0;0;0;0.0;0.0;0.0;0.0;0.0;0.0;0.0
+atr_normal_le120;D1 ATR20 <= 1.2 x ATR100;24;0;0;0;0.0;0.0;0.0;0.0;0.0;0.0;0.0
+atr_normal_le120;D1 ATR20 <= 1.2 x ATR100;48;0;0;0;0.0;0.0;0.0;0.0;0.0;0.0;0.0
+trend_extension_0_2;Prior directional move from 0 to 2 ATR;6;0;0;0;0.0;0.0;0.0;0.0;0.0;0.0;0.0
+trend_extension_0_2;Prior directional move from 0 to 2 ATR;12;0;0;0;0.0;0.0;0.0;0.0;0.0;0.0;0.0
+trend_extension_0_2;Prior directional move from 0 to 2 ATR;24;0;0;0;0.0;0.0;0.0;0.0;0.0;0.0;0.0
+trend_extension_0_2;Prior directional move from 0 to 2 ATR;48;0;0;0;0.0;0.0;0.0;0.0;0.0;0.0;0.0

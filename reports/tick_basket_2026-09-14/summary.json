@@ -1,0 +1,173 @@
+{
+  "start": "2026-04-01T00:00:00+00:00",
+  "end": "2026-09-12T00:00:00+00:00",
+  "common_days": 117,
+  "raw_signals": 233,
+  "valid_signals": 232,
+  "excluded_signals": 1,
+  "exclusions": {
+    "entry_or_deadline_gap_over_60s": 1
+  },
+  "quality_flagged_signals": 18,
+  "strict_valid_signals": 214,
+  "recovered_windows": 1,
+  "scanned_ticks": 94904327,
+  "invalid_ticks": 2,
+  "compared_bars": 16572,
+  "exact_ohlc_bars": 16394,
+  "source_tick_root": "C:\\Users\\User\\source\\repos\\PairsAnalysisApplication\\MainApplication\\bin\\Release\\net8.0-windows\\tick_store_v2",
+  "archive_provenance": "MT5 tick collector; archive contains no broker ID; OHLC compared against original cached MT5 history",
+  "scenarios": {
+    "candle_sl_tp": {
+      "initial": 5000.0,
+      "ending_equity": 5437.905489813747,
+      "net_profit": 437.9054898137474,
+      "return_pct": 8.758109796274937,
+      "trades": 156,
+      "max_drawdown_usd": 113.74619700305266,
+      "max_drawdown_pct": 2.0533503200330667,
+      "minimum_equity": 4951.696156578755,
+      "maximum_equity": 5547.128743592189,
+      "maximum_used_margin": 110.13654235834365,
+      "maximum_positions": 2,
+      "total_cost": 139.96262834826075,
+      "minimum_entry_margin": 49.52538088053724,
+      "maximum_entry_margin": 55.251875488163606,
+      "last_entry_margin": 54.788564919892586,
+      "next_margin_at_final_equity": 54.379054898137476,
+      "basis": "equity",
+      "first_entry": "2026-04-01T02:30:00+00:00",
+      "last_exit": "2026-09-11T16:00:00+00:00"
+    },
+    "tick_sl_tp_fractional": {
+      "ending_equity": 5518.960265186527,
+      "net_profit": 518.9602651865271,
+      "return_pct": 10.379205303730533,
+      "trades": 157,
+      "ev": 3.3054793960925015,
+      "max_drawdown_usd": 129.59261251925363,
+      "max_drawdown_pct": 2.466537123870634,
+      "profit_factor": 1.4605307893877755,
+      "total_commission": 27.63005184376872,
+      "rejected": {
+        "position_conflict": 75
+      },
+      "exits": {
+        "sl": 96,
+        "tp": 10,
+        "time": 51
+      },
+      "by_symbol": {
+        "GBPUSD": {
+          "n": 37,
+          "net": 40.4821637287508
+        },
+        "USDJPY": {
+          "n": 25,
+          "net": 43.50698598988813
+        },
+        "XAUUSD": {
+          "n": 95,
+          "net": 434.9711154678838
+        }
+      }
+    },
+    "tick_sl_tp_lots": {
+      "ending_equity": 5452.515759871852,
+      "net_profit": 452.5157598718524,
+      "return_pct": 9.050315197437042,
+      "trades": 157,
+      "ev": 2.882265986444784,
+      "max_drawdown_usd": 113.3025364999985,
+      "max_drawdown_pct": 2.1663221380532742,
+      "profit_factor": 1.4704617269137594,
+      "total_commission": 24.360000000000003,
+      "rejected": {
+        "position_conflict": 75
+      },
+      "exits": {
+        "sl": 96,
+        "tp": 10,
+        "time": 51
+      },
+      "by_symbol": {
+        "GBPUSD": {
+          "n": 37,
+          "net": 33.59933539999467
+        },
+        "USDJPY": {
+          "n": 25,
+          "net": 38.723501571847336
+        },
+        "XAUUSD": {
+          "n": 95,
+          "net": 380.19292289998896
+        }
+      }
+    },
+    "tick_sl_tp_lots_strict": {
+      "ending_equity": 5506.352909577217,
+      "net_profit": 506.35290957721736,
+      "return_pct": 10.127058191544357,
+      "trades": 142,
+      "ev": 3.565865560402819,
+      "max_drawdown_usd": 113.3025364999985,
+      "max_drawdown_pct": 2.146368101756931,
+      "profit_factor": 1.6091386356101753,
+      "total_commission": 22.75,
+      "rejected": {
+        "position_conflict": 72
+      },
+      "exits": {
+        "tp": 10,
+        "sl": 85,
+        "time": 47
+      },
+      "by_symbol": {
+        "GBPUSD": {
+          "n": 35,
+          "net": 21.216248599994255
+        },
+        "USDJPY": {
+          "n": 24,
+          "net": 44.99926207721431
+        },
+        "XAUUSD": {
+          "n": 83,
+          "net": 440.13739889999164
+        }
+      }
+    },
+    "tick_time_lots": {
+      "ending_equity": 5496.810740195921,
+      "net_profit": 496.8107401959214,
+      "return_pct": 9.93621480391842,
+      "trades": 128,
+      "ev": 3.881333907780493,
+      "max_drawdown_usd": 161.90025949359824,
+      "max_drawdown_pct": 2.8767381619091337,
+      "profit_factor": 1.4538887034738928,
+      "total_commission": 20.37,
+      "rejected": {
+        "position_conflict": 104
+      },
+      "exits": {
+        "time": 128
+      },
+      "by_symbol": {
+        "GBPUSD": {
+          "n": 30,
+          "net": 63.88310440000104
+        },
+        "USDJPY": {
+          "n": 21,
+          "net": -20.650619904087797
+        },
+        "XAUUSD": {
+          "n": 77,
+          "net": 453.57825569998965
+        }
+      }
+    }
+  }
+}

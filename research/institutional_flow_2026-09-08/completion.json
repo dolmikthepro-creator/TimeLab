@@ -1,0 +1,14 @@
+{
+  "status": "complete",
+  "hypotheses": 10,
+  "controls": 4,
+  "selected": [
+    "london_fade_monthend",
+    "london_pre_usd",
+    "tokyo_pre_gotobi"
+  ],
+  "research_gate_count": 0,
+  "bar_trades": 75315,
+  "tick_cases": 6860,
+  "future_independently_confirmed": 0
+}
